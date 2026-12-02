@@ -8,6 +8,7 @@ import React, {
 } from "react";
 
 import axios from "axios";
+import { useOutletContext } from "react-router-dom";
 
 import "./styles/UserEdit.css";
 import CouponAdmin from "../components/admin/CouponAdmin";
@@ -50,7 +51,54 @@ const initialEmpresaForm = {
   activo: true,
 };
 
-const UserEdit = () => {
+function CompanySections({ company, onClose }) {
+  const [sections, setSections] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    axios.get(`${API_URL}${PATH_EMPRESA_SECCIONES}`, {
+      ...getConfigToken(),
+      params: { empresaId: company.id },
+      signal: controller.signal,
+    }).then(({ data }) => {
+      if (controller.signal.aborted) return;
+      if (!Array.isArray(data)) throw new Error("Respuesta de secciones inválida");
+      setSections(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError(true);
+    });
+
+    return () => controller.abort();
+  }, [company.id]);
+
+  return (
+    <section className="ue_companySections" aria-label="Secciones de la empresa">
+      <div className="ue_companySectionsHeader">
+        <h3>Secciones de {company.nombreComercial || company.razonSocial}</h3>
+        <button className="ue_btnLight" type="button" onClick={onClose}>Cerrar secciones</button>
+      </div>
+      {error ? <p role="alert">No se pudieron consultar las secciones.</p> :
+        sections === null ? <p role="status">Cargando secciones…</p> :
+        sections.length === 0 ? <p>Esta empresa todavía no tiene secciones registradas.</p> :
+        <ul className="ue_companySectionsList">
+          {sections.map(section => (
+            <li className="ue_companySectionItem" key={section.id}>
+              <strong>{section.nombre}</strong>
+              <span>{section.activo === false ? "Inactiva" : "Activa"}</span>
+            </li>
+          ))}
+        </ul>
+      }
+    </section>
+  );
+}
+
+const UserEdit = ({ organizationsOnly = false }) => {
+  const access = useOutletContext();
+  const canManageOrganizations = !organizationsOnly || access?.pages?.principal === true ||
+    access?.permissions?.includes("organizations.manage") === true;
+  const [selectedCompany, setSelectedCompany] = useState(null);
   const dispatch = useDispatch();
 
   const debounceRef = useRef(null);
@@ -201,16 +249,21 @@ const UserEdit = () => {
   ======================================== */
 
   useEffect(() => {
-    getSenplades(PATH_SENPLADES);
-    getVariables(PATH_VARIABLES);
     getEmpresas(PATH_EMPRESAS);
-    getSector(PATH_SECTOR);
   }, []);
+
+  useEffect(() => {
+    if (canManageOrganizations) {
+      getSenplades(PATH_SENPLADES);
+      getSector(PATH_SECTOR);
+    }
+    if (!organizationsOnly) getVariables(PATH_VARIABLES);
+  }, [canManageOrganizations, organizationsOnly]);
 
 
   useEffect(() => {
-    getUsers(`${PATH_USERS}?page=1&limit=50000`);
-  }, [userUpdate]);
+    if (!organizationsOnly) getUsers(`${PATH_USERS}?page=1&limit=50000`);
+  }, [organizationsOnly, userUpdate]);
 
   useEffect(() => {
     if (userUpdate) {
@@ -412,12 +465,11 @@ const UserEdit = () => {
 
 
   const empresaSeccionesList = useMemo(() => {
-    if (Array.isArray(empresaSeccionesApi)) {
-      return empresaSeccionesApi;
-    }
-
-    return empresaSeccionesApi?.data || [];
-  }, [empresaSeccionesApi]);
+    const sections = Array.isArray(empresaSeccionesApi)
+      ? empresaSeccionesApi
+      : empresaSeccionesApi?.data || [];
+    return sections.filter(section => section.empresaId === empresaEditingId);
+  }, [empresaSeccionesApi, empresaEditingId]);
 
 
 
@@ -1251,6 +1303,7 @@ const UserEdit = () => {
   };
 
   const editarEmpresa = (empresa) => {
+    setSelectedCompany(null);
     setEmpresaEditingId(empresa.id);
     setEmpresaSeccionNombre("");
     setEmpresaSeccionEditingId(null);
@@ -1357,6 +1410,7 @@ const UserEdit = () => {
 
   const eliminarEmpresa = () => {
     if (!empresaDelete?.id) return;
+    if (selectedCompany?.id === empresaDelete.id) setSelectedCompany(null);
 
     deleteEmpresaApi(
       PATH_EMPRESAS,
@@ -1818,14 +1872,10 @@ const UserEdit = () => {
           </span>
 
           <h2 className="ue_title">
-            🏢 Administración de empresas
+            Empresas y secciones
           </h2>
 
-          <p className="ue_subtitle">
-            Registra empresas, modifica su información y
-            administra las organizaciones disponibles para
-            asociar a los usuarios.
-          </p>
+          {!canManageOrganizations && <p className="ue_subtitle">Acceso de solo consulta.</p>}
         </div>
 
         <div className="ue_companyCounter">
@@ -1845,9 +1895,7 @@ const UserEdit = () => {
         <div className="ue_companyToolbarInfo">
           <h3>Empresas registradas</h3>
 
-          <p>
-            Consulta, edita o elimina las empresas disponibles.
-          </p>
+
         </div>
 
         <div className="ue_companyToolbarActions">
@@ -1861,7 +1909,7 @@ const UserEdit = () => {
             }
           />
 
-          <button
+          {canManageOrganizations && <button
             type="button"
             className="ue_btnPrimary ue_btnNewCompany"
             onClick={() => {
@@ -1876,13 +1924,13 @@ const UserEdit = () => {
           >
             <span className="ue_addIcon">＋</span>
             Nueva empresa
-          </button>
+          </button>}
         </div>
       </div>
 
       {/* FORMULARIO OCULTO */}
 
-      {showEmpresaForm && (
+      {canManageOrganizations && showEmpresaForm && (
         <form
           className="ue_companyForm ue_companyFormExpanded"
           onSubmit={submitEmpresa}
@@ -2342,7 +2390,7 @@ const UserEdit = () => {
               </div>
 
               <span className="ue_companySectionsCounter">
-               Número de seecciones registradas:  {empresaSeccionesList.length}
+               Secciones registradas:  {empresaSeccionesList.length}
               </span>
             </div>
 
@@ -2489,18 +2537,27 @@ const UserEdit = () => {
         </form>
       )}
 
+      {selectedCompany && (
+        <CompanySections
+          key={selectedCompany.id}
+          company={selectedCompany}
+          onClose={() => setSelectedCompany(null)}
+        />
+      )}
+
       {/* TABLA DE EMPRESAS */}
 
-      {empresasFiltradas.length === 0 ? (
+      {empresaError && empresasList.length === 0 ? (
+        <p role="alert">No se pudieron consultar las empresas.</p>
+      ) : isLoadingEmpresas && empresasList.length === 0 ? (
+        <p role="status">Cargando empresas…</p>
+      ) : empresasFiltradas.length === 0 ? (
         <div className="ue_empty ue_emptyCompany">
           <span className="ue_emptyIcon">🏢</span>
 
           <h3>No se encontraron empresas</h3>
 
-          <p>
-            Registra una nueva empresa o cambia el término de
-            búsqueda.
-          </p>
+
         </div>
       ) : (
         <div className="ue_companyTableWrap">
@@ -2631,6 +2688,10 @@ const UserEdit = () => {
 
                   <td>
                     <div className="ue_tableActions">
+                      <button className="ue_btnLight" type="button" onClick={() => setSelectedCompany(empresa)}>
+                        Ver secciones
+                      </button>
+                      {canManageOrganizations && <>
                       <button
                         type="button"
                         className="ue_btnEditCompany"
@@ -2652,6 +2713,7 @@ const UserEdit = () => {
                       >
                         🗑 Eliminar
                       </button>
+                      </>}
                     </div>
                   </td>
                 </tr>
@@ -2674,6 +2736,9 @@ const UserEdit = () => {
         isLoadingEmpresas ||
         isSavingEmpresa) && <IsLoading />}
 
+      {organizationsOnly ? (
+        <div className="ue_content ue_contentCompanies">{renderEmpresas()}</div>
+      ) : (
       <div className="ue_shell">
         <button
           ref={hamburgerRef}
@@ -2784,9 +2849,11 @@ const UserEdit = () => {
         </main>
       </div>
 
+      )}
+
       {/* MODAL ELIMINAR USUARIO */}
 
-      {showDeleteUser && (
+      {!organizationsOnly && showDeleteUser && (
         <div className="ue_modalOverlay">
           <article className="ue_modal">
             <div className="ue_modalIcon danger">
@@ -2826,7 +2893,7 @@ const UserEdit = () => {
 
       {/* MODAL ELIMINAR EMPRESA */}
 
-      {showDeleteEmpresa && (
+      {canManageOrganizations && showDeleteEmpresa && (
         <div className="ue_modalOverlay">
           <article className="ue_modal">
             <div className="ue_modalIcon danger">

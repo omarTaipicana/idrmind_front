@@ -34,10 +34,10 @@ export const RegistroPagos = () => {
     cert_int: false,
   });
 
-  const [resUploads, getUpload, , , , , isLoading, , , , uploadPdf, newUpload] =
+  const [, , , , , , isLoading, , , , uploadPdf, newUpload] =
     useCrud();
 
-  const resUpload = resUploads.filter((p) => p.confirmacion === true);
+
 
   const {
     register,
@@ -105,7 +105,7 @@ const obtenerCertificadosPagados = (pagos = []) => ({
 
   useEffect(() => {
     getCourse(PATH_COURSES);
-    getUpload(PATH_PAGOS);
+
   }, [inscrito]);
 
   const cursoActivo = courses.find((c) => c.sigla === code);

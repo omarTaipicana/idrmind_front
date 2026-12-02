@@ -1,3 +1,6 @@
+import PermissionRoute from "./routes/PermissionRoute";
+import PaymentAccessPage from "./pages/PaymentAccessPage";
+import RbacAdmin from "./pages/RbacAdmin";
 import AffiliatePortal from "./pages/AffiliatePortal";
 import AffiliateAdmin from "./pages/AffiliateAdmin";
 import AffiliateReferralCapture from "./components/AffiliateReferralCapture";
@@ -26,11 +29,14 @@ import Verify from "./pages/auth/Verify";
 import ResetPasswordSendEmail from "./pages/auth/ResetPasswordSendEmail";
 import ChangePassword from "./pages/auth/ChangePassword";
 
-import ValidacionPago from "./pages/ValidacionPago";
+
 import Dashboard from "./pages/Dashboard";
 import Secretaria from "./pages/Secretaria";
 import Instituto from "./pages/Instituto";
 import UserEdit from "./pages/UserEdit";
+import AdministrativeLayout from "./components/shared/AdministrativeLayout";
+import UserDirectory from "./pages/UserDirectory";
+import CouponAccessPage from "./pages/CouponAccessPage";
 
 import EvaluacionDocente from "./pages/EvaluacionDocente";
 import EvaluacionCurso from "./pages/EvaluacionCurso";
@@ -58,9 +64,9 @@ import {
 ========================================================= */
 
 import ProtectedRoutes from "./routes/ProtectedRoutes";
-import ValidadorProtectedRoute from "./routes/ValidadorProtectedRoute";
-import SubAdminProtectedRoutes from "./routes/SubAdminProtectedRoutes";
-import SecretariaRoutes from "./routes/SecretariaRoutes";
+
+
+
 import InstitutoProtectedRoute from "./routes/InstitutoProtectedRoute";
 import SuperAdminProtectedRoute from "./routes/SuperAdminProtectedRoute";
 
@@ -130,7 +136,9 @@ const App = () => {
      HEADER
   ======================================================= */
 
+  const isAdministrativePage = /^\/admin\/(usuarios|empresas|cupones|roles)\/?$/i.test(location.pathname);
   const showHeader =
+    !isAdministrativePage &&
     location.pathname !== "/" &&
     !isStandalonePublicPage;
 
@@ -201,8 +209,22 @@ const App = () => {
         }
       >
         <Routes>
+          <Route element={<AdministrativeLayout />}>
+            <Route element={<PermissionRoute page="users"/>}>
+              <Route path="/admin/usuarios" element={<UserDirectory />} />
+            </Route>
+            <Route element={<PermissionRoute page="coupons"/>}>
+              <Route path="/admin/cupones" element={<CouponAccessPage />} />
+            </Route>
+            <Route element={<PermissionRoute page="organizations"/>}>
+              <Route path="/admin/empresas" element={<UserEdit organizationsOnly />} />
+            </Route>
+            <Route element={<PermissionRoute page="principal"/>}>
+              <Route path="/admin/roles" element={<RbacAdmin />} />
+            </Route>
+          </Route>
           <Route path="/afiliados" element={<AffiliatePortal/>}/>
-          <Route path="/admin-afiliados" element={<AffiliateAdmin/>}/>
+          <Route element={<PermissionRoute page="affiliates"/>}><Route path="/admin-afiliados" element={<AffiliateAdmin/>}/></Route>
           {/* =============================================
               LANDING
           ============================================= */}
@@ -401,6 +423,7 @@ const App = () => {
               Conserva header y sesión administrativa.
           ============================================= */}
 
+          <Route element={<PermissionRoute page="psychometric"/>}>
           <Route
             path="/resultado-psicometrico-admin/:evaluationId"
             element={
@@ -420,6 +443,8 @@ const App = () => {
             element={<PsychometricCompanyPdfPreview />}
           />
 
+
+          </Route>
 
           {/* =============================================
               CURSOS
@@ -491,75 +516,12 @@ const App = () => {
                 SECRETARÍA
             =========================================== */}
 
-            <Route
-              element={
-                <SecretariaRoutes />
-              }
-            >
-              <Route
-                path="/secre"
-                element={
-                  <Secretaria />
-                }
-              />
-            </Route>
-
-            {/* ===========================================
-                VALIDADOR
-            =========================================== */}
-
-            <Route
-              element={
-                <ValidadorProtectedRoute />
-              }
-            >
-              <Route
-                path="/validacion"
-                element={
-                  <ValidacionPago />
-                }
-              />
-
-              {/* =========================================
-                  SUB ADMIN
-              ========================================= */}
-
-              <Route
-                element={
-                  <SubAdminProtectedRoutes />
-                }
-              >
-                <Route
-                  path="/dashboard"
-                  element={
-                    <Dashboard />
-                  }
-                />
-
-                {/* =======================================
-                    SUPER ADMIN
-                ======================================= */}
-
-                <Route
-                  element={
-                    <SuperAdminProtectedRoute />
-                  }
-                >
-                  <Route
-                    path="/edit_user"
-                    element={
-                      <UserEdit />
-                    }
-                  />
-
-                  <Route
-                    path="/evaluacion-docente"
-                    element={
-                      <EvaluacionDocente />
-                    }
-                  />
-                </Route>
-              </Route>
+            <Route element={<PermissionRoute page="secretary"/>}><Route path="/secre" element={<Secretaria/>}/></Route>
+            <Route element={<PermissionRoute page="payments"/>}><Route path="/validacion" element={<PaymentAccessPage/>}/></Route>
+            <Route element={<PermissionRoute page="dashboard"/>}><Route path="/dashboard" element={<Dashboard/>}/></Route>
+            <Route element={<SuperAdminProtectedRoute/>}>
+              <Route path="/edit_user" element={<UserEdit/>}/>
+              <Route path="/evaluacion-docente" element={<EvaluacionDocente/>}/>
             </Route>
           </Route>
         </Routes>
@@ -574,7 +536,7 @@ const App = () => {
           - resultado público
       ================================================= */}
 
-      {!isStandalonePublicPage && (
+      {!isStandalonePublicPage && !isAdministrativePage && (
         <Footer />
       )}
 

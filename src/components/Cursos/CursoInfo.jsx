@@ -3,7 +3,7 @@ import { Document, Page, pdfjs } from "react-pdf";
 import { useParams } from "react-router-dom";
 import useCrud from "../../hooks/useCrud";
 import IsLoading from "../shared/isLoading";
-import "./styles/CursoInfo.css";
+import "./Styles/CursoInfo.css";
 
 pdfjs.GlobalWorkerOptions.workerSrc = `../../../files/pdf.worker.min.js`;
 

@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import {affiliateApi,date,money,position} from '../../services/affiliateApi';
 
-export default function ApplicationReview({profiles,termsVersion,busy,onReview}){
+export default function ApplicationReview({profiles,termsVersion,busy,onReview,canManage}){
  const [view,setView]=useState('pending');
  const [query,setQuery]=useState('');
  const [archives,setArchives]=useState(null);
@@ -45,14 +45,14 @@ export default function ApplicationReview({profiles,termsVersion,busy,onReview})
      <td><span className="af-badge">{a.still_archived?'Archivada':'Volvió a postular'}</span>{!a.still_archived&&<small>Estado actual: {a.current_status}</small>}</td>
     </tr>)}</tbody></table></div>}
   </>:!visible.length?<p>{view==='pending'?'No hay solicitudes pendientes para mostrar.':'No hay afiliados o solicitudes para mostrar.'}</p>:
-   <div className="af-table"><table><thead><tr><th>Afiliado</th><th>Nivel / patrocinador</th>{view==='network'&&<th>Meta / saldo</th>}<th>Datos y consentimiento</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+   <div className="af-table"><table><thead><tr><th>Afiliado</th><th>Nivel / patrocinador</th>{view==='network'&&<th>Meta / saldo</th>}<th>Datos y consentimiento</th><th>Estado</th>{canManage&&<th>Acciones</th>}</tr></thead><tbody>
     {visible.map(p=><tr key={p.id}>
      <td><strong>{p.fiscal_name}</strong><small>{p.email} · {p.document}</small><small>{p.code}</small></td>
      <td><strong>{p.position}</strong><small>{sponsorLabel(p)}</small>{p.status==='pendiente'&&!p.sponsor_id&&<small>Ingreso directo: evaluar capacidad para dirigir una red.</small>}</td>
      {view==='network'&&<td>{p.tests} ventas de tests<small>Saldo: {money(p.balanceCents)}</small></td>}
      <td>{p.ruc||'RUC pendiente'}<small>{p.accepted_at?'Condiciones '+p.terms_version+' · '+date(p.accepted_at):'Falta aceptación del usuario'}</small><small>{p.phone}</small>{p.status==='pendiente'&&p.accepted_at&&p.terms_version!==termsVersion&&<small>Debe aceptar la versión {termsVersion} en Mi negocio.</small>}</td>
      <td><span className="af-badge">{p.status}</span><small>{p.review_note}</small></td>
-     <td>
+     {canManage&&<td>
       {p.status==='pendiente'&&<>
        <button className="af-primary" disabled={busy||!p.accepted_at||p.terms_version!==termsVersion} onClick={()=>{
         const check=p.sponsor_id?'':'\n\nConfirma que la persona puede liderar una red como Director comercial.';
@@ -66,7 +66,7 @@ export default function ApplicationReview({profiles,termsVersion,busy,onReview})
       </>}
       {p.status==='activo'&&<button disabled={busy} onClick={()=>window.confirm('¿Suspender al afiliado?')&&submit(p,'suspend')}>Suspender</button>}
       {p.status==='suspendido'&&<button disabled={busy} onClick={()=>window.confirm('¿Reactivar al afiliado?')&&submit(p,'reactivate')}>Reactivar</button>}
-     </td>
+     </td>}
     </tr>)}
    </tbody></table></div>}
  </section>;

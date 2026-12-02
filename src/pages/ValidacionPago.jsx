@@ -43,7 +43,11 @@ const BASEURL =
 const PATH_PAGOS = "/pagos";
 const PATH_VARIABLES = "/variables";
 
-const ValidacionPago = () => {
+const ValidacionPago = ({ access }) => {
+  const canReadCoupons = access.pages.principal || access.permissions.includes("coupons.read");
+  const canManageBilling = access.pages.principal || access.permissions.includes("billing.manage");
+  const canReadRefunds = access.pages.principal || access.permissions.includes("affiliates.read");
+  const canManageRefunds = access.pages.principal || access.permissions.includes("affiliates.manage");
   /* =========================================================
      NAVEGACIÓN
   ========================================================= */
@@ -508,7 +512,7 @@ const ValidacionPago = () => {
     );
 
     const socket =
-      io(BASEURL);
+      io(BASEURL, { auth: { token: localStorage.getItem("token") } });
 
     socket.on(
       "pagoActualizado",
@@ -1115,7 +1119,7 @@ const ValidacionPago = () => {
     async (pagoId) => {
       try {
         if (
-          isEmitiendoFactura
+          !canManageBilling || isEmitiendoFactura
         ) {
           return;
         }
@@ -1134,6 +1138,7 @@ const ValidacionPago = () => {
             {
               pagoId,
             },
+            getConfigToken(),
           );
 
         setGeneraFactura(
@@ -2238,7 +2243,7 @@ const ValidacionPago = () => {
                           </td>
 
                           <td className="vpTdWrap">
-                            {p.notaFinal}
+                            {p.moodleAvailable === false ? "No disponible" : p.notaFinal}
                           </td>
 
                           <td className="vpTdTiempo">
@@ -2248,7 +2253,7 @@ const ValidacionPago = () => {
                                 virtual:
                               </strong>{" "}
                               {
-                                p.tiempoActividadCurso
+                                p.moodleAvailable === false ? "No disponible" : p.tiempoActividadCurso
                               }
                             </div>
 
@@ -2258,7 +2263,7 @@ const ValidacionPago = () => {
                                 Zoom:
                               </strong>{" "}
                               {
-                                p.tiempoZoomCurso
+                                p.moodleAvailable === false ? "No disponible" : p.tiempoZoomCurso
                               }
                             </div>
 
@@ -2267,7 +2272,7 @@ const ValidacionPago = () => {
                                 Total:
                               </strong>{" "}
                               {
-                                p.tiempoTotalCurso
+                                p.moodleAvailable === false ? "No disponible" : p.tiempoTotalCurso
                               }
                             </div>
                           </td>
@@ -2513,6 +2518,7 @@ const ValidacionPago = () => {
                                         f.type ===
                                         "emitir"
                                       ) {
+                                        if (!canManageBilling) return null;
                                         return (
                                           <button
                                             className="vpActionBtn vpActionBtn--invoice"
@@ -3474,10 +3480,14 @@ const ValidacionPago = () => {
       ===================================================== */
 
       case "devoluciones":
-        return <RefundPanel/>;
+        return canReadRefunds ? <RefundPanel canManage={canManageRefunds} /> : null;
 
       case "listaCupones":
-        return <CouponApplications onPayments={() => setActiveSection("validarPagos")} />;
+        return canReadCoupons ? <CouponApplications
+          onPayments={() => setActiveSection("validarPagos")}
+          canIssueCoupon={access.pages.principal || access.permissions.includes("coupons.issue_certificate")}
+          canIssuePayment={access.pages.principal || access.permissions.includes("payments.issue_certificate")}
+        /> : null;
 
       default:
         return null;
@@ -4042,7 +4052,7 @@ const ValidacionPago = () => {
             💳 Lista Pagos
           </button>
 
-          <button
+          {canReadCoupons && <button
             className={`secMenuBtn ${activeSection ===
               "listaCupones"
               ? "active"
@@ -4056,8 +4066,8 @@ const ValidacionPago = () => {
             type="button"
           >
             🎟️ Lista de Cupones
-          </button>
-          <button className={`secMenuBtn ${activeSection==="devoluciones"?"active":""}`} onClick={()=>setActiveSection("devoluciones")} type="button">Devoluciones</button>
+          </button>}
+          {canReadRefunds && <button className={`secMenuBtn ${activeSection==="devoluciones"?"active":""}`} onClick={()=>setActiveSection("devoluciones")} type="button">Devoluciones</button>}
         </nav>
 
         <main

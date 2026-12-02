@@ -2256,3 +2256,7 @@
     flex-direction: column;
   }
 }
+
+.ue_contentCompanies {
+  padding: 1.2rem 1.2rem 3rem;
+}

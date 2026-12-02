@@ -1089,7 +1089,7 @@ const psyCompare = (a, b, key) => {
     return String(x ?? "").localeCompare(String(y ?? ""), "es", {numeric:true,sensitivity:"base"});
 };
 
-const PsychometricDashboard = () => {
+const PsychometricDashboard = ({ canManage, canDelete }) => {
     const {
         filters,
 
@@ -1207,9 +1207,9 @@ const PsychometricDashboard = () => {
                                                                                 <circle cx="12" cy="12" r="3" />
                                                                             </svg>
                                                                         </a>
-                                                                        <button type="button" className="psyDashParticipantIconBtn psyDashParticipantIconBtn--delete" title="Eliminar evaluación" aria-label="Eliminar evaluación" onClick={() => psyRequestDelete(row)}>
+                                                                        {canDelete && <button type="button" className="psyDashParticipantIconBtn psyDashParticipantIconBtn--delete" title="Eliminar evaluación" aria-label="Eliminar evaluación" onClick={() => psyRequestDelete(row)}>
                                                                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v7m4-7v7" /></svg>
-                                                                        </button>
+                                                                        </button>}
                                                                     </div>
                                                                 </div>
                                                                 <small>{row.participante?.email || "—"}</small>
@@ -1241,7 +1241,7 @@ const PsychometricDashboard = () => {
                                                             </small>
             </>);
             case "vincular": return (<>
-<button
+{canManage && <button
                                                                 type="button"
                                                                 className={`psyDashLinkOrgBtn ${
                                                                     row
@@ -1268,7 +1268,7 @@ const PsychometricDashboard = () => {
                                                                     ?.id
                                                                     ? "Cambiar"
                                                                     : "Vincular"}
-                                                            </button>
+                                                            </button>}
             </>);
             case "genero": return (<>
 <strong>
@@ -3947,7 +3947,7 @@ const PsychometricDashboard = () => {
                                                     Ver resultados
                                                 </button>
 
-                                                <button
+                                                {canManage && <button
                                                     type="button"
                                                     className="psyDashBtn psyDashBtn--outline psyDashBtn--small"
                                                     disabled={
@@ -3966,9 +3966,9 @@ const PsychometricDashboard = () => {
                                                         : selectedCompanyAccess?.exists
                                                             ? "Reenviar acceso"
                                                             : "Enviar acceso"}
-                                                </button>
+                                                </button>}
 
-                                                <button
+                                                {canManage && <button
                                                     type="button"
                                                     className={
                                                         selectedCompanyAccess?.activo
@@ -4002,7 +4002,7 @@ const PsychometricDashboard = () => {
                                                             : selectedCompanyAccess?.activo
                                                                 ? "Desactivar acceso"
                                                                 : "Activar acceso"}
-                                                </button>
+                                                </button>}
 
                                                 <button
                                                     type="button"
@@ -4169,7 +4169,7 @@ const PsychometricDashboard = () => {
                                                             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M3 21h18M9 7h2M9 11h2M9 15h2M17 9h2a2 2 0 0 1 2 2v10"/></svg>
                                                         </button>
 
-                                                        <button
+                                                        {canManage && <button
                                                             type="button"
                                                             className="psyDashCompanyIconBtn"
                                                             disabled={
@@ -4188,7 +4188,7 @@ const PsychometricDashboard = () => {
                                                             aria-label="Enviar acceso por correo"
                                                         >
                                                             <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
-                                                        </button>
+                                                        </button>}
 
 
                                                         <button
@@ -4428,7 +4428,7 @@ const PsychometricDashboard = () => {
                                 </div>
 
 
-                                {psyDelete && <div className="psyDashDeleteOverlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !psyDeleteBusy) setPsyDelete(null); }}>
+                                {canDelete && psyDelete && <div className="psyDashDeleteOverlay" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !psyDeleteBusy) setPsyDelete(null); }}>
                                     <div className="psyDashDeleteDialog" role="dialog" aria-modal="true" aria-labelledby="psyDashDeleteTitle" aria-describedby="psyDashDeleteDescription">
                                         <div className="psyDashDeleteHeader">
                                             <span className="psyDashDeleteWarningIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span>
@@ -4555,7 +4555,7 @@ const PsychometricDashboard = () => {
           MODAL - VINCULAR EMPRESA / SECCIÓN
       =================================================== */}
 
-            {organizationLinkModal.open && (
+            {canManage && organizationLinkModal.open && (
                 <div
                     className="psyDashOrgLinkBackdrop"
                     onMouseDown={(
@@ -4800,7 +4800,7 @@ const PsychometricDashboard = () => {
           MODAL PROFESIONAL - ACCESO EMPRESARIAL
       =================================================== */}
 
-            {accessModal.open && (
+            {canManage && accessModal.open && (
                 <div
                     className="psyDashAccessModalBackdrop"
                     onMouseDown={(

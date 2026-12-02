@@ -1,3 +1,4 @@
+import useSessionAccess from "../../hooks/useSessionAccess";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./styles/PrincipalHeader.css";
@@ -22,28 +23,32 @@ const PrincipalHeader = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState(null);
   const role = token ? user?.role : null;
-  const superAdmin = !!role && user.isSuperAdmin === true;
-  const admin = role === "Administrador";
-  const subAdmin = role === "Sub-Administrador";
-  const canValidate = superAdmin || admin || subAdmin || role === "Validador";
-  const canSecretary = superAdmin || admin || subAdmin || role === "Secretaria";
+  const {data: access} = useSessionAccess();
+  const pages = token ? access?.pages : null;
+  const superAdmin = pages?.principal === true;
+  const canValidate = pages?.payments === true;
+  const canSecretary = pages?.secretary === true;
 
   const navGroups = [
     { id: "inicio", label: "Inicio", items: [{ to: token ? "/home" : "/", label: "Inicio" }] },
     { id: "operaciones", label: "Operaciones", items: [
       canSecretary && { to: "/secre", label: "Secretaría" },
-      canValidate && { to: "/validacion", label: "Validación" },
+      canValidate && { to: "/validacion", label: pages?.paymentManagement ? "Validación" : "Consulta de pagos" },
     ] },
     { id: "reportes", label: "Reportes", items: [
-      (superAdmin || admin) && { to: "/dashboard", label: "Dashboard" },
+      pages?.dashboard && { to: "/dashboard", label: "Dashboard" },
       superAdmin && { to: "/evaluacion-docente", label: "Informe de satisfacción" },
     ] },
     { id: "afiliados", label: token ? "Afiliados" : "Afíliate", items: [
       { to: "/afiliados", label: "Mi negocio" },
-      (superAdmin || admin) && { to: "/admin-afiliados", label: "Red de afiliados" },
+      pages?.affiliates && { to: "/admin-afiliados", label: "Red de afiliados" },
     ], directLabel: token ? "Afiliados" : "Afíliate" },
     { id: "admin", label: "Administración", items: [
       superAdmin && { to: "/edit_user", label: "Administración" },
+      pages?.users && { to: "/admin/usuarios", label: "Directorio de usuarios" },
+      pages?.coupons && { to: "/admin/cupones", label: "Cupones y beneficios" },
+      pages?.organizations && { to: "/admin/empresas", label: "Empresas y secciones" },
+      superAdmin && { to: "/admin/roles", label: "Roles y permisos" },
     ] },
   ];
 

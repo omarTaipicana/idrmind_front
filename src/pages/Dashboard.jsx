@@ -15,6 +15,7 @@ import {
   Legend,
 } from "recharts";
 import "./styles/Dashboard.css";
+import { useOutletContext } from "react-router-dom";
 import useCrud from "../hooks/useCrud";
 import CustomLabel from "../components/Home/CustomLabel";
 import PsychometricDashboard from "../components/PsychometricDashboard";
@@ -35,7 +36,21 @@ const Dashboard = () => {
     isLoading3,
   ] = useCrud();
 
-  const [activeSection, setActiveSection] = useState("resumen");
+  const { pages, permissions } = useOutletContext();
+  const has = (code) => pages.principal || permissions.includes(code);
+  const canReadEnrollments = has("enrollments.read");
+  const canReadPayments = has("payments.read");
+  const sections = [
+    [canReadEnrollments && canReadPayments, "resumen", "📋", "Resumen General"],
+    [canReadEnrollments, "inscripciones", "🧾", "Inscripciones"],
+    [canReadPayments, "pagos", "💳", "Pagos"],
+    [canReadEnrollments, "calificaciones", "📝", "Llamadas"],
+    [pages.psychometric, "progreso", "📈", "Psicométrico"],
+  ].filter(([allowed]) => allowed);
+  const [selectedSection, setActiveSection] = useState("resumen");
+  const activeSection = sections.some(([, key]) => key === selectedSection)
+    ? selectedSection
+    : sections[0]?.[1];
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuCollapsed, setMenuCollapsed] = useState(false);
 
@@ -67,16 +82,19 @@ const Dashboard = () => {
   }, []);
 
   useEffect(() => {
+    if (!canReadEnrollments) return;
     getInscipcionDashboard(
       `/inscripcion_dashboard?desde=${fechaDesdeInscripciones}&hasta=${fechaHastaInscripciones}&curso=${cursoFiltroInscripciones}`
     );
-  }, [fechaDesdeInscripciones, fechaHastaInscripciones, cursoFiltroInscripciones]);
+  }, [canReadEnrollments, fechaDesdeInscripciones, fechaHastaInscripciones, cursoFiltroInscripciones]);
 
   useEffect(() => {
+    if (!canReadEnrollments) return;
     getInscipcionDashboardObservacion(
       `/inscripcion_dashboard_observacion?desde=${fechaDesdeObservaciones}&hasta=${fechaHastaObservaciones}&curso=${cursoFiltroObservaciones}&usuarioEdicion=${usuarioEdicion}`
     );
   }, [
+    canReadEnrollments,
     fechaDesdeObservaciones,
     fechaHastaObservaciones,
     cursoFiltroObservaciones,
@@ -84,10 +102,11 @@ const Dashboard = () => {
   ]);
 
   useEffect(() => {
+    if (!canReadPayments) return;
     getPagoDashboard(
       `/pagos_dashboard?desde=${fechaDesdePagos}&hasta=${fechaHastaPagos}&curso=${cursoFiltro}&verificado=${verificadoFiltro}`
     );
-  }, [fechaHastaPagos, fechaDesdePagos, cursoFiltro, verificadoFiltro]);
+  }, [canReadPayments, fechaHastaPagos, fechaDesdePagos, cursoFiltro, verificadoFiltro]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -675,7 +694,7 @@ const Dashboard = () => {
       }
 
       case "progreso":
-        return <PsychometricDashboard />;
+        return <PsychometricDashboard canManage={has("psychometric.manage")} canDelete={pages.principal} />;
 
       default:
         return null;
@@ -720,65 +739,19 @@ const Dashboard = () => {
 
           </div>
 
-          <button
-            className={`menu-btn dashSidebarBtn ${activeSection === "resumen" ? "active" : ""
-              }`}
-            onClick={() => {
-              setActiveSection("resumen");
-              setMenuOpen(false);
-            }}
-          >
-            <span className="dashSidebarIcon">📋</span>
-            <span className="dashSidebarText">Resumen General</span>
-          </button>
-
-          <button
-            className={`menu-btn dashSidebarBtn ${activeSection === "inscripciones" ? "active" : ""
-              }`}
-            onClick={() => {
-              setActiveSection("inscripciones");
-              setMenuOpen(false);
-            }}
-          >
-            <span className="dashSidebarIcon">🧾</span>
-            <span className="dashSidebarText">Inscripciones</span>
-          </button>
-
-          <button
-            className={`menu-btn dashSidebarBtn ${activeSection === "pagos" ? "active" : ""
-              }`}
-            onClick={() => {
-              setActiveSection("pagos");
-              setMenuOpen(false);
-            }}
-          >
-            <span className="dashSidebarIcon">💳</span>
-            <span className="dashSidebarText">Pagos</span>
-          </button>
-
-          <button
-            className={`menu-btn dashSidebarBtn ${activeSection === "calificaciones" ? "active" : ""
-              }`}
-            onClick={() => {
-              setActiveSection("calificaciones");
-              setMenuOpen(false);
-            }}
-          >
-            <span className="dashSidebarIcon">📝</span>
-            <span className="dashSidebarText">Llamadas</span>
-          </button>
-
-          <button
-            className={`menu-btn dashSidebarBtn ${activeSection === "progreso" ? "active" : ""
-              }`}
-            onClick={() => {
-              setActiveSection("progreso");
-              setMenuOpen(false);
-            }}
-          >
-            <span className="dashSidebarIcon">📈</span>
-            <span className="dashSidebarText">Psicométrico</span>
-          </button>
+          {sections.map(([, key, icon, label]) => (
+            <button
+              key={key}
+              className={`menu-btn dashSidebarBtn ${activeSection === key ? "active" : ""}`}
+              onClick={() => {
+                setActiveSection(key);
+                setMenuOpen(false);
+              }}
+            >
+              <span className="dashSidebarIcon">{icon}</span>
+              <span className="dashSidebarText">{label}</span>
+            </button>
+          ))}
         </nav>
 
         <button

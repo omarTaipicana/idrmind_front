@@ -8,7 +8,7 @@ const api = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/benefit-
 const certificateTypes = [['cert_emp','Empresarial'],['cert_mdt','Ministerio'],['cert_int','Internacional']];
 const defaults = {codigo:'',nombre:'',tipo:'test_gratis',servicio:'resultados',empresaId:'',objetivoId:'',descuentoTipo:'porcentaje',descuentoValor:'',maxUsos:1,maxPorPersona:1,vigenteDesde:'',venceAt:'',incluyeResultados:true,certificadosPermitidos:['cert_emp','cert_mdt','cert_int'],beneficiarios:[],activo:true};
 const status = coupon => !coupon.activo ? 'Suspendido' : coupon.venceAt && new Date(coupon.venceAt) <= new Date() ? 'Vencido' : coupon.vigenteDesde && new Date(coupon.vigenteDesde) > new Date() ? 'Próximo' : coupon.usos >= coupon.maxUsos ? 'Agotado' : 'Activo';
-export default function CouponAdmin() {
+export default function CouponAdmin({ canManage = true }) {
   const [items,setItems] = useState([]), [form,setForm] = useState(defaults), [editing,setEditing] = useState(null);
   const [message,setMessage] = useState(''), [busy,setBusy] = useState(false), [history,setHistory] = useState(null);
   const [beneficiaryText,setBeneficiaryText] = useState('');
@@ -67,7 +67,7 @@ export default function CouponAdmin() {
   return <section className="ca-wrap">
     <header><span className="ca-tag">GESTIÓN ADMINISTRATIVA</span><h1>Cupones y beneficios</h1><p>Libera certificados, resultados de tests o aplica descuentos. Define después a quién y a qué curso/test puede aplicarse.</p></header>
     {message&&<p role="status" className="ca-message">{message}</p>}
-    <div className="ca-grid"><form className="ca-panel" onSubmit={save}>
+    <div className={canManage?"ca-grid":undefined}>{canManage&&<form className="ca-panel" onSubmit={save}>
       <h2>{editing?'Editar cupón':'Nuevo cupón'}</h2>
       <fieldset className="ca-group" disabled={busy}><legend>1. Beneficio</legend>
         <label>Nombre del beneficio<input required value={form.nombre} onChange={e=>change('nombre',e.target.value)}/></label>
@@ -90,8 +90,8 @@ export default function CouponAdmin() {
         <label className="ca-check"><input type="checkbox" checked={!!form.activo} onChange={e=>change('activo',e.target.checked)}/>Cupón activo</label>
       </fieldset>
       <div className="ca-actions"><button disabled={busy} type="submit">{busy?'Guardando…':editing?'Guardar cambios':'Crear cupón'}</button>{editing&&<button disabled={busy} type="button" className="ca-muted" onClick={reset}>Cancelar</button>}</div>
-    </form>
-    <div className="ca-panel ca-list"><h2>Cupones registrados <small>{items.length}</small></h2>{items.length===0?<p>No hay cupones registrados.</p>:<div className="ca-table-scroll"><table><thead><tr><th>Código / beneficio</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{items.map(coupon=><tr key={coupon.id}><td><strong>{coupon.codigo}</strong><small>{coupon.nombre} · {couponTypeLabels[couponType(coupon)]||'Cupón'}</small><small>{coupon.servicio==='resultados'?'Resultados psicométricos':'Certificados de cursos'}</small></td><td>{coupon.usos} / {coupon.maxUsos}<small>{Math.max(0,coupon.maxUsos-coupon.usos)} disponibles</small></td><td><span className={coupon.activo?'ca-active':'ca-inactive'}>{status(coupon)}</span></td><td><div className="ca-row-actions"><button type="button" onClick={()=>edit(coupon)}>Editar</button><button type="button" onClick={()=>toggle(coupon)}>{coupon.activo?'Suspender':'Activar'}</button><button type="button" onClick={()=>showHistory(coupon)}>Historial</button></div></td></tr>)}</tbody></table></div>}</div></div>
+    </form>}
+    <div className="ca-panel ca-list"><h2>Cupones registrados <small>{items.length}</small></h2>{items.length===0?<p>No hay cupones registrados.</p>:<div className="ca-table-scroll"><table><thead><tr><th>Código / beneficio</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>{items.map(coupon=><tr key={coupon.id}><td><strong>{coupon.codigo}</strong><small>{coupon.nombre} · {couponTypeLabels[couponType(coupon)]||'Cupón'}</small><small>{coupon.servicio==='resultados'?'Resultados psicométricos':'Certificados de cursos'}</small></td><td>{coupon.usos} / {coupon.maxUsos}<small>{Math.max(0,coupon.maxUsos-coupon.usos)} disponibles</small></td><td><span className={coupon.activo?'ca-active':'ca-inactive'}>{status(coupon)}</span></td><td><div className="ca-row-actions">{canManage&&<><button type="button" onClick={()=>edit(coupon)}>Editar</button><button type="button" onClick={()=>toggle(coupon)}>{coupon.activo?'Suspender':'Activar'}</button></>}<button type="button" onClick={()=>showHistory(coupon)}>Historial</button></div></td></tr>)}</tbody></table></div>}</div></div>
     {history&&<div className="ca-modal" role="dialog" aria-modal="true" aria-label={`Canjes de ${history.coupon.codigo}`}><div className="ca-panel"><h2>Canjes de {history.coupon.codigo}</h2><p>{history.rows.length} registros</p>{history.rows.map(row=><p key={row.id}>{row.userId} · {new Date(row.createdAt).toLocaleString('es-EC',{timeZone:'America/Guayaquil'})} · {row.servicio==='resultados'?'Resultados':'Certificados'} · descuento ${Number(row.montoDescontado).toFixed(2)} · saldo ${Number(row.saldoPendiente).toFixed(2)} · {row.cubierto?'Con cupón':'Pago del saldo pendiente'}</p>)}<button type="button" onClick={()=>setHistory(null)}>Cerrar</button></div></div>}
   </section>;
 }

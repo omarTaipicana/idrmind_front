@@ -136,7 +136,7 @@ const Secretaria = () => {
 
   // useEffect para socket
   useEffect(() => {
-    const socket = io(BASEURL);
+    const socket = io(BASEURL, { auth: { token: localStorage.getItem("token") } });
 
     const actualizarUsuarios = () => {
       const f = filtrosRef.current; // usamos los valores actuales de los filtros
@@ -156,7 +156,7 @@ const Secretaria = () => {
     return () => {
       socket.off("inscripcionActualizada", actualizarUsuarios);
       socket.off("inscripcionCreada", actualizarUsuarios);
-      socket.on("pagoCreado", actualizarUsuarios);
+      socket.off("pagoCreado", actualizarUsuarios);
 
       socket.disconnect();
     };

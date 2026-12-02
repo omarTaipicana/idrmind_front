@@ -16,7 +16,7 @@ function Icon({ name }) {
  const paths={refresh:'M20 7v5h-5 M4 17v-5h5 M6.1 7a7 7 0 0 1 11.6-1L20 9 M4 15l2.3 3A7 7 0 0 0 18 17',filter:'M4 5h16l-6 7v6l-4 2v-8z',certificate:'M6 3h12v13H6z M9 16v5l3-2 3 2v-5',arrow:'M5 12h14 M14 7l5 5-5 5'};
  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.refresh}/></svg>;
 }
-export default function CouponApplications({ onPayments }) {
+export default function CouponApplications({ onPayments, canIssueCoupon = false, canIssuePayment = false }) {
  const [filters,setFilters]=useState(initialFilters),[applied,setApplied]=useState(initialFilters);
  const [page,setPage]=useState(1),[limit,setLimit]=useState(25),[refresh,setRefresh]=useState(0);
  const [data,setData]=useState({rows:[],total:0,pages:1,summary:{cupones:0,canjes:0,completados:0}});
@@ -61,7 +61,7 @@ export default function CouponApplications({ onPayments }) {
     const issued=row.certificadosEmitidos||[];
     const discountType=row.couponSnapshot?.descuentoTipo||row.descuentoTipo;
     const discountValue=row.couponSnapshot?.descuentoValor??row.descuentoValor;
-    const canIssue=row.redemptionId&&(row.cubierto||row.pagoVerificado)&&row.seleccion.includes('cert_emp')&&!issued.includes('cert_emp');
+    const canIssue=row.redemptionId&&(row.cubierto?canIssueCoupon:row.pagoVerificado&&canIssuePayment)&&row.seleccion.includes('cert_emp')&&!issued.includes('cert_emp');
     return <tr key={`${row.couponId}-${row.redemptionId||'sin-canje'}`}>
      <td><strong>{row.nombre}</strong><code>{row.codigo}</code><small>{typeLabels[row.tipo]||row.tipo}</small><span className={`coupon-register__badge coupon-register__badge--${row.estadoCupon}`}>{stateLabels[row.estadoCupon]}</span></td>
      <td><small>Creado: {date(row.creadoAt)}</small><small>Desde: {row.vigenteDesde?date(row.vigenteDesde):'Sin restricción'}</small><strong>Vence: {row.venceAt?date(row.venceAt):'Sin vencimiento'}</strong></td>
@@ -71,7 +71,7 @@ export default function CouponApplications({ onPayments }) {
      <td><strong>{row.servicio==='resultados'?'Resultados individuales':'Certificados'}</strong><small>{(row.servicio==='certificados'?(row.redemptionId?row.seleccion:row.certificadosPermitidos||[]):[]).map(t=>certLabels[t]||t).join(', ')}</small><small>{(row.couponSnapshot?discountType!=='cortesia':row.tipo==='descuento')?discountType==='porcentaje'?`${discountValue}% de descuento`:`${money(discountValue)} de descuento fijo`:'Cortesía del servicio'}</small></td>
      <td className="coupon-register__amounts">{row.redemptionId?<><small>Original <b>{money(row.precioOriginal)}</b></small><small>Descuento <b>−{money(row.montoDescontado)}</b></small><small>Saldo <b>{money(row.saldoPendiente)}</b></small>{row.paymentId&&<small>Pago registrado <b>{money(row.valorDepositado)}</b></small>}</>:<span>Sin aplicar</span>}</td>
      <td><span className={`coupon-register__badge coupon-register__badge--${row.ejecucion}`}>{executionLabels[row.ejecucion]||'Canje registrado'}</span>{row.redemptionId&&<><small>{row.cubierto?'Con cupón · cobertura completa':row.pagoVerificado?'Cupón + saldo validado':row.paymentId?'Comprobante pendiente de validación':'Falta registrar pago del saldo'}</small>{row.servicio==='resultados'&&row.resultadoLiberado&&<small>Resultados liberados</small>}{issued.length>0&&<small>Emitidos: {issued.map(t=>certLabels[t]||t).join(', ')}</small>}</>}</td>
-     <td><div className="coupon-register__row-actions">{canIssue&&<button className="coupon-register__button" type="button" title="Emitir certificado empresarial; se verifica aprobación académica" disabled={busy||!!actionBusy} onClick={()=>issue(row)}><Icon name="certificate"/>{actionBusy===row.redemptionId?'Emitiendo…':'Certificar'}</button>}{row.paymentId&&<button className="coupon-register__button" type="button" disabled={busy||!!actionBusy} onClick={()=>onPayments?.()} title="Revisar el pago bancario y el descuento en Validar Pagos"><Icon name="arrow"/>Ver pagos</button>}{!canIssue&&!row.paymentId&&<small>{!row.redemptionId?'Disponible para canje':row.ejecucion==='completado'?'Ejecutado':row.servicio==='certificados'?'Importar en Secretaría':'Sin acción pendiente aquí'}</small>}</div></td>
+     <td><div className="coupon-register__row-actions">{canIssue&&<button className="coupon-register__button" type="button" title="Emitir certificado empresarial; se verifica aprobación académica" disabled={busy||!!actionBusy} onClick={()=>issue(row)}><Icon name="certificate"/>{actionBusy===row.redemptionId?'Emitiendo…':'Certificar'}</button>}{row.paymentId&&onPayments&&<button className="coupon-register__button" type="button" disabled={busy||!!actionBusy} onClick={()=>onPayments?.()} title="Revisar el pago bancario y el descuento en Validar Pagos"><Icon name="arrow"/>Ver pagos</button>}{!canIssue&&!row.paymentId&&<small>{!row.redemptionId?'Disponible para canje':row.ejecucion==='completado'?'Ejecutado':row.servicio==='certificados'?'Importar en Secretaría':'Sin acción pendiente aquí'}</small>}</div></td>
     </tr>;
    })}
   </tbody></table></div>
