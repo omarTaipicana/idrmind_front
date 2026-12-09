@@ -1,9 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
 import "./styles/Home.css";
 import useAuth from "../hooks/useAuth";
+import MyDiagnostics from "./MyDiagnostics";
 import EvaluacionCurso from "./EvaluacionCurso";
 import IsLoading from "../components/shared/isLoading";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 
 const certificadoTipo = (tipo) => ({
@@ -27,7 +28,10 @@ const Home = () => {
   const token = localStorage.getItem("token");
   const [, , , loggedUser, , , , , , , , , , user, setUserLogged] = useAuth();
 
-  const [activeSection, setActiveSection] = useState("datos-personales");
+  const [params] = useSearchParams();
+  const [activeSection, setActiveSection] = useState(()=>
+    params.get("seccion")==="diagnosticos" ? "diagnosticos" : "datos-personales"
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [cursoAbiertoIndex, setCursoAbiertoIndex] = useState(null);
   const [cursoEvaluar, setCursoEvaluar] = useState(null);
@@ -162,6 +166,13 @@ const Home = () => {
           </button>
 
           <button
+            className={`homeMenuBtn ${activeSection === "diagnosticos" ? "active" : ""}`}
+            onClick={() => handleSelect("diagnosticos")}
+          >
+            Mis diagnósticos
+          </button>
+
+          <button
             className={`homeMenuBtn ${activeSection === "advertencia" ? "active" : ""
               }`}
             onClick={() => handleSelect("advertencia")}
@@ -171,6 +182,7 @@ const Home = () => {
         </nav>
 
         <main className="homeContent" tabIndex="-1">
+          {activeSection === "diagnosticos" && <MyDiagnostics />}
           {/* ===== Datos personales ===== */}
           {activeSection === "datos-personales" && (
             <section className="homeCard">

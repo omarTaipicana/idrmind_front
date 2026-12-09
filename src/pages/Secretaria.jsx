@@ -1246,14 +1246,14 @@ const Secretaria = () => {
 
 
 
-                          <td>{curso.grades?.["Nota Final"] ?? "Sin calificación"}</td>
+                          <td>{curso.moodleAvailable === false ? "Datos no disponibles" : curso.grades?.["Nota Final"] ?? "Sin calificación"}</td>
 
 
-                          <td>{curso.matriculado ? "✅" : "❌"}</td>
+                          <td>{curso.moodleAvailable === false ? "—" : curso.matriculado ? "✅" : "❌"}</td>
 
 
                           <td className="vpTdTiempo">
-                            {curso.acces ? (
+                            {curso.moodleAvailable === false ? "Datos no disponibles" : curso.acces ? (
                               <>
                                 <div>
                                   <strong>📚 Aula:</strong>{" "}

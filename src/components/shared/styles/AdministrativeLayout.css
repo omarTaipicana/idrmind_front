@@ -52,3 +52,4 @@
   .admin-shell--collapsed .admin-shell__sidebar nav a span { position: static; width: auto; height: auto; clip-path: none; }
   .admin-shell__brand span { display: none; }
 }
+.admin-shell__brand img { display: block; width: 8rem; height: 2.8rem; object-fit: contain; object-position: left center; }

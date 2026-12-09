@@ -34,8 +34,12 @@ import Dashboard from "./pages/Dashboard";
 import Secretaria from "./pages/Secretaria";
 import Instituto from "./pages/Instituto";
 import UserEdit from "./pages/UserEdit";
+import CertificateRules from "./pages/CertificateRules";
+import CertificatePayment from "./pages/CertificatePayment";
 import AdministrativeLayout from "./components/shared/AdministrativeLayout";
+import AuditLogs from "./pages/AuditLogs";
 import UserDirectory from "./pages/UserDirectory";
+import ParticipantRecord from "./pages/ParticipantRecord";
 import CouponAccessPage from "./pages/CouponAccessPage";
 
 import EvaluacionDocente from "./pages/EvaluacionDocente";
@@ -120,6 +124,7 @@ const App = () => {
   const publicStandaloneRoutes = [
     "/test-psicotecnico/",
     "/pago-test/",
+    "/pago-certificado/",
     "/resultado-psicometrico/",
     "/resultados-empresa/",
   ];
@@ -136,7 +141,7 @@ const App = () => {
      HEADER
   ======================================================= */
 
-  const isAdministrativePage = /^\/admin\/(usuarios|empresas|cupones|roles)\/?$/i.test(location.pathname);
+  const isAdministrativePage = /^\/admin\/(usuarios(?:\/[^\/]+\/expediente)?|empresas|cupones|roles|auditoria|requisitos-certificacion)\/?$/i.test(location.pathname);
   const showHeader =
     !isAdministrativePage &&
     location.pathname !== "/" &&
@@ -209,9 +214,17 @@ const App = () => {
         }
       >
         <Routes>
+          <Route path="/pago-certificado/:token" element={<CertificatePayment />} />
           <Route element={<AdministrativeLayout />}>
+            <Route element={<PermissionRoute page="certificateRules"/>}>
+              <Route path="/admin/requisitos-certificacion" element={<CertificateRules />} />
+            </Route>
+            <Route element={<PermissionRoute page="auditLogs"/>}>
+              <Route path="/admin/auditoria" element={<AuditLogs />} />
+            </Route>
             <Route element={<PermissionRoute page="users"/>}>
               <Route path="/admin/usuarios" element={<UserDirectory />} />
+              <Route path="/admin/usuarios/:id/expediente" element={<ParticipantRecord />} />
             </Route>
             <Route element={<PermissionRoute page="coupons"/>}>
               <Route path="/admin/cupones" element={<CouponAccessPage />} />
@@ -469,6 +482,11 @@ const App = () => {
             {/* ===========================================
                 HOME
             =========================================== */}
+
+            <Route
+              path="/home/diagnosticos/:evaluationId"
+              element={<ProyectoPensarResultado account />}
+            />
 
             <Route
               path="/home"

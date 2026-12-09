@@ -1,0 +1,32 @@
+.participant-record .ud-heading > a {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.participant-record-section {
+  margin-top: 1rem;
+}
+
+.participant-record-section h2 {
+  margin: 0 0 0.75rem;
+}
+
+.participant-record-table {
+  overflow-x: auto;
+}
+
+.participant-record-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.participant-record-table :is(th, td) {
+  text-align: left;
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid #dbe3f0;
+}
+
+.participant-record :is(a, button):focus-visible {
+  outline: 2px solid #24568a;
+  outline-offset: 3px;
+}

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import RefundPanel from "../components/affiliates/RefundPanel";
 import CouponApplications from "../components/admin/CouponApplications";
 import {CouponSummary} from "../components/CouponBenefit";
@@ -46,8 +47,8 @@ const PATH_VARIABLES = "/variables";
 const ValidacionPago = ({ access }) => {
   const canReadCoupons = access.pages.principal || access.permissions.includes("coupons.read");
   const canManageBilling = access.pages.principal || access.permissions.includes("billing.manage");
-  const canReadRefunds = access.pages.principal || access.permissions.includes("affiliates.read");
-  const canManageRefunds = access.pages.principal || access.permissions.includes("affiliates.manage");
+  const canReadRefunds = access.pages.principal || access.permissions.includes("affiliates.read") || access.permissions.includes("payments.refund");
+  const canManageRefunds = access.pages.principal || access.permissions.includes("payments.refund");
   /* =========================================================
      NAVEGACIÓN
   ========================================================= */
@@ -2325,6 +2326,9 @@ const ValidacionPago = ({ access }) => {
                             {p.usuarioEdicion
                               ? p.usuarioEdicion
                               : "Sin editar"}
+                            {access.pages.auditLogs && <div>
+                              <Link to={`/admin/auditoria?module=payments&entityId=${encodeURIComponent(p.id)}`}>Historial</Link>
+                            </div>}
                           </td>
 
                           {papelera ? (

@@ -1,14 +1,16 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { LuBuilding2, LuLayoutDashboard, LuMenu, LuPanelLeftClose, LuPanelLeftOpen, LuShieldCheck, LuTicket, LuUsers, LuX } from "react-icons/lu";
+import { LuGraduationCap, LuBuilding2, LuHistory, LuLayoutDashboard, LuMenu, LuPanelLeftClose, LuPanelLeftOpen, LuShieldCheck, LuTicket, LuUsers, LuX } from "react-icons/lu";
 import useSessionAccess from "../../hooks/useSessionAccess";
 import "./styles/AdministrativeLayout.css";
 
 const entries = [
   ["dashboard", "/dashboard", "Dashboard", LuLayoutDashboard],
   ["users", "/admin/usuarios", "Directorio de usuarios", LuUsers],
+  ["certificateRules", "/admin/requisitos-certificacion", "Requisitos de certificación", LuGraduationCap],
   ["organizations", "/admin/empresas", "Empresas y secciones", LuBuilding2],
   ["coupons", "/admin/cupones", "Cupones y beneficios", LuTicket],
+  ["auditLogs", "/admin/auditoria", "Auditoría", LuHistory],
   ["principal", "/admin/roles", "Roles y permisos", LuShieldCheck],
 ];
 
@@ -24,7 +26,7 @@ export default function AdministrativeLayout() {
         aria-expanded={mobileOpen} aria-controls="admin-navigation" onClick={() => setMobileOpen(open => !open)}>
         {mobileOpen ? <LuX /> : <LuMenu />}
       </button>
-      <Link className="admin-shell__brand" to="/home"><strong>iDr.Mind</strong><span>Administración</span></Link>
+      <Link className="admin-shell__brand" to="/home"><img src={`${import.meta.env.BASE_URL}images/idrmind_logo_sf.png`} alt="iDr.Mind" /></Link>
       <div className="admin-shell__links"><Link to="/home">Ir al inicio</Link><Link to="/">Portal público</Link></div>
     </header>
     <aside className={`admin-shell__sidebar${mobileOpen ? " admin-shell__sidebar--open" : ""}`}>

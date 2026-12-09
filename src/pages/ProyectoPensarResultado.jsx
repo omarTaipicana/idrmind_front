@@ -10,14 +10,19 @@ import {
 } from "react-router-dom";
 
 import axios from "axios";
+import getConfigToken from "../services/getConfigToken";
 
 import "./styles/ProyectoPensarResultado.css";
 
 const API_URL =
   import.meta.env.VITE_API_URL;
 
-const ProyectoPensarResultado = () => {
-  const { token } = useParams();
+const ProyectoPensarResultado = ({account=false}) => {
+  const { token, evaluationId } = useParams();
+  const identifier = account ? evaluationId : token;
+  const endpoint = account
+    ? `/psychometric/me/${encodeURIComponent(evaluationId)}/result`
+    : `/psychometric/result/${encodeURIComponent(token)}`;
 
   const navigate =
     useNavigate();
@@ -37,6 +42,8 @@ const ProyectoPensarResultado = () => {
     setData,
   ] = useState(null);
 
+  const [pdfError,setPdfError] = useState("");
+
   const [
     openingPdf,
     setOpeningPdf,
@@ -52,10 +59,7 @@ const ProyectoPensarResultado = () => {
     const loadResult =
       async () => {
         if (
-          !token ||
-          !String(
-            token,
-          ).trim()
+          !identifier || !String(identifier).trim()
         ) {
           setError(
             "El enlace del resultado no es válido.",
@@ -74,7 +78,8 @@ const ProyectoPensarResultado = () => {
             data: response,
           } =
             await axios.get(
-              `${API_URL}/psychometric/result/${token}`,
+              `${API_URL}${endpoint}`,
+              account ? getConfigToken() : undefined,
             );
 
           if (!mounted) {
@@ -138,7 +143,7 @@ const ProyectoPensarResultado = () => {
     return () => {
       mounted = false;
     };
-  }, [token]);
+  }, [account,endpoint,identifier]);
 
   /* =========================================================
      DATOS
@@ -336,28 +341,30 @@ const ProyectoPensarResultado = () => {
 
   const handleOpenPdf =
     async () => {
-      if (!token) {
+      if (!identifier) return;
+      const pdfUrl = `${API_URL}${endpoint}/pdf`;
+      setOpeningPdf(true);
+      setPdfError("");
+      if (!account) {
+        window.open(pdfUrl,"_blank","noopener,noreferrer");
+        setTimeout(()=>setOpeningPdf(false),500);
         return;
       }
 
       try {
-        setOpeningPdf(true);
-
-        const pdfUrl =
-          `${API_URL}/psychometric/result/${token}/pdf`;
-
-        window.open(
-          pdfUrl,
-          "_blank",
-          "noopener,noreferrer",
-        );
+        const {data:blob} = await axios.get(pdfUrl,{...getConfigToken(),responseType:"blob"});
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = objectUrl;
+        link.download = `diagnostico-${evaluationId}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(()=>URL.revokeObjectURL(objectUrl),1000);
+      } catch {
+        setPdfError("No se pudo descargar el PDF del diagnóstico.");
       } finally {
-        setTimeout(
-          () => {
-            setOpeningPdf(false);
-          },
-          500,
-        );
+        setOpeningPdf(false);
       }
     };
 
@@ -546,7 +553,7 @@ const ProyectoPensarResultado = () => {
             type="button"
             className="ppr-btn ppr-btn--secondary"
             onClick={() =>
-              navigate("/")
+              navigate(account ? "/home?seccion=diagnosticos" : "/")
             }
           >
             Volver
@@ -563,6 +570,9 @@ const ProyectoPensarResultado = () => {
   return (
     <div className="ppr-page">
       <div className="ppr-shell">
+        {account && <button type="button" className="ppr-btn ppr-btn--secondary"
+          onClick={()=>navigate("/home?seccion=diagnosticos")}>Volver a Mis diagnósticos</button>}
+        {pdfError && <p role="alert">{pdfError}</p>}
 
         {/* ===================================================
             ENCABEZADO EMPRESARIAL

@@ -5,7 +5,7 @@ import getConfigToken from '../services/getConfigToken';
 import './RbacAdmin.css';
 const base=import.meta.env.VITE_API_URL+'/rbac';
 const api=(method,path,data)=>axios({method,url:base+path,data,...getConfigToken()}).then(r=>r.data);
-const labels={users:'Usuarios',roles:'Roles',courses:'Cursos',enrollments:'Inscripciones',payments:'Pagos',certificates:'Certificados',psychometric:'Diagnósticos',affiliates:'Afiliados',organizations:'Empresas y secciones',billing:'Facturación',coupons:'Cupones',issue_certificate:'Emitir certificado',dashboard:'Dashboard',settings:'Configuración',read:'Consultar',create:'Crear',update:'Editar',delete:'Eliminar',manage:'Gestionar',validate:'Validar',assign_roles:'Asignar roles'};
+const labels={users:'Usuarios',roles:'Roles',courses:'Cursos',enrollments:'Inscripciones',payments:'Pagos',certificates:'Certificados',psychometric:'Diagnósticos',affiliates:'Afiliados',organizations:'Empresas y secciones',billing:'Facturación',audit:'Auditoría',coupons:'Cupones',issue_certificate:'Emitir certificado',dashboard:'Dashboard',settings:'Configuración',read:'Consultar',create:'Crear',update:'Editar',delete:'Eliminar',manage:'Gestionar',validate:'Validar',archive:'Archivar y restaurar',refund:'Gestionar devoluciones',assign_roles:'Asignar roles'};
 const label=x=>labels[x]||x;
 const blank=()=>({name:'',active:true,permissions:[]});
 export default function RbacAdmin(){

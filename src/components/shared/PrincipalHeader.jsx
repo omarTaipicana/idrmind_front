@@ -45,8 +45,10 @@ const PrincipalHeader = () => {
     ], directLabel: token ? "Afiliados" : "Afíliate" },
     { id: "admin", label: "Administración", items: [
       superAdmin && { to: "/edit_user", label: "Administración" },
+      pages?.auditLogs && { to: "/admin/auditoria", label: "Auditoría" },
       pages?.users && { to: "/admin/usuarios", label: "Directorio de usuarios" },
       pages?.coupons && { to: "/admin/cupones", label: "Cupones y beneficios" },
+      pages?.certificateRules && { to: "/admin/requisitos-certificacion", label: "Requisitos de certificación" },
       pages?.organizations && { to: "/admin/empresas", label: "Empresas y secciones" },
       superAdmin && { to: "/admin/roles", label: "Roles y permisos" },
     ] },

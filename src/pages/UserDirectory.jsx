@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useOutletContext } from "react-router-dom";
 import axios from "axios";
 import getConfigToken from "../services/getConfigToken";
-import { LuSearch, LuPencil, LuHistory, LuShieldCheck } from "react-icons/lu";
+import { LuSearch, LuPencil, LuHistory, LuShieldCheck, LuFolderOpen } from "react-icons/lu";
 import "./styles/UserDirectory.css";
 
 const url = `${import.meta.env.VITE_API_URL}/admin/users`;
@@ -11,6 +11,8 @@ export default function UserDirectory() {
   const access = useOutletContext();
   const principal = access.pages.principal;
   const canEdit = principal || access.permissions.includes("users.update");
+  const canReadRecord = principal || ["enrollments.read", "payments.read", "certificates.read", "psychometric.read"]
+    .some(permission => access.permissions.includes(permission));
   const [search, setSearch] = useState("");
   const [applied, setApplied] = useState({search:"", page:1});
   const [data, setData] = useState(null);
@@ -98,12 +100,13 @@ export default function UserDirectory() {
               {user.protected && <small>Cuenta principal protegida</small>}
             </div>
             <div className="ud-actions">
+              {canReadRecord && <Link to={`/admin/usuarios/${user.id}/expediente`}><LuFolderOpen aria-hidden="true" />Ver expediente</Link>}
               {canEdit && !user.protected && <button type="button" disabled={saving} onClick={() => { setError(""); setNotice(""); setEdit({...user,cellular:user.cellular || ""}); }}><LuPencil aria-hidden="true" />Editar contacto</button>}
               {principal && <>
                 <Link to={`/admin/roles?usuario=${user.id}`}><LuShieldCheck aria-hidden="true" />Perfiles y excepciones</Link>
                 <Link to={`/admin/roles?historial=${user.id}`}><LuHistory aria-hidden="true" />Historial de accesos</Link>
               </>}
-              {!principal && (!canEdit || user.protected) && <span className="ud-muted">Solo consulta</span>}
+              {!canReadRecord && !principal && (!canEdit || user.protected) && <span className="ud-muted">Solo consulta</span>}
             </div>
           </li>)}
         </ul>
