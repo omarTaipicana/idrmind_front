@@ -5,6 +5,8 @@ import React, {
   useMemo,
   useDeferredValue,
 } from "react";
+import axios from "axios";
+import getConfigToken from "../services/getConfigToken";
 import { io } from "socket.io-client";
 import "./styles/Secretaria.css";
 import useCrud from "../hooks/useCrud";
@@ -62,12 +64,11 @@ const Secretaria = () => {
   const [nombreCertificado, setNombreCertificado] = useState("");
   const [sugerenciasCertificados, setSugerenciasCertificados] = useState([]);
   const [certificadosFiltrados, setCertificadosFiltrados] = useState([]);
-  const [usersData, setUsersData] = useState([]);
 
   // Debajo de tus useState, define:
-  const cargaTimeoutRef = useRef(null);
+  const [refreshUsers, setRefreshUsers] = useState(0);
 
-  const debounceRef = useRef(null);
+  const [showSuggestions, setShowSuggestions] = useState(true);
 
   const observacionRef = useRef(null);
   const cedulaRef = useRef();
@@ -78,104 +79,59 @@ const Secretaria = () => {
   const menuRef = useRef();
   const hamburgerRef = useRef();
 
-  const cargarDatosConQuery = (pagina, limite) => {
-    if (cargaTimeoutRef.current) clearTimeout(cargaTimeoutRef.current);
-
-    cargaTimeoutRef.current = setTimeout(() => {
-      getUsers(
-        `/users?cedula=${cedulaBuscada}&search=${nombreBuscado}&notaFinal=${filtroDetalle}&acces=${filtroUltimoAcceso}&pagos=${filtroPago}&certificado=${filtroCertificado}&curso=${filtroCurso}&page=${pagina}&limit=${limite}&ordenFecha=${ordenFecha}`
-      );
-    }, 2000); // 2 segundos de espera
-  };
-
-
   const PATH_INSCRIPCIONES = "/inscripcion";
   const PATH_COURSES = "/courses";
   const PATH_CERTIFICADOS = "/certificados";
-  const PATH_USERS = "/users";
 
   const [courses, getCourses] = useCrud();
-  const [usersAll, getUsers, , , , , isLoading] = useCrud();
-
+  const [usersAll, setUsersAll] = useState(null);
+  const [isLoading, setUsersLoading] = useState(false);
   const [, , , loggedUser, , , , , , , , , , user, setUserLogged] = useAuth();
 
-  // Refs para mantener los filtros y la página actual
-  const filtrosRef = useRef({
-    cedula: "",
-    nombre: "",
-    notaFinal: "",
-    acces: "",
-    pagos: "",
-    certificado: "",
-    curso: "",
-    page: 1,
-  });
+  const showUserResults = activeSection === "pagos" || (activeSection === "inscripciones" && busquedaRealizada);
 
-  // Cada vez que cambie un filtro o página, actualizamos la ref
   useEffect(() => {
-    filtrosRef.current = {
-      cedula: cedulaBuscada,
-      nombre: nombreBuscado,
-      notaFinal: filtroDetalle,
-      acces: filtroUltimoAcceso,
-      pagos: filtroPago,
-      certificado: filtroCertificado,
-      curso: filtroCurso,
-      page: paginaActual,
-    };
-  }, [
-    cedulaBuscada,
-    nombreBuscado,
-    filtroDetalle,
-    filtroUltimoAcceso,
-    filtroPago,
-    filtroCertificado,
-    filtroCurso,
-    paginaActual,
-  ]);
-
-  // useEffect para socket
-  useEffect(() => {
+    if (!showUserResults) return;
     const socket = io(BASEURL, { auth: { token: localStorage.getItem("token") } });
-
-    const actualizarUsuarios = () => {
-      const f = filtrosRef.current; // usamos los valores actuales de los filtros
-      getUsers(
-        `/users?cedula=${f.cedula}&search=${f.nombre}&notaFinal=${f.notaFinal}&acces=${f.acces}&pagos=${f.pagos}&certificado=${f.certificado}&curso=${f.curso}&page=${f.page}&ordenFecha=${ordenFecha}`
-      );
-    };
-
-    // Escuchar tanto actualizaciones como creaciones
-    socket.on("inscripcionActualizada", actualizarUsuarios);
-    socket.on("inscripcionCreada", actualizarUsuarios);
-    socket.on("pagoCreado", actualizarUsuarios);
-
-    // Carga inicial
-    actualizarUsuarios();
-
+    const refresh = () => setRefreshUsers(current => current + 1);
+    const events = ["inscripcionActualizada", "inscripcionCreada", "pagoCreado"];
+    events.forEach(event => socket.on(event, refresh));
     return () => {
-      socket.off("inscripcionActualizada", actualizarUsuarios);
-      socket.off("inscripcionCreada", actualizarUsuarios);
-      socket.off("pagoCreado", actualizarUsuarios);
-
       socket.disconnect();
     };
-  }, []);
+  }, [showUserResults]);
 
   useEffect(() => {
-    cargarDatosConQuery(paginaActual, limit);
-  }, [
-    cedulaBuscada,
-    nombreBuscado,
-    filtroDetalle,
-    filtroUltimoAcceso,
-    filtroPago,
-    filtroCertificado,
-    filtroCurso,
-    paginaActual,
-    limit,
-    ordenFecha,
-  ]);
+    if (!showUserResults) {
+      setUsersLoading(false);
+      return;
+    }
+    const controller = new AbortController();
+    setUsersLoading(true);
+    const timer = setTimeout(() => {
+      axios.get(`${BASEURL}/users`, {
+        ...getConfigToken(),
+        signal: controller.signal,
+        params: {
+          cedula: cedulaBuscada, search: nombreBuscado, notaFinal: filtroDetalle,
+          acces: filtroUltimoAcceso, pagos: filtroPago, certificado: filtroCertificado,
+          curso: filtroCurso, page: paginaActual, limit, ordenFecha,
+        },
+      }).then(({ data }) => {
+        if (!controller.signal.aborted) setUsersAll(data);
+      }).catch(() => {
+        if (!controller.signal.aborted) setUsersAll(null);
+      }).finally(() => {
+        if (!controller.signal.aborted) setUsersLoading(false);
+      });
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [activeSection, showUserResults, cedulaBuscada, nombreBuscado, filtroDetalle,
+    filtroUltimoAcceso, filtroPago, filtroCertificado, filtroCurso, paginaActual,
+    limit, ordenFecha, refreshUsers]);
 
   useEffect(() => {
     setPaginaActual(1); // 👈 cada vez que cambian los filtros, resetear a 1
@@ -198,8 +154,8 @@ const Secretaria = () => {
   };
 
   const [
-    inscripciones,
-    getInscripciones,
+    ,
+    ,
     ,
     ,
     updateInscripciones,
@@ -210,49 +166,37 @@ const Secretaria = () => {
   const [certificados, getCertificados] = useCrud();
 
   useEffect(() => {
-    getInscripciones(PATH_INSCRIPCIONES);
     getCourses(PATH_COURSES);
-    getCertificados(PATH_CERTIFICADOS);
-    getUsers(PATH_USERS);
     loggedUser();
   }, []);
 
   useEffect(() => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (activeSection === "certificados") getCertificados(PATH_CERTIFICADOS);
+  }, [activeSection]);
 
-    if (inputNombreDiferido.trim().length < 3) {
+  useEffect(() => {
+    const search = inputNombreDiferido.trim();
+    if (activeSection !== "inscripciones" || !showSuggestions || search.length < 3) {
       setSugerencias([]);
       return;
     }
-
-    debounceRef.current = setTimeout(() => {
-      const texto = inputNombreDiferido.trim().toLowerCase();
-
-      const mapaUnicos = new Map();
-
-      inscripciones.forEach((i) => {
-        const u = i.user;
-        if (!u?.cI) return;
-
-        const fullName = `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase();
-        const ci = String(u.cI);
-
-        // match por nombre o por cédula
-        if (fullName.includes(texto) || ci.includes(texto)) {
-          // 🔑 usamos cI como clave única
-          if (!mapaUnicos.has(ci)) {
-            mapaUnicos.set(ci, i);
-          }
-        }
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      axios.get(`${BASEURL}${PATH_INSCRIPCIONES}`, {
+        ...getConfigToken(),
+        params: { suggestions: "1", search },
+        signal: controller.signal,
+      }).then(({ data }) => {
+        if (!controller.signal.aborted) setSugerencias(Array.isArray(data) ? data : []);
+      }).catch(() => {
+        if (!controller.signal.aborted) setSugerencias([]);
       });
-
-      setSugerencias(Array.from(mapaUnicos.values()).slice(0, 10));
     }, 300);
-
-
-
-
-  }, [inputNombreDiferido, inscripciones]);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [activeSection, inputNombreDiferido, showSuggestions]);
 
   const handleSelect = (section) => {
     setActiveSection(section);
@@ -305,6 +249,7 @@ const Secretaria = () => {
 
   // Al seleccionar sugerencia llenamos input y vaciamos sugerencias
   const seleccionarSugerencia = (sug) => {
+    setShowSuggestions(false);
     const nombre = `${sug.user?.firstName || ""} ${sug.user?.lastName || ""}`.trim();
     const ci = sug.user?.cI || "";
 
@@ -329,6 +274,9 @@ const Secretaria = () => {
 
 
   const handleBuscar = () => {
+    setShowSuggestions(false);
+    setPaginaActual(1);
+    setRefreshUsers(current => current + 1);
     setCedulaBuscada(inputCedula);
     setNombreBuscado(inputNombre);
     setSugerencias([]); // opcionalmente vacía sugerencias
@@ -353,7 +301,7 @@ const Secretaria = () => {
         observacion: nuevaObservacion,
         usuarioEdicion: user.email,
       });
-      await getInscripciones(PATH_INSCRIPCIONES);
+      setRefreshUsers(current => current + 1);
       cancelarEdicion();
     } catch (error) {
       alert("Error al guardar los cambios.");
@@ -424,7 +372,7 @@ const Secretaria = () => {
         limit: String(users?.total || 100000),
       });
 
-      const res = await fetch(`${BASEURL}/users?${params.toString()}`);
+      const res = await fetch(`${BASEURL}/users?${params.toString()}`, getConfigToken());
       const data = await res.json();
 
       const filas = [];
@@ -714,7 +662,10 @@ const Secretaria = () => {
                     className="buscador_input secInput"
                     placeholder="🔍 Buscar por nombres y apellidos"
                     value={inputNombre}
-                    onChange={(e) => setInputNombre(e.target.value)}
+                    onChange={(e) => {
+                      setShowSuggestions(true);
+                      setInputNombre(e.target.value);
+                    }}
                     autoComplete="off"
                   />
 
@@ -722,7 +673,7 @@ const Secretaria = () => {
                     <ul className="sugerencias_lista secSuggest" role="listbox">
                       {sugerencias.map((sug) => (
                         <li
-                          key={sug.id}
+                          key={sug.user.cI}
                           onClick={() => seleccionarSugerencia(sug)}
                           className="sugerencia_item secSuggestItem"
                           role="option"
@@ -1008,7 +959,6 @@ const Secretaria = () => {
                   <button
                     onClick={() => {
                       setPaginaActual(1);
-                      cargarDatosConQuery(1, limit);
                     }}
                     disabled={paginaActual === 1}
                   >
@@ -1018,7 +968,6 @@ const Secretaria = () => {
                     onClick={() => {
                       const prev = Math.max(paginaActual - 1, 1);
                       setPaginaActual(prev);
-                      cargarDatosConQuery(prev, limit);
                     }}
                     disabled={paginaActual === 1}
                   >
@@ -1042,7 +991,6 @@ const Secretaria = () => {
                         <button
                           onClick={() => {
                             setPaginaActual(n);
-                            cargarDatosConQuery(n, limit);
                           }}
                           className={paginaActual === n ? "pagina-actual" : ""}
                         >
@@ -1057,7 +1005,6 @@ const Secretaria = () => {
                     onClick={() => {
                       const next = Math.min(paginaActual + 1, totalPaginas);
                       setPaginaActual(next);
-                      cargarDatosConQuery(next, limit);
                     }}
                     disabled={paginaActual === totalPaginas}
                   >
@@ -1066,7 +1013,6 @@ const Secretaria = () => {
                   <button
                     onClick={() => {
                       setPaginaActual(totalPaginas);
-                      cargarDatosConQuery(totalPaginas, limit);
                     }}
                     disabled={paginaActual === totalPaginas}
                   >

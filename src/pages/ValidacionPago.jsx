@@ -123,11 +123,6 @@ const ValidacionPago = ({ access }) => {
   ] = useCrud();
 
   const [
-    inscripcion,
-    getInscripcion,
-  ] = useCrud();
-
-  const [
     variables,
     getVariables,
   ] = useCrud();
@@ -499,47 +494,30 @@ const ValidacionPago = ({ access }) => {
      CARGA PAGOS + SOCKET
   ========================================================= */
 
+  const showsPayments = ["validarPagos", "registrarEntregas", "listaPagos", "listaCupones"].includes(activeSection);
+  const paymentParams = new URLSearchParams({
+    curso: filtroCurso, verificado: filtroVerificado, moneda: filtroMoneda,
+    distintivo: filtroDistintivo, entregado: filtroEntregado, certificado: filtroCertificado,
+    busqueda: filtroGrado, fechaInicio: filtroFechaInicio, fechaFin: filtroFechaFin,
+  });
+  const paymentPath = `${PATH_PAGOS}?${paymentParams}`;
+  const [paymentRefresh, setPaymentRefresh] = useState(0);
+  const refreshPayments = () => setPaymentRefresh(current => current + 1);
+
   useEffect(() => {
-    getPago(
-      `/pagos?curso=${filtroCurso}` +
-      `&verificado=${filtroVerificado}` +
-      `&moneda=${filtroMoneda}` +
-      `&distintivo=${filtroDistintivo}` +
-      `&entregado=${filtroEntregado}` +
-      `&certificado=${filtroCertificado}` +
-      `&busqueda=${filtroGrado}` +
-      `&fechaInicio=${filtroFechaInicio}` +
-      `&fechaFin=${filtroFechaFin}`,
-    );
+    if (!showsPayments) return;
+    const controller = new AbortController();
+    getPago(paymentPath, { signal: controller.signal });
+    return () => controller.abort();
+  }, [showsPayments, activeSection, paymentPath, paymentRefresh]);
 
-    const socket =
-      io(BASEURL, { auth: { token: localStorage.getItem("token") } });
-
-    socket.on(
-      "pagoActualizado",
-      () =>
-        getPago(PATH_PAGOS),
-    );
-
-    socket.on(
-      "resultadoPsicometricoGenerado",
-      () =>
-        getPago(PATH_PAGOS),
-    );
-
-    return () =>
-      socket.disconnect();
-  }, [
-    filtroCurso,
-    filtroVerificado,
-    filtroMoneda,
-    filtroDistintivo,
-    filtroGrado,
-    filtroFechaInicio,
-    filtroFechaFin,
-    filtroEntregado,
-    filtroCertificado,
-  ]);
+  useEffect(() => {
+    if (!showsPayments && activeSection !== "resumen") return;
+    const socket = io(BASEURL, { auth: { token: localStorage.getItem("token") } });
+    socket.on("pagoActualizado", refreshPayments);
+    socket.on("resultadoPsicometricoGenerado", refreshPayments);
+    return () => socket.disconnect();
+  }, [showsPayments, activeSection]);
 
   /* =========================================================
      CLASIFICAR PAGOS
@@ -585,22 +563,16 @@ const ValidacionPago = ({ access }) => {
   ========================================================= */
 
   useEffect(() => {
-    getPago(PATH_PAGOS);
-
-    getVariables(
-      PATH_VARIABLES,
-    );
-
-    getInscripcion(
-      "/inscripcion",
-    );
-
     loggedUser();
-
-    getPagoDashboard(
-      "/pagos_dashboard",
-    );
   }, []);
+
+  useEffect(() => {
+    if (activeSection === "validarPagos") getVariables(PATH_VARIABLES);
+  }, [activeSection]);
+
+  useEffect(() => {
+    if (activeSection === "resumen") getPagoDashboard("/pagos_dashboard");
+  }, [activeSection, paymentRefresh]);
 
   /* =========================================================
      INICIAR EDICIÓN
@@ -718,9 +690,7 @@ const ValidacionPago = ({ access }) => {
         }
       );
 
-      await getPago(
-        PATH_PAGOS
-      );
+      refreshPayments();
 
       cancelarEdicion();
     } catch (error) {
@@ -755,9 +725,7 @@ const ValidacionPago = ({ access }) => {
           },
         );
 
-        await getPago(
-          PATH_PAGOS,
-        );
+        refreshPayments();
 
         cancelarEdicion();
 
@@ -787,9 +755,7 @@ const ValidacionPago = ({ access }) => {
           },
         );
 
-        await getPago(
-          PATH_PAGOS,
-        );
+        refreshPayments();
 
         cancelarEdicion();
 
@@ -1008,7 +974,15 @@ const ValidacionPago = ({ access }) => {
   ========================================================= */
 
   const descargarExcelInscripcion =
-    () => {
+    async () => {
+      let inscripcion;
+      try {
+        ({ data: inscripcion } = await axios.get(`${BASEURL}/inscripcion`, getConfigToken()));
+        if (!Array.isArray(inscripcion)) throw new Error("Respuesta inválida");
+      } catch {
+        dispatch(showAlert({ message: "No se pudieron descargar las inscripciones.", alertType: 1 }));
+        return;
+      }
       const datosExcel = [
         ...inscripcion,
       ]
@@ -1146,9 +1120,7 @@ const ValidacionPago = ({ access }) => {
           data,
         );
 
-        getPago(
-          PATH_PAGOS,
-        );
+        refreshPayments();
       } catch (e) {
         console.error(
           "Error emitir factura:",
@@ -1269,9 +1241,7 @@ const ValidacionPago = ({ access }) => {
           }),
         );
 
-        getPago(
-          PATH_PAGOS,
-        );
+        refreshPayments();
       } catch (error) {
         console.error(
           "Error certificando:",
@@ -1443,17 +1413,7 @@ const ValidacionPago = ({ access }) => {
            REFRESCAR LISTADO
         =============================================== */
 
-        await getPago(
-          `/pagos?curso=${filtroCurso}` +
-          `&verificado=${filtroVerificado}` +
-          `&moneda=${filtroMoneda}` +
-          `&distintivo=${filtroDistintivo}` +
-          `&entregado=${filtroEntregado}` +
-          `&certificado=${filtroCertificado}` +
-          `&busqueda=${filtroGrado}` +
-          `&fechaInicio=${filtroFechaInicio}` +
-          `&fechaFin=${filtroFechaFin}`
-        );
+        refreshPayments();
       } catch (error) {
         console.error(
           "Error generando resultado psicométrico:",
@@ -2992,9 +2952,7 @@ const ValidacionPago = ({ access }) => {
                                 },
                               );
 
-                              await getPago(
-                                PATH_PAGOS,
-                              );
+                              refreshPayments();
 
                               setEditingEntregaId(
                                 null,

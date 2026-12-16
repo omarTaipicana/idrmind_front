@@ -65,7 +65,7 @@ const cleanParams = (values = {}) => {
    GET API
 ========================================================= */
 
-const apiGet = async (path, params = {}) => {
+const apiGet = async (path, params = {}, signal) => {
   const qs = cleanParams(params);
 
   const url =
@@ -73,7 +73,7 @@ const apiGet = async (path, params = {}) => {
 
   const response = await axios.get(
     url,
-    getConfigToken(),
+    { ...getConfigToken(), signal },
   );
 
   return response.data;
@@ -363,84 +363,48 @@ const usePsychometricDashboard = () => {
      CARGAR DASHBOARD
   ===================================================== */
 
-  const loadDashboard = useCallback(async () => {
+  const [loadingParticipants, setLoadingParticipants] = useState(false);
+
+  const loadOverview = useCallback(async () => {
     setLoading(true);
     setError("");
 
     try {
-      const [
-        summaryData,
-        analyticsData,
-        organizationsData,
-        participantsData,
-      ] = await Promise.all([
-        apiGet(
-          "/psychometric/dashboard/summary",
-          baseParams,
-        ),
-
-        apiGet(
-          "/psychometric/dashboard/analytics",
-          baseParams,
-        ),
-
-        apiGet(
-          "/psychometric/dashboard/organizations",
-          organizationParams,
-        ),
-
-        apiGet(
-          "/psychometric/dashboard/participants",
-          {
-            ...baseParams,
-
-            page:
-              participantPage,
-
-            limit:
-              participantLimit,
-
-            search:
-              participantSearch,
-          },
-        ),
+      const [summaryData, analyticsData, organizationsData] = await Promise.all([
+        apiGet("/psychometric/dashboard/summary", baseParams),
+        apiGet("/psychometric/dashboard/analytics", baseParams),
+        apiGet("/psychometric/dashboard/organizations", organizationParams),
       ]);
-
-      setSummary(
-        summaryData,
-      );
-
-      setAnalytics(
-        analyticsData,
-      );
-
-      setOrganizations(
-        organizationsData,
-      );
-
-      setParticipants(
-        participantsData,
-      );
+      setSummary(summaryData);
+      setAnalytics(analyticsData);
+      setOrganizations(organizationsData);
     } catch (err) {
-      console.error(
-        "Error cargando dashboard psicométrico:",
-        err,
-      );
-
-      setError(
-        err?.response?.data?.message ||
-          "No fue posible cargar el dashboard psicométrico.",
-      );
+      setError(err?.response?.data?.message || "No fue posible cargar el dashboard psicométrico.");
     } finally {
       setLoading(false);
     }
-  }, [
-    baseParams,
-    organizationParams,
-    participantPage,
-    participantLimit,
-    participantSearch,
-  ]);
+  }, [baseParams, organizationParams]);
+
+  const loadParticipants = useCallback(async (signal) => {
+    setLoadingParticipants(true);
+    setError("");
+    try {
+      const data = await apiGet("/psychometric/dashboard/participants", {
+        ...baseParams, page: participantPage, limit: participantLimit, search: participantSearch,
+      }, signal);
+      if (!signal?.aborted) setParticipants(data);
+    } catch (err) {
+      if (!signal?.aborted) setError(err?.response?.data?.message || "No fue posible cargar los participantes.");
+    } finally {
+      if (!signal?.aborted) setLoadingParticipants(false);
+    }
+  }, [baseParams, participantPage, participantLimit, participantSearch]);
+
+  const loadDashboard = useCallback(
+    () => Promise.all([loadOverview(), loadParticipants()]),
+    [loadOverview, loadParticipants],
+  );
+
 
   /* =====================================================
      CARGAR DETALLE PARTICIPANTE
@@ -1034,7 +998,7 @@ const usePsychometricDashboard = () => {
       const timer =
         window.setTimeout(
           () => {
-            loadDashboard();
+            loadOverview();
           },
           120,
         );
@@ -1045,9 +1009,18 @@ const usePsychometricDashboard = () => {
         );
     },
     [
-      loadDashboard,
+      loadOverview,
     ],
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => loadParticipants(controller.signal), 120);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadParticipants]);
 
   /* =====================================================
      RETURN
@@ -1073,7 +1046,7 @@ const usePsychometricDashboard = () => {
     participantLimit,
     participantSearch,
 
-    loading,
+    loading: loading || loadingParticipants,
     loadingDetail,
     linkingParticipantOrganization,
     error,

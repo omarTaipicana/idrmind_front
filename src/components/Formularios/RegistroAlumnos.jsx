@@ -354,7 +354,11 @@ const RegistroAlumnos = () => {
             usuario?.firstName || ""
           } ${
             usuario?.lastName || ""
-          }, se realizó tu inscripción correctamente.`,
+          }, se realizó tu inscripción correctamente.${
+            newInscripcion.emailSent === false
+              ? " No pudimos enviar el correo de confirmación. Puedes ingresar al aula virtual con tu cuenta."
+              : ""
+          }`,
 
         alertType: 2,
       })

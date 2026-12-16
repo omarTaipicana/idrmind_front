@@ -78,22 +78,29 @@ const Dashboard = () => {
   const PATH_COURSES = "/courses";
 
   useEffect(() => {
-    getCourses(PATH_COURSES);
-  }, []);
+    if (activeSection === "calificaciones" && canReadEnrollments) getCourses(PATH_COURSES);
+  }, [activeSection, canReadEnrollments]);
 
   useEffect(() => {
-    if (!canReadEnrollments) return;
+    if (!canReadEnrollments || !["resumen", "inscripciones"].includes(activeSection)) return;
+    const controller = new AbortController();
     getInscipcionDashboard(
-      `/inscripcion_dashboard?desde=${fechaDesdeInscripciones}&hasta=${fechaHastaInscripciones}&curso=${cursoFiltroInscripciones}`
+      `/inscripcion_dashboard?desde=${fechaDesdeInscripciones}&hasta=${fechaHastaInscripciones}&curso=${cursoFiltroInscripciones}`,
+      { signal: controller.signal }
     );
-  }, [canReadEnrollments, fechaDesdeInscripciones, fechaHastaInscripciones, cursoFiltroInscripciones]);
+    return () => controller.abort();
+  }, [activeSection, canReadEnrollments, fechaDesdeInscripciones, fechaHastaInscripciones, cursoFiltroInscripciones]);
 
   useEffect(() => {
-    if (!canReadEnrollments) return;
+    if (!canReadEnrollments || activeSection !== "calificaciones") return;
+    const controller = new AbortController();
     getInscipcionDashboardObservacion(
-      `/inscripcion_dashboard_observacion?desde=${fechaDesdeObservaciones}&hasta=${fechaHastaObservaciones}&curso=${cursoFiltroObservaciones}&usuarioEdicion=${usuarioEdicion}`
+      `/inscripcion_dashboard_observacion?desde=${fechaDesdeObservaciones}&hasta=${fechaHastaObservaciones}&curso=${cursoFiltroObservaciones}&usuarioEdicion=${usuarioEdicion}`,
+      { signal: controller.signal }
     );
+    return () => controller.abort();
   }, [
+    activeSection,
     canReadEnrollments,
     fechaDesdeObservaciones,
     fechaHastaObservaciones,
@@ -102,11 +109,14 @@ const Dashboard = () => {
   ]);
 
   useEffect(() => {
-    if (!canReadPayments) return;
+    if (!canReadPayments || !["resumen", "pagos"].includes(activeSection)) return;
+    const controller = new AbortController();
     getPagoDashboard(
-      `/pagos_dashboard?desde=${fechaDesdePagos}&hasta=${fechaHastaPagos}&curso=${cursoFiltro}&verificado=${verificadoFiltro}`
+      `/pagos_dashboard?desde=${fechaDesdePagos}&hasta=${fechaHastaPagos}&curso=${cursoFiltro}&verificado=${verificadoFiltro}`,
+      { signal: controller.signal }
     );
-  }, [canReadPayments, fechaHastaPagos, fechaDesdePagos, cursoFiltro, verificadoFiltro]);
+    return () => controller.abort();
+  }, [activeSection, canReadPayments, fechaHastaPagos, fechaDesdePagos, cursoFiltro, verificadoFiltro]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

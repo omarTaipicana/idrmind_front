@@ -12,17 +12,20 @@ const useCrud = () => {
   const [error, setError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const getApi = (path) => {
+  const getApi = (path, { signal } = {}) => {
     setIsLoading(true);
     const url = `${BASEURL}${path}`;
-    axios
-      .get(url, getConfigToken())
-      .then((res) => setResponse(res.data))
-      .catch((err) => {
-        setError(err);
-        // console.log(err);
+    return axios
+      .get(url, { ...getConfigToken(), signal })
+      .then((res) => {
+        if (!signal?.aborted) setResponse(res.data);
       })
-      .finally(() => setIsLoading(false));
+      .catch((err) => {
+        if (!signal?.aborted) setError(err);
+      })
+      .finally(() => {
+        if (!signal?.aborted) setIsLoading(false);
+      });
   };
 
   const postApi = (path, data) => {

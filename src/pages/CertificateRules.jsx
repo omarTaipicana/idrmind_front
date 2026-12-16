@@ -5,21 +5,38 @@ import "./styles/CertificateRequest.css";
 
 const api = `${import.meta.env.VITE_API_URL}/admin/certificate-rules`;
 const fields = [
-  ["grade", "min_grade", "Nota final mínima (escala del curso)", "0.00001", 99999.99999],
-  ["classroom", "min_class_minutes", "Tiempo mínimo de aula (minutos)", "1", 525600],
-  ["zoom", "min_zoom_minutes", "Tiempo mínimo de Zoom (minutos)", "1", 525600],
+  ["grade", "min_grade", "Exigir nota final", "Nota mínima (escala de Moodle)", "0.00001", 99999.99999],
+  ["classroom", "min_class_minutes", "Exigir tiempo de aula", "Mínimo de aula (minutos)", "1", 525600],
+  ["zoom", "min_zoom_minutes", "Exigir asistencia a Zoom", "Mínimo de Zoom (minutos)", "1", 525600],
 ];
 
 function CourseRequirements({ course, onSaved }) {
-  const [values, setValues] = useState(() => Object.fromEntries(fields.map(([name, key]) => [name, course[key] ?? ""])));
+  const [requirements, setRequirements] = useState(() =>
+    Object.fromEntries(fields.map(([name, key]) => [name, {
+      enabled: course[key] != null,
+      minimum: course[key] ?? "",
+    }]))
+  );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const hasRequirements = fields.some(([name]) => requirements[name].enabled);
+
+  function updateRequirement(name, changes) {
+    setRequirements(previous => ({
+      ...previous,
+      [name]: { ...previous[name], ...changes },
+    }));
+  }
 
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setMessage("");
-    const payload = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value === "" ? null : Number(value)]));
+    const payload = Object.fromEntries(fields.map(([name]) => {
+      const { enabled, minimum } = requirements[name];
+      return [name, enabled ? Number(minimum) : null];
+    }));
+
     try {
       const { data } = await axios.post(`${api}/course/${course.id}`, payload, getConfigToken());
       onSaved({ ...course, ...data });
@@ -35,12 +52,27 @@ function CourseRequirements({ course, onSaved }) {
     <h2>{course.nombre}</h2>
     <p>{course.version ? `Versión vigente ${course.version}` : "Pendiente de configuración"}</p>
     <fieldset disabled={busy}>
-      {fields.map(([name, , label, step, max]) => <label key={name}>{label}
-        <input type="number" min="0" max={max} step={step} value={values[name]}
-          onChange={event => setValues(previous => ({ ...previous, [name]:event.target.value }))}
-          placeholder="No aplica" />
-      </label>)}
-      <p>Deja vacío un requisito que no aplica. La nota usa la misma escala que el curso en Moodle.</p>
+      <legend>Requisitos del curso</legend>
+      {fields.map(([name, , title, label, step, max]) => {
+        const { enabled, minimum } = requirements[name];
+        const minimumId = `certificate-minimum-${name}`;
+        return <div className="certificate-requirement" key={name}>
+          <label className="certificate-requirement-toggle">
+            <input type="checkbox" checked={enabled}
+              onChange={event => updateRequirement(name, { enabled: event.target.checked })} />
+            {title}
+          </label>
+          {enabled ? <>
+            <label htmlFor={minimumId}>{label}</label>
+            <input id={minimumId} type="number" min="0" max={max} step={step} required
+              value={minimum}
+              onChange={event => updateRequirement(name, { minimum: event.target.value })} />
+          </> : <small>No aplica</small>}
+        </div>;
+      })}
+      {!hasRequirements && <p role="status">
+        Si guardas con todas las casillas desmarcadas, la solicitud del certificado quedará pendiente de configuración.
+      </p>}
       <button>Guardar requisitos</button>
     </fieldset>
     {message && <p role="status">{message}</p>}
