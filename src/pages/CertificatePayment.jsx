@@ -17,25 +17,44 @@ export default function CertificatePayment() {
   const [error, setError] = useState("");
   const [receipt, setReceipt] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [canRetry, setCanRetry] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
     setResult(null);
     setError("");
+    setCanRetry(false);
     setReceipt(null);
-    axios.post(`${api}/payment`, { token }, { signal:controller.signal }).then(({ data }) => {
-      if (!controller.signal.aborted) setResult(data);
+    if (!/^[a-f0-9]{64}$/.test(token ?? "")) {
+      setError("El enlace de pago no es válido. Solicita otro desde Moodle.");
+      return () => controller.abort();
+    }
+    axios.post(`${api}/payment`, { token }, { signal: controller.signal, timeout: 15000 }).then(({ data }) => {
+      if (controller.signal.aborted) return;
+      if (data?.status === "ready" || Object.hasOwn(messages, data?.status)) {
+        setResult(data);
+      } else {
+        setError("El servicio devolvió una respuesta inesperada. Intenta nuevamente.");
+        setCanRetry(true);
+      }
     }).catch(error => {
-      if (!controller.signal.aborted) setError(error.response?.status === 404
+      if (controller.signal.aborted) return;
+      const expired = error.response?.status === 404;
+      setCanRetry(!expired);
+      setError(expired
         ? "El enlace venció o fue reemplazado. Solicita otro desde Moodle."
         : "No se pudo consultar el pago. Intenta nuevamente.");
     });
     return () => controller.abort();
-  }, [token]);
+  }, [token, attempt]);
 
   async function upload(event) {
     event.preventDefault();
-    if (!receipt || submitting) return;
+    if (!receipt || submitting || result?.status !== "ready") return;
+    if (!["application/pdf", "image/png", "image/jpeg"].includes(receipt.type)) {
+      return setError("Adjunta un comprobante en PDF, PNG o JPEG.");
+    }
     if (receipt.size > 5 * 1024 * 1024) return setError("El archivo debe pesar hasta 5 MB.");
     setError("");
     setSubmitting(true);
@@ -53,28 +72,39 @@ export default function CertificatePayment() {
   }
 
   return <main className="certificate-page certificate-payment">
-    <h1>Pago de certificado</h1>
-    {!result && !error && <p role="status">Consultando el enlace…</p>}
-    {error && <p role="alert">{error}</p>}
-    {messages[result?.status] && <p role="status">{messages[result.status]}</p>}
+    <header className="certificate-payment-header">
+      <img src="/images/idrmind_logo_sf.png" alt="iDr.Mind" width="160" />
+      <h1>Pago de certificado</h1>
+      <p>Registra tu transferencia y envía el comprobante para revisión.</p>
+    </header>
+    {!result && !error && <p className="certificate-payment-notice" role="status">Consultando el enlace…</p>}
+    {error && <div className="certificate-payment-notice certificate-payment-error" role="alert">
+      <p>{error}</p>
+      {canRetry && <button type="button" onClick={() => setAttempt(current => current + 1)}>Volver a intentar</button>}
+    </div>}
+    {messages[result?.status] && <p className="certificate-payment-notice" role="status">{messages[result.status]}</p>}
     {result?.status === "issued" && <a href={result.certificateUrl} target="_blank" rel="noopener noreferrer">Ver o descargar certificado</a>}
     {result?.status === "ready" && <form className="certificate-panel" onSubmit={upload}>
-      <h2>{result.course}</h2>
-      <p>Certificado {result.type} · <strong>USD {result.amount}</strong></p>
+      <div className="certificate-payment-summary">
+        <div><h2>{result.course}</h2><span>Certificado {result.type}</span></div>
+        <div className="certificate-payment-amount"><span>Importe</span><strong>USD {result.amount}</strong></div>
+      </div>
       {result.simulated ? <p>Prueba local. Adjunta un archivo ficticio. Este entorno no recibe transferencias.</p> : <>
-        <p>Realiza el depósito o transferencia y adjunta el comprobante para validación.</p>
-        <dl>
+        <h3>Datos para la transferencia</h3>
+        <p>Transfiere el importe indicado y adjunta el comprobante para que Secretaría lo revise.</p>
+        <dl className="certificate-bank-details">
           <dt>Banco</dt><dd>Produbanco</dd>
           <dt>Cuenta corriente</dt><dd>27059112625</dd>
           <dt>Titular</dt><dd>IDR MIND EC S.A.S</dd>
           <dt>RUC</dt><dd>1793224943001</dd>
         </dl>
       </>}
-      <label>Comprobante (PDF, PNG o JPEG, hasta 5 MB)
+      <label className="certificate-upload">Comprobante de transferencia
+        <small>PDF, PNG o JPEG de hasta 5 MB</small>
         <input type="file" accept="application/pdf,image/png,image/jpeg" required disabled={submitting}
           onChange={event => setReceipt(event.target.files[0])} />
       </label>
-      <button disabled={submitting}>{submitting ? "Enviando…" : "Enviar comprobante"}</button>
+      <button disabled={!receipt || submitting}>{submitting ? "Enviando…" : "Enviar comprobante"}</button>
     </form>}
   </main>;
 }

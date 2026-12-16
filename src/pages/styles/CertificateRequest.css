@@ -82,3 +82,123 @@
 .certificate-requirement small {
   color: #52667c;
 }
+
+.certificate-payment-header {
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid #d6e2ed;
+  border-radius: 1rem;
+  background: linear-gradient(125deg, #f4f9fd, #e2effa);
+  color: #123654;
+}
+
+.certificate-payment-header img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 0.9rem;
+}
+
+.certificate-payment-header h1,
+.certificate-payment-header p,
+.certificate-payment-summary h2 {
+  margin: 0;
+}
+
+.certificate-payment-header p {
+  margin-top: 0.35rem;
+}
+
+.certificate-payment-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #d6e2ed;
+  color: #123654;
+}
+
+.certificate-payment-summary strong {
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+
+.certificate-bank-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.65rem;
+  background: #f2f7fb;
+}
+
+.certificate-bank-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.certificate-payment .certificate-panel {
+  gap: 1rem;
+  box-shadow: 0 8px 24px rgb(18 54 84 / 8%);
+}
+
+.certificate-payment .certificate-panel h2 {
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  line-height: 1.32;
+}
+
+.certificate-payment .certificate-panel h3,
+.certificate-payment .certificate-panel p,
+.certificate-payment-notice p {
+  margin: 0;
+}
+
+.certificate-payment-amount {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.65rem;
+  background: #ebf4ff;
+}
+
+.certificate-payment-amount span,
+.certificate-upload small {
+  color: #465e76;
+  font-size: 0.85rem;
+}
+
+.certificate-payment .certificate-upload {
+  width: 100%;
+  padding: 0.9rem;
+  border: 1px dashed #9bafc5;
+  border-radius: 0.65rem;
+  background: #f8fbfd;
+  font-weight: 600;
+}
+
+.certificate-upload input {
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+}
+
+.certificate-payment-notice {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #cbd7e4;
+  border-radius: 0.65rem;
+  background: #f2f7fb;
+  color: #173b5d;
+}
+
+.certificate-payment-error {
+  border-color: #e1b3b3;
+  background: #fff6f5;
+  color: #792e2e;
+}
+
+.certificate-payment-notice button {
+  margin-top: 0.65rem;
+}
