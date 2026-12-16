@@ -1,3 +1,5 @@
+import { LuHouse, LuListChecks, LuFileUp, LuChartBar } from "react-icons/lu";
+import ModuleSections from "../components/shared/ModuleSections";
 import React, { useEffect, useState } from "react";
 import "./styles/EvaluacionDocente.css";
 import useCrud from "../hooks/useCrud";
@@ -15,7 +17,6 @@ const defaultScaleLabels = {
 
 const EvaluacionDocente = () => {
     const [activeSection, setActiveSection] = useState("inicio");
-    const [menuOpen, setMenuOpen] = useState(false);
 
     const [cursos, getCursos] = useCrud();
     const [
@@ -63,7 +64,6 @@ const EvaluacionDocente = () => {
         getPreguntasApi(`${PATH_PREGUNTAS}?includeInactive=${mostrarInactivas}`);
     }, [mostrarInactivas]);
 
-    const closeMenu = () => setMenuOpen(false);
 
     const getNombreCurso = (curso) =>
         curso?.fullname ||
@@ -939,51 +939,10 @@ const EvaluacionDocente = () => {
 
     return (
         <div className="evalPage">
-            <button
-                className={`evalHamburger ${menuOpen ? "is-open" : ""}`}
-                onClick={() => setMenuOpen(!menuOpen)}
-            >
-                <span className="evalHamburgerLine"></span>
-                <span className="evalHamburgerLine"></span>
-                <span className="evalHamburgerLine"></span>
-            </button>
-
-            <div
-                className={`evalOverlay ${menuOpen ? "open" : ""}`}
-                onClick={closeMenu}
-            ></div>
-
             <div className="evalShell">
-                <aside className={`evalMenu ${menuOpen ? "open" : ""}`}>
-                    <div className="evalMenuHeader">
-                        <img
-                            src="/images/idrmind_logo_sf.png"
-                            alt="IDRMIND"
-                            className="evalMenuLogo"
-                        />
-                        <p className="evalMenuSubtitle">Evaluación docente</p>
-                    </div>
-
-                    {[
-                        ["inicio", "Inicio"],
-                        ["preguntas", "Banco de preguntas"],
-                        ["importar", "Importar / Exportar"],
-                        ["resultados", "Resultados"],
-                    ].map(([key, label]) => (
-                        <button
-                            key={key}
-                            className={`evalMenuBtn ${activeSection === key ? "active" : ""
-                                }`}
-                            onClick={() => {
-                                setActiveSection(key);
-                                closeMenu();
-                            }}
-                        >
-                            {label}
-                        </button>
-                    ))}
-                </aside>
-
+                <ModuleSections label="Secciones de Evaluación docente"
+                    sections={[["inicio", "Inicio", LuHouse], ["preguntas", "Banco de preguntas", LuListChecks], ["importar", "Importar / Exportar", LuFileUp], ["resultados", "Resultados", LuChartBar]]}
+                    selected={activeSection} onSelect={setActiveSection} />
                 <main className="evalContent">
                     <section className="evalCard">{renderContent()}</section>
                 </main>

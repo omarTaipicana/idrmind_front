@@ -7,6 +7,15 @@ import { showAlert } from "../../store/states/alert.slice";
 import useAuth from "../../hooks/useAuth";
 
 import { FaBars, FaTimes } from "react-icons/fa";
+import { LuChevronDown, LuClipboardList, LuHouse, LuLayoutDashboard, LuNetwork, LuSettings } from "react-icons/lu";
+
+const groupIcons = {
+  inicio: LuHouse,
+  operaciones: LuClipboardList,
+  reportes: LuLayoutDashboard,
+  afiliados: LuNetwork,
+  admin: LuSettings,
+};
 
 const PrincipalHeader = () => {
   
@@ -59,14 +68,12 @@ const PrincipalHeader = () => {
     const checkToken = async () => {
       if (!token) return;
 
-      const success = await loggedUser();
-
-      if (!success) {
-        console.log("❌ Token inválido, removido");
+      await loggedUser((error) => {
+        if (![401, 403].includes(error.response?.status) || localStorage.getItem("token") !== token) return;
         localStorage.removeItem("token");
         setUserLogged(null);
         window.__RN_LOGOUT__?.();
-      }
+      });
     };
     checkToken();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -137,10 +144,12 @@ const PrincipalHeader = () => {
 
   const renderNav = (surface) => navGroups.map(({ id, label, items, directLabel }) => {
     const available = items.filter(Boolean);
+    const Icon = groupIcons[id];
+    const groupIcon = token && <Icon className="ph-group-icon" aria-hidden="true" />;
     if (!available.length) return null;
     if (available.length === 1) {
       const [item] = available;
-      return <Link key={id} to={item.to} onClick={closeMenu}>{directLabel || item.label}</Link>;
+      return <Link key={id} to={item.to} onClick={closeMenu}>{groupIcon}{directLabel || item.label}</Link>;
     }
 
     const groupId = `ph-${surface}-${id}`;
@@ -154,7 +163,7 @@ const PrincipalHeader = () => {
           aria-controls={groupId}
           onClick={() => setActiveGroup((current) => current === groupId ? null : groupId)}
         >
-          {label} <span aria-hidden="true">▾</span>
+          {groupIcon}{label} {token ? <LuChevronDown aria-hidden="true" /> : <span aria-hidden="true">▾</span>}
         </button>
         <div className="ph-nav-submenu" id={groupId} hidden={!open}>
           {available.map((item) => (

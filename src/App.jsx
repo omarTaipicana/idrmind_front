@@ -5,16 +5,19 @@ import AffiliatePortal from "./pages/AffiliatePortal";
 import AffiliateAdmin from "./pages/AffiliateAdmin";
 import AffiliateReferralCapture from "./components/AffiliateReferralCapture";
 import {
+  Navigate,
   Route,
   Routes,
   useLocation,
 } from "react-router-dom";
 
 import {
+  Fragment,
   useEffect,
 } from "react";
 
 import "./App.css";
+import "./Platform.css";
 import SessionActivityManager from "./components/shared/SessionActivityManager";
 
 /* =========================================================
@@ -32,7 +35,6 @@ import ChangePassword from "./pages/auth/ChangePassword";
 
 import Dashboard from "./pages/Dashboard";
 import Secretaria from "./pages/Secretaria";
-import Instituto from "./pages/Instituto";
 import UserEdit from "./pages/UserEdit";
 import CertificateRules from "./pages/CertificateRules";
 import CertificatePayment from "./pages/CertificatePayment";
@@ -71,7 +73,6 @@ import ProtectedRoutes from "./routes/ProtectedRoutes";
 
 
 
-import InstitutoProtectedRoute from "./routes/InstitutoProtectedRoute";
 import SuperAdminProtectedRoute from "./routes/SuperAdminProtectedRoute";
 
 /* =========================================================
@@ -142,10 +143,16 @@ const App = () => {
   ======================================================= */
 
   const isAdministrativePage = /^\/admin\/(usuarios(?:\/[^\/]+\/expediente)?|empresas|cupones|roles|auditoria|requisitos-certificacion)\/?$/i.test(location.pathname);
+  const isPlatformPage = isAdministrativePage ||
+    (location.pathname === "/afiliados" && Boolean(localStorage.getItem("token"))) ||
+    /^\/(?:home(?:\/diagnosticos\/[^/]+)?|dashboard|secre|validacion|edit_user|evaluacion-docente|admin-afiliados|evaluacion\/[^/]+|evaluar-curso\/[^/]+|resultado-psicometrico-admin\/[^/]+|resultado-psicometrico-pdf-preview\/[^/]+|psychometric-company-pdf-preview\/[^/]+)\/?$/i.test(location.pathname);
   const showHeader =
-    !isAdministrativePage &&
     location.pathname !== "/" &&
     !isStandalonePublicPage;
+
+  const RouteLayout = isPlatformPage && localStorage.getItem("token")
+    ? AdministrativeLayout
+    : Fragment;
 
   /* =======================================================
      SCROLL AL CAMBIAR DE RUTA
@@ -191,7 +198,7 @@ const App = () => {
   ======================================================= */
 
   return (
-    <div>
+    <div className={isPlatformPage ? "idr-platform" : undefined}>
       <SessionActivityManager />
       <AffiliateReferralCapture />
       {/* =================================================
@@ -213,9 +220,9 @@ const App = () => {
             : "app-main"
         }
       >
+        <RouteLayout>
         <Routes>
           <Route path="/pago-certificado/:token" element={<CertificatePayment />} />
-          <Route element={<AdministrativeLayout />}>
             <Route element={<PermissionRoute page="certificateRules"/>}>
               <Route path="/admin/requisitos-certificacion" element={<CertificateRules />} />
             </Route>
@@ -235,7 +242,6 @@ const App = () => {
             <Route element={<PermissionRoute page="principal"/>}>
               <Route path="/admin/roles" element={<RbacAdmin />} />
             </Route>
-          </Route>
           <Route path="/afiliados" element={<AffiliatePortal/>}/>
           <Route element={<PermissionRoute page="affiliates"/>}><Route path="/admin-afiliados" element={<AffiliateAdmin/>}/></Route>
           {/* =============================================
@@ -513,22 +519,7 @@ const App = () => {
               }
             />
 
-            {/* ===========================================
-                INSTITUTO
-            =========================================== */}
-
-            <Route
-              element={
-                <InstitutoProtectedRoute />
-              }
-            >
-              <Route
-                path="/instituto"
-                element={
-                  <Instituto />
-                }
-              />
-            </Route>
+            <Route path="/instituto" element={<Navigate to="/home" replace />} />
 
             {/* ===========================================
                 SECRETARÍA
@@ -543,6 +534,7 @@ const App = () => {
             </Route>
           </Route>
         </Routes>
+        </RouteLayout>
       </main>
 
       {/* =================================================
@@ -562,7 +554,7 @@ const App = () => {
           ALERTAS GLOBALES
       ================================================= */}
 
-      <Alert />
+      <Alert platform={isPlatformPage} />
     </div>
   );
 };

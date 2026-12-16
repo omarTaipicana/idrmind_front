@@ -1,4 +1,6 @@
-import React, { useEffect, useState, useRef } from "react";
+import { LuUser, LuGraduationCap, LuClipboardList, LuCreditCard, LuBrain, LuInfo } from "react-icons/lu";
+import ModuleSections from "../components/shared/ModuleSections";
+import React, { useEffect, useState } from "react";
 import "./styles/Home.css";
 import useAuth from "../hooks/useAuth";
 import MyDiagnostics from "./MyDiagnostics";
@@ -32,11 +34,8 @@ const Home = () => {
   const [activeSection, setActiveSection] = useState(()=>
     params.get("seccion")==="diagnosticos" ? "diagnosticos" : "datos-personales"
   );
-  const [menuOpen, setMenuOpen] = useState(false);
   const [cursoAbiertoIndex, setCursoAbiertoIndex] = useState(null);
   const [cursoEvaluar, setCursoEvaluar] = useState(null);
-  const menuRef = useRef();
-  const hamburgerRef = useRef();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -52,26 +51,9 @@ const Home = () => {
     checkToken();
   }, [token]);
 
-  // Cerrar menú si clic fuera de menú y fuera del botón hamburguesa
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        menuOpen &&
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        hamburgerRef.current &&
-        !hamburgerRef.current.contains(event.target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-    if (menuOpen) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [menuOpen]);
 
   const handleSelect = (section) => {
     setActiveSection(section);
-    setMenuOpen(false);
   };
 
   const calcularEdad = (fechaNacimiento) => {
@@ -100,88 +82,9 @@ const Home = () => {
   return (
     <div className="homePage">
       <div className="homeShell">
-        {/* Botón hamburguesa para mobile */}
-        <button
-          ref={hamburgerRef}
-          className={`homeHamburger ${menuOpen ? "is-open" : ""}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Abrir menú"
-          aria-expanded={menuOpen}
-        >
-          <span className="homeHamburgerLine"></span>
-          <span className="homeHamburgerLine"></span>
-          <span className="homeHamburgerLine"></span>
-        </button>
 
-        {/* Overlay mobile */}
-        <div
-          className={`homeOverlay ${menuOpen ? "open" : ""}`}
-          onClick={() => setMenuOpen(false)}
-          aria-hidden={!menuOpen}
-        />
-
-        {/* Menú lateral */}
-        <nav
-          className={`homeMenu ${menuOpen ? "open" : ""}`}
-          ref={menuRef}
-          aria-hidden={!menuOpen && window.innerWidth <= 768}
-        >
-          <div className="homeMenuHeader">
-            <img
-              src="/images/idrmind_sf.png"
-              alt="iDr.Mind"
-              className="homeMenuLogo"
-            />
-            <p className="homeMenuSubtitle">Panel del estudiante</p>
-          </div>
-
-          <button
-            className={`homeMenuBtn ${activeSection === "datos-personales" ? "active" : ""
-              }`}
-            onClick={() => handleSelect("datos-personales")}
-          >
-            📄 Datos Personales
-          </button>
-
-          <button
-            className={`homeMenuBtn ${activeSection === "cursos" ? "active" : ""}`}
-            onClick={() => handleSelect("cursos")}
-          >
-            📚 Cursos y Certificados
-          </button>
-
-          <button
-            className={`homeMenuBtn ${activeSection === "calificaciones" ? "active" : ""
-              }`}
-            onClick={() => handleSelect("calificaciones")}
-          >
-            📝 Calificaciones
-          </button>
-
-          <button
-            className={`homeMenuBtn ${activeSection === "pagos" ? "active" : ""}`}
-            onClick={() => handleSelect("pagos")}
-          >
-            💳 Pagos
-          </button>
-
-          <button
-            className={`homeMenuBtn ${activeSection === "diagnosticos" ? "active" : ""}`}
-            onClick={() => handleSelect("diagnosticos")}
-          >
-            Mis diagnósticos
-          </button>
-
-          <button
-            className={`homeMenuBtn ${activeSection === "advertencia" ? "active" : ""
-              }`}
-            onClick={() => handleSelect("advertencia")}
-          >
-            ⚠️ Importante
-          </button>
-        </nav>
-
-        <main className="homeContent" tabIndex="-1">
+        <div className="homeContent" tabIndex="-1">
+          <ModuleSections label="Mi cuenta" sections={[["datos-personales", "Datos personales", LuUser], ["cursos", "Cursos y certificados", LuGraduationCap], ["calificaciones", "Calificaciones", LuClipboardList], ["pagos", "Pagos", LuCreditCard], ["diagnosticos", "Mis diagnósticos", LuBrain], ["advertencia", "Información importante", LuInfo]]} selected={activeSection} onSelect={handleSelect} />
           {activeSection === "diagnosticos" && <MyDiagnostics />}
           {/* ===== Datos personales ===== */}
           {activeSection === "datos-personales" && (
@@ -573,7 +476,7 @@ const Home = () => {
               </div>
             </section>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

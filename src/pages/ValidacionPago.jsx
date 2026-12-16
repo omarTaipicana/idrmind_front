@@ -1,3 +1,5 @@
+import { LuClipboardList, LuCircleCheck, LuPackage, LuCreditCard, LuTicket, LuRotateCcw } from "react-icons/lu";
+import ModuleSections from "../components/shared/ModuleSections";
 import { Link } from "react-router-dom";
 import RefundPanel from "../components/affiliates/RefundPanel";
 import CouponApplications from "../components/admin/CouponApplications";
@@ -58,15 +60,6 @@ const ValidacionPago = ({ access }) => {
     setActiveSection,
   ] = useState("resumen");
 
-  const [
-    menuOpen,
-    setMenuOpen,
-  ] = useState(false);
-
-
-
-
-  const menuRef = useRef();
 
   const contentRef = useRef(null);
 
@@ -76,8 +69,6 @@ const ValidacionPago = ({ access }) => {
   const lastClickedRef =
     useRef(null);
 
-  const hamburgerRef =
-    useRef();
 
   /* =========================================================
      REDUX / FORM
@@ -799,43 +790,6 @@ const ValidacionPago = ({ access }) => {
         : [],
     );
 
-  /* =========================================================
-     CERRAR MENU MOBILE
-  ========================================================= */
-
-  useEffect(() => {
-    const handleClickOutside =
-      (event) => {
-        if (
-          menuOpen &&
-          menuRef.current &&
-          !menuRef.current.contains(
-            event.target,
-          ) &&
-          hamburgerRef.current &&
-          !hamburgerRef.current.contains(
-            event.target,
-          )
-        ) {
-          setMenuOpen(
-            false,
-          );
-        }
-      };
-
-    if (menuOpen) {
-      document.addEventListener(
-        "mousedown",
-        handleClickOutside,
-      );
-    }
-
-    return () =>
-      document.removeEventListener(
-        "mousedown",
-        handleClickOutside,
-      );
-  }, [menuOpen]);
 
   /* =========================================================
      ORDENAR FECHA
@@ -1900,7 +1854,7 @@ const ValidacionPago = ({ access }) => {
               ? pagosEliminados
               : pagosOrdenados
             )?.length ? (
-              <div className="secTableWrap">
+              <div className="secTableWrap" role="region" aria-label="Listado de pagos" tabIndex={0}>
                 <table className="secTable vpTable">
                   <thead>
                     <tr>
@@ -2864,7 +2818,7 @@ const ValidacionPago = ({ access }) => {
               resultados
             </p>
 
-            <div className="secTableWrap">
+            <div className="secTableWrap" role="region" aria-label="Listado de pagos" tabIndex={0}>
               <table className="secTable vpTable">
                 <thead>
                   <tr>
@@ -3283,7 +3237,7 @@ const ValidacionPago = ({ access }) => {
               }
             </div>
 
-            <div className="secTableWrap">
+            <div className="secTableWrap" role="region" aria-label="Listado de pagos" tabIndex={0}>
               <table className="secTable vpTable">
                 <thead>
                   <tr>
@@ -3466,18 +3420,6 @@ const ValidacionPago = ({ access }) => {
         <IsLoading />
       )}
 
-      <div
-        className={`secOverlay ${menuOpen
-          ? "open"
-          : ""
-          }`}
-        onClick={() =>
-          setMenuOpen(false)
-        }
-        aria-hidden={
-          !menuOpen
-        }
-      />
 
       <div className="secShell vpShell">
 
@@ -3909,135 +3851,14 @@ const ValidacionPago = ({ access }) => {
             </article>
           </div>
         )}
-        <button
-          ref={hamburgerRef}
-          className={`secHamburger ${menuOpen
-            ? "is-open"
-            : ""
-            }`}
-          onClick={() =>
-            setMenuOpen(
-              !menuOpen,
-            )
-          }
-          aria-label="Toggle menu"
-          aria-expanded={
-            menuOpen
-          }
-          type="button"
-        >
-          <span className="secHamburgerLine" />
-          <span className="secHamburgerLine" />
-          <span className="secHamburgerLine" />
-        </button>
 
-        <nav
-          className={`secMenu ${menuOpen
-            ? "open"
-            : ""
-            }`}
-          ref={menuRef}
-        >
-          <div className="secMenuHeader">
-            <img
-              src="/images/idrmind_sf.png"
-              alt="iDr.Mind."
-              className="secMenuLogo"
-            />
-
-            <p className="secMenuSubtitle">
-              Validación de Pagos
-            </p>
-          </div>
-
-          <button
-            className={`secMenuBtn ${activeSection ===
-              "resumen"
-              ? "active"
-              : ""
-              }`}
-            onClick={() =>
-              setActiveSection(
-                "resumen",
-              )
-            }
-            type="button"
-          >
-            📋 Resumen
-          </button>
-
-          <button
-            className={`secMenuBtn ${activeSection ===
-              "validarPagos"
-              ? "active"
-              : ""
-              }`}
-            onClick={() =>
-              setActiveSection(
-                "validarPagos",
-              )
-            }
-            type="button"
-          >
-            ✅ Validar Pagos
-          </button>
-
-          <button
-            className={`secMenuBtn ${activeSection ===
-              "registrarEntregas"
-              ? "active"
-              : ""
-              }`}
-            onClick={() =>
-              setActiveSection(
-                "registrarEntregas",
-              )
-            }
-            type="button"
-          >
-            🎁 Entregas
-          </button>
-
-          <button
-            className={`secMenuBtn ${activeSection ===
-              "listaPagos"
-              ? "active"
-              : ""
-              }`}
-            onClick={() =>
-              setActiveSection(
-                "listaPagos",
-              )
-            }
-            type="button"
-          >
-            💳 Lista Pagos
-          </button>
-
-          {canReadCoupons && <button
-            className={`secMenuBtn ${activeSection ===
-              "listaCupones"
-              ? "active"
-              : ""
-              }`}
-            onClick={() =>
-              setActiveSection(
-                "listaCupones",
-              )
-            }
-            type="button"
-          >
-            🎟️ Lista de Cupones
-          </button>}
-          {canReadRefunds && <button className={`secMenuBtn ${activeSection==="devoluciones"?"active":""}`} onClick={()=>setActiveSection("devoluciones")} type="button">Devoluciones</button>}
-        </nav>
-
-        <main
+        <div
           ref={contentRef}
           className="secContent vpContent"
         >
+          <ModuleSections label="Secciones de Validación" sections={[["resumen", "Resumen", LuClipboardList], ["validarPagos", "Validar pagos", LuCircleCheck], ["registrarEntregas", "Entregas", LuPackage], ["listaPagos", "Lista de pagos", LuCreditCard], ...(canReadCoupons ? [["listaCupones", "Cupones", LuTicket]] : []), ...(canReadRefunds ? [["devoluciones", "Devoluciones", LuRotateCcw]] : [])]} selected={activeSection} onSelect={setActiveSection} />
           {renderContent()}
-        </main>
+        </div>
 
         {/* =================================================
             MODAL ELIMINAR

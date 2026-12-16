@@ -64,7 +64,7 @@ const useAuth = () => {
       .finally(() => setIsLoading(false));
   };
 
-  const loggedUser = async () => {
+  const loggedUser = async (onError) => {
     setIsLoading(true);
     const url = `${urlBase}/users/me`;
     try {
@@ -73,6 +73,7 @@ const useAuth = () => {
       return true;
     } catch (error) {
       setError(error);
+      if (typeof onError === "function") onError(error);
       return false;  // Indica fallo pero no lanza error
     } finally {
       setIsLoading(false);

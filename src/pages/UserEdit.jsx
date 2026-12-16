@@ -1,3 +1,5 @@
+import { LuUsers, LuBuilding2, LuTicket } from "react-icons/lu";
+import ModuleSections from "../components/shared/ModuleSections";
 // src/pages/UserEdit.jsx
 
 import React, {
@@ -102,15 +104,12 @@ const UserEdit = ({ organizationsOnly = false }) => {
   const dispatch = useDispatch();
 
   const debounceRef = useRef(null);
-  const menuRef = useRef(null);
-  const hamburgerRef = useRef(null);
 
   /* ========================================
      NAVEGACIÓN
   ======================================== */
 
   const [activeSection, setActiveSection] = useState("usuarios");
-  const [menuOpen, setMenuOpen] = useState(false);
 
   /* ========================================
      USUARIOS
@@ -374,49 +373,6 @@ const UserEdit = ({ organizationsOnly = false }) => {
       })
     );
   }, [deleteReg, dispatch]);
-
-  /* ========================================
-     MENÚ RESPONSIVE
-  ======================================== */
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        menuOpen &&
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        hamburgerRef.current &&
-        !hamburgerRef.current.contains(event.target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [menuOpen]);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth > 768) {
-        setMenuOpen(false);
-      }
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-
-  const handleSelectSection = (section) => {
-    setActiveSection(section);
-    setMenuOpen(false);
-  };
 
   /* ========================================
      DATOS NORMALIZADOS
@@ -2740,105 +2696,9 @@ const UserEdit = ({ organizationsOnly = false }) => {
         <div className="ue_content ue_contentCompanies">{renderEmpresas()}</div>
       ) : (
       <div className="ue_shell">
-        <button
-          ref={hamburgerRef}
-          type="button"
-          className={`ue_hamburger ${menuOpen ? "is-open" : ""
-            }`}
-          onClick={() =>
-            setMenuOpen((previous) => !previous)
-          }
-          aria-label="Abrir menú"
-          aria-expanded={menuOpen}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-
-        <div
-          className={`ue_overlay ${menuOpen ? "open" : ""
-            }`}
-          onClick={() => setMenuOpen(false)}
-        />
-
-        <aside
-          ref={menuRef}
-          className={`ue_menu ${menuOpen ? "open" : ""
-            }`}
-        >
-          <div className="ue_menuHeader">
-            <img
-              src="/images/idrmind_sf.png"
-              alt="iDr. Mind"
-              className="ue_menuLogo"
-            />
-
-            <p>Panel administrativo</p>
-          </div>
-
-          <div className="ue_menuGroup">
-            <span className="ue_menuGroupTitle">
-              Administración
-            </span>
-
-            <button
-              type="button"
-              className={`ue_menuBtn ${activeSection === "usuarios"
-                ? "active"
-                : ""
-                }`}
-              onClick={() =>
-                handleSelectSection("usuarios")
-              }
-            >
-              <span className="ue_menuIcon">👤</span>
-
-              <span>
-                <strong>Usuarios</strong>
-                <small>
-                  Consultar, editar y eliminar
-                </small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`ue_menuBtn ${activeSection === "empresas"
-                ? "active"
-                : ""
-                }`}
-              onClick={() =>
-                handleSelectSection("empresas")
-              }
-            >
-              <span className="ue_menuIcon">🏢</span>
-
-              <span>
-                <strong>Empresas</strong>
-                <small>
-                  Crear y administrar empresas
-                </small>
-              </span>
-            </button>
-            <button type="button" className={`ue_menuBtn ${activeSection === "cupones" ? "active" : ""}`} onClick={() => handleSelectSection("cupones")}>
-              <span className="ue_menuIcon">🎟️</span><span><strong>Cupones</strong><small>Beneficios y cupos</small></span>
-            </button>
-          </div>
-
-          <div className="ue_menuSummary">
-            <div>
-              <span>Usuarios cargados</span>
-              <strong>{usersList.length}</strong>
-            </div>
-
-            <div>
-              <span>Empresas</span>
-              <strong>{empresasList.length}</strong>
-            </div>
-          </div>
-        </aside>
-
+        <ModuleSections label="Secciones de Administración"
+          sections={[["usuarios", "Usuarios", LuUsers], ["empresas", "Empresas", LuBuilding2], ["cupones", "Cupones", LuTicket]]}
+          selected={activeSection} onSelect={setActiveSection} />
         <main className="ue_content">
           {activeSection === "usuarios" &&
             renderUsuarios()}

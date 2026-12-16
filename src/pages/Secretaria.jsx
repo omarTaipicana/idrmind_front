@@ -1,3 +1,5 @@
+import { LuSearch, LuClipboardList, LuGraduationCap, LuBrain } from "react-icons/lu";
+import ModuleSections from "../components/shared/ModuleSections";
 import React, {
   useState,
   useRef,
@@ -15,6 +17,17 @@ import useAuth from "../hooks/useAuth";
 import ImportarCertificadosMDT from "../components/secretaria/ImportarCertificadosMDT";
 const BASEURL = import.meta.env.VITE_API_URL;
 
+
+const esDiagnostico = (curso) => curso.tipo === "test_psicotecnico";
+const estadoPagoDiagnostico = (curso) => curso.pagado ? "Pagado" : "No pagado";
+
+function DiagnosticoPago({ curso }) {
+  return (
+    <span className={`secDiagnosticStatus${curso.pagado ? " secDiagnosticStatus--paid" : ""}`}>
+      {estadoPagoDiagnostico(curso)}
+    </span>
+  );
+}
 
 // Unificar certificados por persona y curso, conservando cada tipo de documento.
 const tipoCertificadoLabel = (tipo) => ({
@@ -40,7 +53,6 @@ const agruparCertificados = (registros) => {
 
 const Secretaria = () => {
   const [activeSection, setActiveSection] = useState("inscripciones");
-  const [menuOpen, setMenuOpen] = useState(false);
   const [inputNombre, setInputNombre] = useState("");
   const [inputCedula, setInputCedula] = useState();
   const [cedulaBuscada, setCedulaBuscada] = useState("");
@@ -76,8 +88,6 @@ const Secretaria = () => {
   const registrosPorPagina = 15;
 
   const [sugerencias, setSugerencias] = useState([]);
-  const menuRef = useRef();
-  const hamburgerRef = useRef();
 
   const PATH_INSCRIPCIONES = "/inscripcion";
   const PATH_COURSES = "/courses";
@@ -200,31 +210,9 @@ const Secretaria = () => {
 
   const handleSelect = (section) => {
     setActiveSection(section);
-    setMenuOpen(false);
     limpiarFiltros();
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        menuOpen &&
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        hamburgerRef.current &&
-        !hamburgerRef.current.contains(event.target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-
-    if (menuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [menuOpen]);
 
   // ---------------------------------------------------------------------------------------------------------------------
 
@@ -383,6 +371,7 @@ const Secretaria = () => {
 
         cursos.forEach((curso) => {
           const grades = curso.grades || {};
+          const diagnostico = esDiagnostico(curso);
 
           Object.keys(grades).forEach((key) => {
             if (
@@ -433,6 +422,7 @@ const Secretaria = () => {
 
         cursos.forEach((curso) => {
           const grades = curso.grades || {};
+          const diagnostico = esDiagnostico(curso);
 
           const fila = {
             fecha: new Date(usuario.createdAt).toLocaleDateString("es-EC"),
@@ -441,12 +431,12 @@ const Secretaria = () => {
             nombre: `${usuario.firstName || ""} ${usuario.lastName || ""}`.trim(),
             celular: usuario.cellular,
             curso: curso.fullname,
-            matriculado: curso.matriculado ? "Sí" : "No",
-            accesoMoodle: curso.acces ? "Sí" : "No",
-            tiempoAula: grades["Tiempo Actividad Curso"] || "00:00:00",
-            tiempoZoom: grades["Tiempo Zoom"] || "00:00:00",
-            tiempoTotal: grades["Tiempo Total Curso"] || "00:00:00",
-            pagos: curso.pagos?.length
+            matriculado: diagnostico ? "" : curso.matriculado ? "Sí" : "No",
+            accesoMoodle: diagnostico ? "" : curso.acces ? "Sí" : "No",
+            tiempoAula: diagnostico ? "" : (grades["Tiempo Actividad Curso"] || "00:00:00"),
+            tiempoZoom: diagnostico ? "" : (grades["Tiempo Zoom"] || "00:00:00"),
+            tiempoTotal: diagnostico ? "" : (grades["Tiempo Total Curso"] || "00:00:00"),
+            pagos: diagnostico ? estadoPagoDiagnostico(curso) : curso.pagos?.length
               ? curso.pagos
                 .map((p, i) => `Pago ${i + 1}: ${p.pagoUrl || ""}`)
                 .join(" | ")
@@ -583,61 +573,10 @@ const Secretaria = () => {
     <div className="secPage">
       {(isLoadingI || (isLoading && busquedaRealizada)) && <IsLoading />}
 
-      {/* Overlay para mobile */}
-      <div
-        className={`secOverlay ${menuOpen ? "open" : ""}`}
-        onClick={() => setMenuOpen(false)}
-        aria-hidden={!menuOpen}
-      />
-
       <div className="secretaria_container secShell">
-        <button
-          ref={hamburgerRef}
-          className={`secretaria_hamburger secHamburger ${menuOpen ? "is-open" : ""
-            }`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-          aria-expanded={menuOpen}
-        >
-          <span className="secHamburgerLine"></span>
-          <span className="secHamburgerLine"></span>
-          <span className="secHamburgerLine"></span>
-        </button>
 
-        <nav
-          className={`secretaria_menu secMenu ${menuOpen ? "open" : ""}`}
-          ref={menuRef}
-        >
-          <div className="secMenuHeader">
-            <img src="/images/idrmind_sf.png" alt="iDr.Mind." className="secMenuLogo" />
-            <p className="secMenuSubtitle">Panel Secretaría</p>
-          </div>
-
-          <button
-            className={`menu-btn secMenuBtn ${activeSection === "inscripciones" ? "active" : ""
-              }`}
-            onClick={() => handleSelect("inscripciones")}
-          >
-            🔎 Buscador
-          </button>
-
-          <button
-            className={`menu-btn secMenuBtn ${activeSection === "pagos" ? "active" : ""}`}
-            onClick={() => handleSelect("pagos")}
-          >
-            📄 Listado
-          </button>
-
-          <button
-            className={`menu-btn secMenuBtn ${activeSection === "certificados" ? "active" : ""
-              }`}
-            onClick={() => handleSelect("certificados")}
-          >
-            🎓 Certificados
-          </button>
-        </nav>
-
-        <main className="secretaria_content secContent">
+        <div className="secretaria_content secContent">
+          <ModuleSections label="Secciones de Secretaría" sections={[["inscripciones", "Buscador", LuSearch], ["pagos", "Listado", LuClipboardList], ["certificados", "Certificados", LuGraduationCap]]} selected={activeSection} onSelect={handleSelect} />
           {/* ===================== INSCRIPCIONES ===================== */}
           {activeSection === "inscripciones" && (
             <section className="secCard">
@@ -720,7 +659,12 @@ const Secretaria = () => {
                         <article>
                           <strong>Cursos Inscrito:</strong> <br />
                           {i.courses && i.courses.length > 0
-                            ? i.courses.map((curso) => (
+                            ? i.courses.map((curso) => esDiagnostico(curso) ? (
+                              <div key={curso.id} className="curso_detalle secDiagnosticCard">
+                                <h4 className="secDiagnosticLabel"><LuBrain aria-hidden="true" /> {curso.fullname}</h4>
+                                <p><DiagnosticoPago curso={curso} /></p>
+                              </div>
+                            ) : (
                               <div key={curso.id} style={{ marginBottom: "8px" }}>
                                 <hr />
                                 <span>✅ {curso.fullname}</span>
@@ -763,7 +707,7 @@ const Secretaria = () => {
 
                       <div className="card_cursos_inscripcion secCardInner">
                         {i.courses && i.courses.length > 0 ? (
-                          i.courses.map((curso) => (
+                          i.courses.filter((curso) => !esDiagnostico(curso)).map((curso) => (
                             <div key={curso.id} className="curso_detalle">
                               <h4>📚 {curso.fullname}</h4>
 
@@ -1026,7 +970,7 @@ const Secretaria = () => {
                 {totalPaginas}
               </div>
 
-              <div className="contenedor-tabla-pagos secTableWrap">
+              <div className="contenedor-tabla-pagos secTableWrap" role="region" aria-label="Pagos de Secretaría" tabIndex={0}>
                 <table className="tabla-pagos secTable">
                   <thead>
                     <tr>
@@ -1044,13 +988,13 @@ const Secretaria = () => {
                       <th>Email</th>
                       <th className="col-curso">Nombre</th>
                       <th className="col-curso">Celular</th>
-                      <th className="col-curso">Curso</th>
-                      <th>Calificacion</th>
+                      <th className="col-curso">Curso o diagnóstico</th>
+                      <th>Calificación</th>
                       <th className="col-curso">Matriculado</th>
                       <th>Ingresa a Moodle</th>
                       <th>Pagos</th>
                       <th>Certificado</th>
-                      <th>Observacion</th>
+                      <th>Observación</th>
                       <th>Acción</th>
                     </tr>
                   </thead>
@@ -1109,7 +1053,7 @@ const Secretaria = () => {
                             </td>
 
 
-                            <td colSpan={7} style={{ textAlign: "center" }}>
+                            <td colSpan={8} style={{ textAlign: "center" }}>
                               Sin inscripciones
                             </td>
                           </tr>
@@ -1117,7 +1061,7 @@ const Secretaria = () => {
                       }
 
                       return cursos.map((curso, idx) => (
-                        <tr key={`${usuario.id}-${curso.id}`}>
+                        <tr key={`${usuario.id}-${curso.id}`} className={esDiagnostico(curso) ? "secDiagnosticRow" : undefined}>
                           {idx === 0 && (
                             <>
                               <td rowSpan={cursos.length}>
@@ -1183,6 +1127,18 @@ const Secretaria = () => {
                           )}
 
 
+                          {esDiagnostico(curso) ? (
+                            <>
+                              <td className="secDiagnosticCell">
+                                <span className="secDiagnosticLabel"><LuBrain aria-hidden="true" /> Diagnóstico</span>
+                                <div>{curso.fullname}</div>
+                              </td>
+                              <td className="secDiagnosticCell" colSpan={3} />
+                              <td className="secDiagnosticCell"><DiagnosticoPago curso={curso} /></td>
+                              <td className="secDiagnosticCell" />
+                            </>
+                          ) : (
+                            <>
                           <td
                             className="col-curso"
                             title={curso.fullname}
@@ -1243,6 +1199,9 @@ const Secretaria = () => {
                               "----"
                             )}
                           </td>
+
+                            </>
+                          )}
 
                           <td className="celda-observacion">
                             {editInscripcionId === curso.id ? (
@@ -1426,7 +1385,7 @@ const Secretaria = () => {
               )}
             </section>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

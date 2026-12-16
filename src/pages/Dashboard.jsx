@@ -1,4 +1,6 @@
-import React, { useEffect, useState, useRef } from "react";
+import { LuLayoutDashboard, LuClipboardList, LuCreditCard, LuPhone, LuBrain } from "react-icons/lu";
+import ModuleSections from "../components/shared/ModuleSections";
+import React, { useEffect, useState } from "react";
 import {
   BarChart,
   Bar,
@@ -41,18 +43,16 @@ const Dashboard = () => {
   const canReadEnrollments = has("enrollments.read");
   const canReadPayments = has("payments.read");
   const sections = [
-    [canReadEnrollments && canReadPayments, "resumen", "📋", "Resumen General"],
-    [canReadEnrollments, "inscripciones", "🧾", "Inscripciones"],
-    [canReadPayments, "pagos", "💳", "Pagos"],
-    [canReadEnrollments, "calificaciones", "📝", "Llamadas"],
-    [pages.psychometric, "progreso", "📈", "Psicométrico"],
+    [canReadEnrollments && canReadPayments, "resumen", LuLayoutDashboard, "Resumen General"],
+    [canReadEnrollments, "inscripciones", LuClipboardList, "Inscripciones"],
+    [canReadPayments, "pagos", LuCreditCard, "Pagos"],
+    [canReadEnrollments, "calificaciones", LuPhone, "Llamadas"],
+    [pages.psychometric, "progreso", LuBrain, "Psicométrico"],
   ].filter(([allowed]) => allowed);
   const [selectedSection, setActiveSection] = useState("resumen");
   const activeSection = sections.some(([, key]) => key === selectedSection)
     ? selectedSection
     : sections[0]?.[1];
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [menuCollapsed, setMenuCollapsed] = useState(false);
 
   const [fechaDesde, setFechaDesde] = useState("");
   const [fechaHasta, setFechaHasta] = useState("");
@@ -72,8 +72,6 @@ const Dashboard = () => {
   const [fechaDesdeInscripciones, setFechaDesdeInscripciones] = useState("");
   const [fechaHastaInscripciones, setFechaHastaInscripciones] = useState("");
 
-  const menuRef = useRef(null);
-  const hamburgerRef = useRef(null);
 
   const PATH_COURSES = "/courses";
 
@@ -118,22 +116,6 @@ const Dashboard = () => {
     return () => controller.abort();
   }, [activeSection, canReadPayments, fechaHastaPagos, fechaDesdePagos, cursoFiltro, verificadoFiltro]);
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        menuOpen &&
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        hamburgerRef.current &&
-        !hamburgerRef.current.contains(event.target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-
-    if (menuOpen) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [menuOpen]);
 
   const limpiarFiltrosGlobales = () => {
     setFechaDesde("");
@@ -717,66 +699,12 @@ const Dashboard = () => {
         <div className="dashLoadingNote" aria-hidden="true" />
       )}
 
-      {/* Overlay mobile */}
-      <div
-        className={`secOverlay ${menuOpen ? "open" : ""}`}
-        onClick={() => setMenuOpen(false)}
-        aria-hidden={!menuOpen}
-      />
+      <div className="dashLayout">
 
-      <div className={`dashLayout ${menuCollapsed ? "dashLayout--collapsed" : ""}`}>
-        <button
-          ref={hamburgerRef}
-          className={`secretaria_hamburger secHamburger ${menuOpen ? "is-open" : ""
-            }`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle menu"
-          aria-expanded={menuOpen}
-        >
-          <span className="secHamburgerLine"></span>
-          <span className="secHamburgerLine"></span>
-          <span className="secHamburgerLine"></span>
-        </button>
-
-        <nav
-          className={`dashSidebar ${menuOpen ? "open" : ""} ${menuCollapsed ? "dashSidebar--collapsed" : ""}`}
-          ref={menuRef}
-        >
-          <div className="dashSidebarHeader">
-            <img src="/images/idrmind_sf.png" alt="iDr.Mind." className="dashSidebarLogo" />
-            <p className="dashSidebarSubtitle">Dashboard</p>
-
-
-          </div>
-
-          {sections.map(([, key, icon, label]) => (
-            <button
-              key={key}
-              className={`menu-btn dashSidebarBtn ${activeSection === key ? "active" : ""}`}
-              onClick={() => {
-                setActiveSection(key);
-                setMenuOpen(false);
-              }}
-            >
-              <span className="dashSidebarIcon">{icon}</span>
-              <span className="dashSidebarText">{label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <button
-          type="button"
-          className={`dashSidebarToggle ${menuCollapsed ? "is-collapsed" : ""}`}
-          onClick={() => setMenuCollapsed((prev) => !prev)}
-          aria-label={menuCollapsed ? "Mostrar menú lateral" : "Ocultar menú lateral"}
-          title={menuCollapsed ? "Mostrar menú lateral" : "Ocultar menú lateral"}
-        >
-          {menuCollapsed ? "→" : "←"}
-        </button>
-
-        <main className="dashMain">
+        <div className="dashMain">
+          <ModuleSections label="Secciones del Dashboard" sections={sections.map(([, id, Icon, title]) => [id, title, Icon])} selected={activeSection} onSelect={setActiveSection} />
           {renderContent()}
-        </main>
+        </div>
       </div>
     </div>
   );

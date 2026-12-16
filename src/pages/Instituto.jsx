@@ -1,26 +1,30 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { LuDownload, LuUpload } from "react-icons/lu";
+import ModuleSections from "../components/shared/ModuleSections";
+import React, { useEffect, useMemo, useState } from "react";
 import useCrud from "../hooks/useCrud";
-import IsLoadingUpload from "../components/shared/isLoadingUpload";
+import axios from "axios";
+import getConfigToken from "../services/getConfigToken";
 import IsLoading from "../components/shared/isLoading";
 import "./styles/Instituto.css";
-import useAuth from "../hooks/useAuth";
+import { useOutletContext } from "react-router-dom";
 
 const Instituto = () => {
   
-  const [, , , loggedUser, , , , , , , , , , user] = useAuth();
+  const user = useOutletContext();
+  const isSuperAdmin = user?.isSuperAdmin === true;
   const [filtroCurso, setFiltroCurso] = useState("");
 
   const rolePath = useMemo(() => {
     if (!user) return "";
 
     // SUPERADMIN → toma del select
-    if (user.isSuperAdmin === true) {
+    if (isSuperAdmin) {
       return filtroCurso || "";
     }
 
     // USUARIO NORMAL → toma del rol
     return user?.role?.replace("instituto_", "") || "";
-  }, [user, filtroCurso]);
+  }, [user, isSuperAdmin, filtroCurso]);
 
   const PATH_CERTIFICADOS = rolePath
     ? `/instituto/certificados/${rolePath}`
@@ -35,16 +39,12 @@ const Instituto = () => {
     : null;
   const PATH_COURSES = "/courses";
 
-  const [certificados, getCertificados] = useCrud();
+  const [listado, setListado] = useState(null);
+  const [revision, setRevision] = useState(0);
   const [, , , , , , , , , , , , , postApiDownloadZip] = useCrud();
-  const [, , , , , , isLoading, , , , , , , , uploadCertificadosZip] =
-    useCrud();
-  const [courses, getCourses] = useCrud();
+  const [courses, getCourses, , , , coursesError] = useCrud();
 
   const [activeSection, setActiveSection] = useState("descargar");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef();
-  const hamburgerRef = useRef();
 
   const [selectedArchivos, setSelectedArchivos] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
@@ -53,49 +53,24 @@ const Instituto = () => {
   const [sendingUpload, setSendingUpload] = useState(false);
 
   useEffect(() => {
-    loggedUser();
-    getCourses(PATH_COURSES);
-  }, []);
+    if (isSuperAdmin) getCourses(PATH_COURSES);
+  }, [isSuperAdmin]);
 
   useEffect(() => {
-    if (PATH_CERTIFICADOS) {
-      getCertificados(PATH_CERTIFICADOS);
-    }
-  }, [PATH_CERTIFICADOS]);
+    if (!PATH_CERTIFICADOS) return;
+    const controller = new AbortController();
+    axios.get(`${import.meta.env.VITE_API_URL}${PATH_CERTIFICADOS}`, {
+      ...getConfigToken(), signal: controller.signal,
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setListado({ path: PATH_CERTIFICADOS, data });
+    }).catch(() => {
+      if (!controller.signal.aborted) setListado({ path: PATH_CERTIFICADOS, error: true });
+    });
+    return () => controller.abort();
+  }, [PATH_CERTIFICADOS, revision]);
 
-  // Cerrar menú si clic fuera (igual que Home)
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (
-        menuOpen &&
-        menuRef.current &&
-        !menuRef.current.contains(event.target) &&
-        hamburgerRef.current &&
-        !hamburgerRef.current.contains(event.target)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-    if (menuOpen) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [menuOpen]);
-
-  const handleSelect = (section) => {
-    setActiveSection(section);
-    setMenuOpen(false);
-  };
-
-  const listaArchivos = certificados?.archivos || [];
-
-  // Mantener selectAll consistente si cambian archivos
-  useEffect(() => {
-    if (!listaArchivos.length) {
-      setSelectAll(false);
-      setSelectedArchivos([]);
-      return;
-    }
-    setSelectAll(selectedArchivos.length === listaArchivos.length);
-  }, [listaArchivos.length]);
+  const currentList = listado?.path === PATH_CERTIFICADOS ? listado : null;
+  const listaArchivos = currentList?.data?.archivos || [];
 
   const handleSelectAll = (e) => {
     const checked = e.target.checked;
@@ -131,8 +106,8 @@ const Instituto = () => {
 
     try {
       setSendingDownload(true);
-      await postApiDownloadZip(PATH_CERTIFICADOS_DESCARGAR, data);
-      alert("Solicitud enviada. Se generará la descarga.");
+      const downloaded = await postApiDownloadZip(PATH_CERTIFICADOS_DESCARGAR, data);
+      if (!downloaded) alert("No se pudo descargar el archivo. Inténtalo nuevamente.");
     } catch (err) {
       console.error(err);
       alert("Error al solicitar descarga.");
@@ -149,18 +124,20 @@ const Instituto = () => {
   const handleUpload = async (e) => {
     e.preventDefault();
 
-    if (!archivoZip) {
+    if (!archivoZip || !PATH_CERTIFICADOS_SUBIR) {
       alert("Selecciona un comprimido primero.");
       return;
     }
 
     try {
       setSendingUpload(true);
-      await uploadCertificadosZip(PATH_CERTIFICADOS_SUBIR, archivoZip);
+      const form = new FormData();
+      form.append("zip", archivoZip);
+      await axios.post(`${import.meta.env.VITE_API_URL}${PATH_CERTIFICADOS_SUBIR}`, form, getConfigToken());
       alert("Archivo subido correctamente.");
       setArchivoZip(null);
       e.target.reset();
-      getCertificados(PATH_CERTIFICADOS);
+      setRevision(value => value + 1);
     } catch (err) {
       console.error(err);
       alert("Error al subir archivo.");
@@ -171,65 +148,31 @@ const Instituto = () => {
 
   return (
     <div className="institutoPage">
-      {isLoading && <IsLoadingUpload />}
 
       <div className="institutoShell">
-        {/* Botón hamburguesa mobile */}
-        <button
-          ref={hamburgerRef}
-          className={`institutoHamburger ${menuOpen ? "is-open" : ""}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Abrir menú"
-          aria-expanded={menuOpen}
-        >
-          <span className="institutoHamburgerLine"></span>
-          <span className="institutoHamburgerLine"></span>
-          <span className="institutoHamburgerLine"></span>
-        </button>
+        <div className="institutoContent" tabIndex="-1">
+          <ModuleSections label="Secciones del Instituto"
+            sections={[["descargar", "Descargar certificados", LuDownload], ["subir", "Subir certificados firmados", LuUpload]]}
+            selected={activeSection} onSelect={setActiveSection} />
+          {isSuperAdmin && (
+            <label className="instCourseSelect">
+              <span>Curso</span>
+              <select value={filtroCurso} onChange={(e) => {
+                setFiltroCurso(e.target.value);
+                setSelectedArchivos([]);
+                setSelectAll(false);
+                setArchivoZip(null);
+                setListado(null);
+              }} disabled={sendingUpload || sendingDownload}>
+                <option value="">Selecciona un curso</option>
+                {Array.isArray(courses) && courses.map((c) => (
+                  <option key={c.id} value={c.sigla}>{c.nombre || c.sigla}</option>
+                ))}
+              </select>
+              {coursesError && <span role="alert">No se pudo cargar el catálogo de cursos.</span>}
+            </label>
+          )}
 
-        {/* Overlay mobile */}
-        <div
-          className={`institutoOverlay ${menuOpen ? "open" : ""}`}
-          onClick={() => setMenuOpen(false)}
-          aria-hidden={!menuOpen}
-        />
-
-        {/* Menú lateral */}
-        <nav
-          className={`institutoMenu ${menuOpen ? "open" : ""}`}
-          ref={menuRef}
-          aria-hidden={!menuOpen && window.innerWidth <= 768}
-        >
-          <div className="institutoMenuHeader">
-            <img
-              src="/images/idrmind_sf.png"
-              alt="iDr.Mind"
-              className="institutoMenuLogo"
-            />
-            <p className="institutoMenuSubtitle">Panel Instituto</p>
-          </div>
-
-          <button
-            className={`institutoMenuBtn ${
-              activeSection === "descargar" ? "active" : ""
-            }`}
-            onClick={() => handleSelect("descargar")}
-          >
-            📥 Descargar certificados
-          </button>
-
-          <button
-            className={`institutoMenuBtn ${
-              activeSection === "subir" ? "active" : ""
-            }`}
-            onClick={() => handleSelect("subir")}
-          >
-            📤 Subir certificados firmados
-          </button>
-        </nav>
-
-        {/* Contenido */}
-        <main className="institutoContent" tabIndex="-1">
           {/* ===== Descargar ===== */}
           {activeSection === "descargar" && (
             <section className="institutoCard">
@@ -237,26 +180,20 @@ const Instituto = () => {
                 <h2 className="institutoTitle">📥 Descargar certificados</h2>
               </div>
 
-              {!certificados ? (
+              {!PATH_CERTIFICADOS ? (
+                <p className="institutoMuted">Selecciona un curso para consultar sus certificados.</p>
+              ) : currentList?.error ? (
+                <div role="alert">
+                  <p>No se pudieron consultar los certificados.</p>
+                  <button className="instBtnOutline" type="button" onClick={() => {
+                    setListado(null);
+                    setRevision(value => value + 1);
+                  }}>Reintentar</button>
+                </div>
+              ) : !currentList ? (
                 <IsLoading />
               ) : listaArchivos.length > 0 ? (
                 <>
-                  {user.isSuperAdmin === true && (
-                    <div className="input_group secInputGroup">
-                      <select
-                        value={filtroCurso}
-                        onChange={(e) => setFiltroCurso(e.target.value)}
-                        className="buscador_input secInput"
-                      >
-                        <option value="">Todos los cursos</option>
-                        {courses?.map((c) => (
-                          <option key={c.id} value={c.sigla}>
-                            {c.sigla}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
                   <p className="institutoDescription">
                     Selecciona uno o varios certificados. El botón “Ver” abre el
                     PDF, y “Descargar” enviará los seleccionados al backend.
@@ -340,31 +277,13 @@ const Instituto = () => {
                     </span>
                   </div>
 
-                  <pre className="instJsonPreview">
-                    {JSON.stringify({ archivos: selectedArchivos }, null, 2)}
-                  </pre>
                 </>
               ) : (
                 <div>
                   <p className="institutoMuted">
                     No hay certificados disponibles.
                   </p>
-                  {user?.cI === superAdmin && (
-                    <div className="input_group secInputGroup">
-                      <select
-                        value={filtroCurso}
-                        onChange={(e) => setFiltroCurso(e.target.value)}
-                        className="buscador_input secInput"
-                      >
-                        <option value="">Todos los cursos</option>
-                        {courses?.map((c) => (
-                          <option key={c.id} value={c.sigla}>
-                            {c.sigla}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
+
                 </div>
               )}
             </section>
@@ -384,12 +303,13 @@ const Instituto = () => {
                 firmados.
               </p>
 
-              <form className="instUploadForm" onSubmit={handleUpload}>
+              <form key={rolePath} className="instUploadForm" onSubmit={handleUpload}>
                 <label className="instFileLabel">
                   <span>Archivo comprimido</span>
                   <input
                     type="file"
                     accept=".zip,.rar,.7z"
+                    disabled={!PATH_CERTIFICADOS_SUBIR || sendingUpload}
                     onChange={handleFileChange}
                     className="instFileInput"
                   />
@@ -404,14 +324,14 @@ const Instituto = () => {
                 <button
                   type="submit"
                   className="instPrimaryBtn"
-                  disabled={sendingUpload}
+                  disabled={sendingUpload || !archivoZip || !PATH_CERTIFICADOS_SUBIR}
                 >
                   {sendingUpload ? "Subiendo..." : "Subir"}
                 </button>
               </form>
             </section>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );
