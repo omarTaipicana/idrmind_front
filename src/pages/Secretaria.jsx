@@ -1,3 +1,4 @@
+import { useTranslation } from "../preferences/Preferences";
 import ParticipantSearchResult from "../components/secretaria/ParticipantSearchResult";
 import PaymentCourseCode from "../components/shared/PaymentCourseCode";
 import { useOutletContext } from "react-router-dom";
@@ -56,6 +57,7 @@ const agruparCertificados = (registros) => {
 };
 
 const Secretaria = () => {
+  const t = useTranslation();
   const access = useOutletContext();
   const canReadCalls = access?.pages?.principal || access?.permissions?.includes("enrollments.read");
   const canWriteCalls = access?.pages?.principal || access?.permissions?.includes("enrollments.update");
@@ -64,7 +66,7 @@ const Secretaria = () => {
   function callButton(usuario, curso) {
     return canReadCalls && <button type="button" className="idr-call-open" onClick={() => setCallHistory({
       enrollment: curso, participant: [usuario.firstName, usuario.lastName].filter(Boolean).join(" "),
-    })}><LuPhone aria-hidden="true" /> Seguimiento</button>;
+    })}><LuPhone aria-hidden="true" /> {t("Seguimiento")}</button>;
   }
 
   const [activeSection, setActiveSection] = useState("inscripciones");
@@ -497,7 +499,7 @@ const Secretaria = () => {
         "Email",
         "Nombre",
         "Celular",
-        esListadoTest ? "Test" : "Curso",
+        esListadoTest ? t("Test") : t("Curso"),
         ...(esListadoTest ? ["Estado de pago"] : [
         ...columnasCalificaciones,
         "Matriculado",
@@ -619,30 +621,30 @@ const Secretaria = () => {
           {activeSection === "inscripciones" && (
             <section className="secCard">
               <div className="secCardHeader">
-                <h2 className="secTitle"><LuSearch aria-hidden="true" /> Buscador</h2>
+                <h2 className="secTitle"><LuSearch aria-hidden="true" /> {t("Buscador")}</h2>
               </div>
 
               <div className="secOfficeFilters secFilters" role="group" aria-label="Filtros de inscripciones">
                 <div className="secOfficeFields">
                 <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-inputCedula">Cédula</label>
+                  <label className="secOfficeLabel" htmlFor="sec-inputCedula">{t("Cédula")}</label>
                   <input
                     id="sec-inputCedula"
                     type="text"
                     className="buscador_input secInput"
-                    placeholder="Buscar por cédula"
+                    placeholder={t("Buscar por cédula")}
                     value={inputCedula}
                     onChange={(e) => setInputCedula(e.target.value)}
                   />
                 </div>
 
                 <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-inputNombre">Nombres y apellidos</label>
+                  <label className="secOfficeLabel" htmlFor="sec-inputNombre">{t("Nombres y apellidos")}</label>
                   <input
                     id="sec-inputNombre"
                     type="text"
                     className="buscador_input secInput"
-                    placeholder="Buscar por nombres y apellidos"
+                    placeholder={t("Buscar por nombres y apellidos")}
                     value={inputNombre}
                     onChange={(e) => {
                       setShowSuggestions(true);
@@ -670,10 +672,10 @@ const Secretaria = () => {
                 </div>
                 <div className="secOfficeTools">
                   <button type="button" className="secOfficePrimary" onClick={handleBuscar}>
-                    <LuSearch aria-hidden="true" /> Buscar
+                    <LuSearch aria-hidden="true" /> {t("Buscar")}
                   </button>
                   <button type="button" onClick={limpiarFiltros}>
-                    <LuFilterX aria-hidden="true" /> Limpiar filtros
+                    <LuFilterX aria-hidden="true" /> {t("Limpiar filtros")}
                   </button>
                 </div>
               </div>
@@ -703,22 +705,22 @@ const Secretaria = () => {
           {activeSection === "pagos" && (
             <section className="secCard">
               <div className="secCardHeader">
-                <h2 className="secTitle"><LuClipboardList aria-hidden="true" /> Listado</h2>
+                <h2 className="secTitle"><LuClipboardList aria-hidden="true" /> {t("Listado")}</h2>
               </div>
 
               <div className="sec-list-mode" role="group" aria-label="Tipo de listado">
                 <button type="button" aria-pressed={tipoListado === "curso"} onClick={() => cambiarTipoListado("curso")}>
-                  <LuGraduationCap aria-hidden="true" /> Cursos
+                  <LuGraduationCap aria-hidden="true" /> {t("Cursos")}
                 </button>
                 <button type="button" aria-pressed={esListadoTest} onClick={() => cambiarTipoListado("test_psicotecnico")}>
-                  <LuBrain aria-hidden="true" /> Test
+                  <LuBrain aria-hidden="true" /> {t("Test")}
                 </button>
               </div>
 
               <div className="secOfficeFilters secFilters" role="group" aria-label="Filtros de pagos">
                 <div className="secOfficeFields">
                 <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-cedulaTemporal">Cédula</label>
+                  <label className="secOfficeLabel" htmlFor="sec-cedulaTemporal">{t("Cédula")}</label>
                   <input
                     id="sec-cedulaTemporal"
                     type="text"
@@ -730,7 +732,7 @@ const Secretaria = () => {
                 </div>
 
                 <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-busquedaTemporal">Nombre</label>
+                  <label className="secOfficeLabel" htmlFor="sec-busquedaTemporal">{t("Nombre")}</label>
                   <input
                     id="sec-busquedaTemporal"
                     type="text"
@@ -742,63 +744,63 @@ const Secretaria = () => {
                 </div>
 
                 {!esListadoTest && <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-filtroDetalle">Aprobación</label>
+                  <label className="secOfficeLabel" htmlFor="sec-filtroDetalle">{t("Aprobación")}</label>
                   <select
                     id="sec-filtroDetalle"
                     value={filtroDetalle}
                     onChange={(e) => setFiltroDetalle(e.target.value)}
                     className="buscador_input secInput"
                   >
-                    <option value="">Aprobación</option>
+                    <option value="">{t("Aprobación")}</option>
                     <option value="true">Aprobado</option>
                     <option value="false">No aprobado</option>
                   </select>
                 </div>}
 
                 {!esListadoTest && <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-filtroUltimoAcceso">Acceso a Moodle</label>
+                  <label className="secOfficeLabel" htmlFor="sec-filtroUltimoAcceso">{t("Acceso a Moodle")}</label>
                   <select
                     id="sec-filtroUltimoAcceso"
                     value={filtroUltimoAcceso}
                     onChange={(e) => setFiltroUltimoAcceso(e.target.value)}
                     className="buscador_input secInput"
                   >
-                    <option value="">Acceso a Moodle</option>
+                    <option value="">{t("Acceso a Moodle")}</option>
                     <option value="true">Accede</option>
                     <option value="false">No Accede</option>
                   </select>
                 </div>}
 
                 <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-filtroPago">Pagos</label>
+                  <label className="secOfficeLabel" htmlFor="sec-filtroPago">{t("Pagos")}</label>
                   <select
                     id="sec-filtroPago"
                     value={filtroPago}
                     onChange={(e) => setFiltroPago(e.target.value)}
                     className="buscador_input secInput"
                   >
-                    <option value="">Pagos</option>
+                    <option value="">{t("Pagos")}</option>
                     <option value="true">Con pago</option>
                     <option value="false">Sin pago</option>
                   </select>
                 </div>
 
                 {!esListadoTest && <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-filtroCertificado">Certificados</label>
+                  <label className="secOfficeLabel" htmlFor="sec-filtroCertificado">{t("Certificados")}</label>
                   <select
                     id="sec-filtroCertificado"
                     value={filtroCertificado}
                     onChange={(e) => setFiltroCertificado(e.target.value)}
                     className="buscador_input secInput"
                   >
-                    <option value="">Certificados</option>
+                    <option value="">{t("Certificados")}</option>
                     <option value="true">Con certificado</option>
                     <option value="false">Sin certificado</option>
                   </select>
                 </div>}
 
                 {!esListadoTest && <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-filtroCurso">Curso</label>
+                  <label className="secOfficeLabel" htmlFor="sec-filtroCurso">{t("Curso")}</label>
                   <select
                     id="sec-filtroCurso"
                     value={filtroCurso}
@@ -823,7 +825,7 @@ const Secretaria = () => {
                       setCedulaBuscada(cedulaTemporal);
                     }}
                   >
-                    <LuSearch aria-hidden="true" /> Buscar
+                    <LuSearch aria-hidden="true" /> {t("Buscar")}
                   </button>
                   <button
                     type="button"
@@ -839,14 +841,14 @@ const Secretaria = () => {
                       setFiltroUltimoAcceso("");
                     }}
                   >
-                    <LuFilterX aria-hidden="true" /> Limpiar filtros
+                    <LuFilterX aria-hidden="true" /> {t("Limpiar filtros")}
                   </button>
                   <button
                     type="button"
                     onClick={descargarMatrizListado}
                     disabled={isLoading || !users.total}
                   >
-                    <LuDownload aria-hidden="true" /> Descargar Reporte
+                    <LuDownload aria-hidden="true" /> {t("Descargar Reporte")}
                   </button>
                 </div>
               </div>
@@ -937,19 +939,19 @@ const Secretaria = () => {
                       >
                         Fecha {ordenFecha === "desc" ? <LuArrowDown aria-hidden="true" /> : <LuArrowUp aria-hidden="true" />}
                       </th>
-                      <th>Cédula</th>
+                      <th>{t("Cédula")}</th>
                       <th>Email</th>
-                      <th className="col-curso">Nombre</th>
-                      <th className="col-curso">Celular</th>
-                      <th className="col-curso">{esListadoTest ? "Test" : "Curso"}</th>
+                      <th className="col-curso">{t("Nombre")}</th>
+                      <th className="col-curso">{t("Celular")}</th>
+                      <th className="col-curso">{esListadoTest ? t("Test") : t("Curso")}</th>
                       {!esListadoTest && <>
-                        <th>Calificación</th>
-                        <th>Matriculado</th>
-                        <th>Actividad en Moodle</th>
+                        <th>{t("Calificación")}</th>
+                        <th>{t("Matriculado")}</th>
+                        <th>{t("Actividad en Moodle")}</th>
                       </>}
-                      <th>{esListadoTest ? "Estado de pago" : "Pagos"}</th>
-                      {!esListadoTest && <><th>Certificado</th><th>Observación</th></>}
-                      <th>Acción</th>
+                      <th>{esListadoTest ? t("Estado de pago") : t("Pagos")}</th>
+                      {!esListadoTest && <><th>{t("Certificado")}</th><th>{t("Observación")}</th></>}
+                      <th>{t("Acción")}</th>
                     </tr>
                   </thead>
 
@@ -1141,7 +1143,7 @@ const Secretaria = () => {
 
                           <td>
                             {curso.certificado?.url ? (
-                              <a className="idr-history-trigger idr-payment-icon" aria-label="Ver certificado" title="Ver certificado" href={curso.certificado.url} target="_blank" rel="noopener noreferrer">
+                              <a className="idr-history-trigger idr-payment-icon" aria-label={t("Ver certificado")} title={t("Ver certificado")} href={curso.certificado.url} target="_blank" rel="noopener noreferrer">
                                 <LuGraduationCap aria-hidden="true" />
                               </a>
                             ) : (
@@ -1174,11 +1176,11 @@ const Secretaria = () => {
                               <>
                                 <button
                                   onClick={() => guardarEdicion(curso.id)}
-                                  className="idr-history-trigger idr-payment-icon" aria-label="Guardar" title="Guardar"
+                                  className="idr-history-trigger idr-payment-icon" aria-label={t("Guardar")} title={t("Guardar")}
                                 >
                                   <LuSave aria-hidden="true" />
                                 </button>
-                                <button onClick={cancelarEdicion} className="idr-history-trigger idr-payment-icon" aria-label="Cancelar" title="Cancelar">
+                                <button onClick={cancelarEdicion} className="idr-history-trigger idr-payment-icon" aria-label={t("Cancelar")} title={t("Cancelar")}>
                                   <LuX aria-hidden="true" />
                                 </button>
                               </>
@@ -1205,7 +1207,7 @@ const Secretaria = () => {
           {activeSection === "certificados" && (
             <section className="secCard">
               <div className="secCardHeader">
-                <h2 className="secTitle"><LuGraduationCap aria-hidden="true" /> Certificados</h2>
+                <h2 className="secTitle"><LuGraduationCap aria-hidden="true" /> {t("Certificados")}</h2>
               </div>
 
               <ImportarCertificadosMDT courses={courses || []} onImported={() => getCertificados(PATH_CERTIFICADOS)} />
@@ -1213,12 +1215,12 @@ const Secretaria = () => {
               <div className="secOfficeFilters secFilters" role="group" aria-label="Filtros de certificados">
                 <div className="secOfficeFields">
                 <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-cedulaCertificado">Cédula</label>
+                  <label className="secOfficeLabel" htmlFor="sec-cedulaCertificado">{t("Cédula")}</label>
                   <input
                     id="sec-cedulaCertificado"
                     type="text"
                     className="buscador_input secInput"
-                    placeholder="Buscar por cédula"
+                    placeholder={t("Buscar por cédula")}
                     value={cedulaCertificado}
                     onChange={(e) => setCedulaCertificado(e.target.value)}
                     autoComplete="off"
@@ -1226,12 +1228,12 @@ const Secretaria = () => {
                 </div>
 
                 <div className="input_group secInputGroup">
-                  <label className="secOfficeLabel" htmlFor="sec-nombreCertificado">Nombres y apellidos</label>
+                  <label className="secOfficeLabel" htmlFor="sec-nombreCertificado">{t("Nombres y apellidos")}</label>
                   <input
                     id="sec-nombreCertificado"
                     type="text"
                     className="buscador_input secInput"
-                    placeholder="Buscar por nombres y apellidos"
+                    placeholder={t("Buscar por nombres y apellidos")}
                     value={nombreCertificado}
                     onChange={(e) => setNombreCertificado(e.target.value)}
                     autoComplete="off"
@@ -1256,10 +1258,10 @@ const Secretaria = () => {
                 </div>
                 <div className="secOfficeTools">
                   <button type="button" className="secOfficePrimary" onClick={handleBuscarCertificados}>
-                    <LuSearch aria-hidden="true" /> Buscar
+                    <LuSearch aria-hidden="true" /> {t("Buscar")}
                   </button>
                   <button type="button" onClick={limpiarFiltrosCertificados}>
-                    <LuFilterX aria-hidden="true" /> Limpiar filtros
+                    <LuFilterX aria-hidden="true" /> {t("Limpiar filtros")}
                   </button>
                 </div>
               </div>
@@ -1314,7 +1316,7 @@ const Secretaria = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <LuFileSearch aria-hidden="true" /> Ver comprobante
+                          <LuFileSearch aria-hidden="true" /> {t("Ver comprobante")}
                         </a>
                       )}
 

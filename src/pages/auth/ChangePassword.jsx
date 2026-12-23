@@ -1,3 +1,4 @@
+import { useTranslation } from "../../preferences/Preferences";
 import React, { useEffect, useState } from "react";
 import "./styles/ChangePassword.css";
 import { useForm } from "react-hook-form";
@@ -8,6 +9,7 @@ import useAuth from "../../hooks/useAuth";
 import IsLoading from "../../components/shared/isLoading";
 
 const ChangePassword = () => {
+  const t = useTranslation();
   const { code: code } = useParams();
   const dispatch = useDispatch();
   const { register, handleSubmit, reset } = useForm();
@@ -88,15 +90,13 @@ const ChangePassword = () => {
       <div className="changeContainer">
         <section className="changeCard">
           <div className="changeHeader">
-            <h2 className="changeTitle">Cambia tu contraseña</h2>
-            <p className="changeSubtitle">
-              Crea una contraseña segura y confírmala para continuar.
-            </p>
+            <h2 className="changeTitle">{t("Cambia tu contraseña")}</h2>
+            <p className="changeSubtitle">{t("Crea una contraseña segura y confírmala para continuar.")}</p>
           </div>
 
           <form className="changeForm" onSubmit={handleSubmit(submit)}>
             <label className="changeLabel">
-              <span>Nueva contraseña</span>
+              <span>{t("Nueva contraseña")}</span>
 
               <div className="changePasswordWrap">
                 <input
@@ -104,7 +104,7 @@ const ChangePassword = () => {
                   type={hidePassword_1 ? "password" : "text"}
                   required
                   {...register("password")}
-                  placeholder="Ingresa tu nueva contraseña"
+                  placeholder={t("Nueva contraseña")}
                 />
                 <img
                   className="changeEye"
@@ -116,7 +116,7 @@ const ChangePassword = () => {
             </label>
 
             <label className="changeLabel">
-              <span>Confirmar contraseña</span>
+              <span>{t("Confirmar contraseña")}</span>
 
               <div className="changePasswordWrap">
                 <input
@@ -124,7 +124,7 @@ const ChangePassword = () => {
                   type={hidePassword_2 ? "password" : "text"}
                   required
                   {...register("confirmPassword")}
-                  placeholder="Confirma tu contraseña"
+                  placeholder={t("Confirmar contraseña")}
                 />
                 <img
                   className="changeEye"
@@ -135,8 +135,7 @@ const ChangePassword = () => {
               </div>
             </label>
 
-            <button className="changeBtn" type="submit">
-              Guardar <span className="arrow">➜</span>
+            <button className="changeBtn" type="submit">{t("Guardar")}<span className="arrow">➜</span>
             </button>
           </form>
         </section>

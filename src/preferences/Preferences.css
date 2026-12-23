@@ -1,0 +1,258 @@
+.idr-app { min-height: 100dvh; }
+
+.idr-app .navbar .idr-preferences {
+  flex: 0 0 auto;
+}
+
+.idr-preferences {
+  position: relative;
+  width: max-content;
+  color: #173653;
+  font: 500 .875rem/1.4 system-ui, sans-serif;
+  z-index: 10030;
+}
+
+.idr-preferences summary {
+  display: grid;
+  place-items: center;
+  width: 2.45rem;
+  height: 2.45rem;
+  padding: 0;
+  border: 1px solid #b7cade;
+  border-radius: .6rem;
+  background: #fff;
+  color: #173653;
+  list-style: none;
+  cursor: pointer;
+}
+
+.idr-preferences summary::-webkit-details-marker { display: none; }
+.idr-preferences svg { width: 1.05rem; height: 1.05rem; vertical-align: middle; }
+
+.idr-preferences-panel {
+  position: absolute;
+  inset: calc(100% + .5rem) 0 auto auto;
+  box-sizing: border-box;
+  display: grid;
+  gap: .75rem;
+  width: min(15rem, calc(100vw - 1.5rem));
+  padding: .85rem;
+  border: 1px solid #b7cade;
+  border-radius: .75rem;
+  background: #fff;
+  color: #173653;
+  box-shadow: 0 12px 35px rgb(12 28 48 / 22%);
+}
+
+.idr-preferences:not([open]) .idr-preferences-panel { display: none; }
+.idr-preferences-panel fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.idr-preferences-panel legend { margin: 0 0 .35rem; padding: 0; font-weight: 700; }
+.idr-preferences-themes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.idr-preferences-panel :is(button, select) {
+  min-height: 2.35rem;
+  padding: .3rem .6rem;
+  font: inherit;
+  border: 1px solid #b7cade;
+  border-radius: .45rem;
+  background: #f5f8fc;
+  color: #173653;
+}
+
+.idr-preferences-panel button { cursor: pointer; }
+.idr-preferences-panel button[aria-pressed="true"] { background: #174578; color: #fff; border-color: #174578; }
+.idr-preferences-panel label { display: block; font-weight: 700; }
+.idr-preferences-panel select { display: block; width: 100%; margin-top: .35rem; }
+.idr-preferences-close { justify-self: end; }
+.idr-preferences :focus-visible { outline: 2px solid #5caaf5; outline-offset: 2px; }
+
+.idr-standalone-preferences {
+  position: relative;
+  z-index: 10020;
+  display: flex;
+  justify-content: flex-end;
+  padding: .5rem 1rem;
+}
+
+@media (max-width: 1150px) {
+  .idr-app .navbar { gap: .5rem; }
+  .idr-app .navbar_links_lp { margin-inline: 0; }
+  .idr-app .ph-header .navbar_links { gap: .25rem; }
+}
+
+@media (max-width: 960px) {
+  .idr-app .ph-header .navbar { justify-content: flex-start; }
+  .idr-app .ph-header .logo_navbar_ph { margin-inline-end: auto; max-width: min(52vw, 220px); }
+}
+
+@media (max-width: 768px) {
+  .idr-app .app .navbar { justify-content: flex-start; }
+  .idr-app .app .logo_navbar { margin-inline-end: auto; max-width: min(52vw, 220px); }
+}
+
+html[data-idr-theme="dark"] {
+  color-scheme: dark;
+  --pref-canvas: #101a29;
+  --pref-surface: #18263a;
+  --pref-raised: #20334b;
+  --pref-stroke: #3e5571;
+  --pref-text: #e4edf9;
+  --pref-muted: #adbed3;
+  --pref-link: #9bcaff;
+}
+
+[data-idr-theme="dark"] body,
+[data-idr-theme="dark"] .idr-app {
+  background: var(--pref-canvas);
+  color: var(--pref-text);
+}
+
+[data-idr-theme="dark"] .idr-platform {
+  --idr-canvas: var(--pref-canvas);
+  --idr-surface: var(--pref-surface);
+  --idr-ink: var(--pref-text);
+  --idr-muted: var(--pref-muted);
+  --idr-border: var(--pref-stroke);
+  --idr-primary: var(--pref-link);
+  --idr-navy: #14243a;
+  --idr-selected: #294d76;
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .navbar, .navbar_mobile_menu, .ph-nav-submenu, .lp-nav-dropdown__menu, .lp-mobile-submenu,
+  .idr-preferences-panel, .idr-preferences summary,
+  .idr-login-shell, .idr-login-form-card, .idr-google-profile, .idr-profile-card,
+  .secCardInner, .secParticipant, .secEnrollmentDetail, .vpStatCard, .secPaymentsCard,
+  .af-page, .af-card, .coupon-register, .coupon-register__summary > span,
+  .mdtImporter, .ud-panel, .rbac-group, .homeListItem, .homePaymentCourse, .homePaymentItem
+) {
+  background: var(--pref-surface);
+  border-color: var(--pref-stroke);
+  color: var(--pref-text);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .idr-login-brand, .idr-table-switch, .secOfficeFilters, .vpValidationFilters,
+  .coupon-register__filters, .secEnrollment, .secDiagnosticCell, .secDiagnosticCard,
+  .idr-payment-facts div, .idr-preferences-panel button, .idr-preferences-panel select
+) {
+  background: var(--pref-raised);
+  border-color: var(--pref-stroke);
+  color: var(--pref-text);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .navbar_links, .navbar_links_lp, .topbar-right, .navbar_mobile_menu, .idr-preferences-panel
+) :is(a, button):not([aria-pressed="true"]),
+[data-idr-theme="dark"] .idr-app .menu_icon {
+  color: var(--pref-text);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .idr-login-form-card h1, .idr-login-identity figcaption, .secTitle, .homeTitle, .vpLbl,
+  .secOfficeLabel, .secParticipantHeader h3, .secEnrollmentToggle, .mdtImporter__heading h3,
+  .coupon-register__table strong, .coupon-register__filters label, .coupon-register__amounts b
+) { color: var(--pref-text); }
+
+[data-idr-theme="dark"] .idr-app :is(
+  .idr-login-intro, .idr-login-divider, .secMuted, .homeMuted, .secParticipantHeader dt,
+  .secEnrollmentTitle small, .coupon-register__table small, .coupon-register__header p
+) { color: var(--pref-muted); }
+
+[data-idr-theme="dark"] .idr-app :is(
+  .idr-login-shell a, .idr-login-text-button, .idr-course-code, .idr-course-label, .secEnrollmentPayments a,
+  .homeLink, .homeLinkCert, .idr-login-password button
+) { color: var(--pref-link); }
+
+[data-idr-theme="dark"] .idr-app :is(.idr-login-error, .idr-google-access [role="alert"]) { color: #ffb5b5; }
+
+[data-idr-theme="dark"] .idr-app :is(
+  .idr-login-form input, .secInput, .vp-input, .secOfficeFields .secInput, .vpValidationFields .secInput,
+  .coupon-register__filters input, .coupon-register__filters select, .mdtImporter__form select, .mdtImporter__form input,
+  .rbac-page input:not([type="checkbox"]), .rbac-page select, .ud-toolbar input
+) {
+  color: var(--pref-text);
+  background: var(--pref-canvas);
+  border-color: var(--pref-stroke);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .secOfficeTools button, .vpValidationTools button, .coupon-register__button, .idr-history-trigger, .idr-call-open
+) {
+  background: var(--pref-raised);
+  color: var(--pref-text);
+  border-color: var(--pref-stroke);
+}
+
+[data-idr-theme="dark"] .idr-app :is(.idr-preferences-themes, .idr-table-switch) button[aria-pressed="true"] {
+  background: #326497;
+  color: #fff;
+}
+
+[data-idr-theme="dark"] .idr-app .idr-table-switch button:not([aria-pressed="true"]) { color: var(--pref-text); }
+[data-idr-theme="dark"] .idr-app .idr-polished-table tbody tr { background: var(--pref-surface); color: var(--pref-text); }
+[data-idr-theme="dark"] .idr-app .idr-polished-table tbody tr:nth-child(even) { background: #1c2d44; }
+[data-idr-theme="dark"] .idr-app .idr-polished-table tbody tr:is(:hover, :focus-within) { background: #223a57; }
+[data-idr-theme="dark"] .idr-app .idr-polished-table tbody td { border-color: #3a506b; color: inherit; }
+
+[data-idr-theme="dark"] .idr-app :is(.logo_navbar, .logo_navbar_ph, .idr-login-mark) {
+  box-sizing: border-box;
+  border-radius: .55rem;
+  padding: .3rem;
+  background: #f8fafc;
+}
+
+[data-idr-theme="dark"] .idr-app :is(.user__icon, .user_icon) { filter: brightness(0) invert(1); }
+
+[data-idr-theme="dark"] .idr-app :is(.lp-logos-section, .pensar-section, .lp-collaboration__form) {
+  background: var(--pref-surface);
+  color: var(--pref-text);
+}
+
+[data-idr-theme="dark"] .idr-app :is(.lp-section-intro, .pensar-section__heading, .lp-aval h3) {
+  color: var(--pref-text);
+}
+
+[data-idr-theme="dark"] .idr-app :is(.lp-logo-card, .proyecto-pensar__logo) {
+  background: #f8fafc;
+}
+
+[data-idr-theme="dark"] .idr-app .idr-login-mark img {
+  height: 100%;
+  object-fit: contain;
+}
+
+[data-idr-theme="dark"] .idr-app :is(.registerPage, .resetPage, .changePage) { background: var(--pref-canvas); }
+[data-idr-theme="dark"] .idr-app :is(.registerCard, .resetCard, .changeCard) {
+  color: var(--pref-text);
+  background: var(--pref-surface);
+  border-color: var(--pref-stroke);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .registerTitle, .resetTitle, .changeTitle, .registerLabel, .resetLabel, .changeLabel
+) { color: var(--pref-text); }
+
+[data-idr-theme="dark"] .idr-app :is(.registerSubtitle, .resetSubtitle, .changeSubtitle) { color: var(--pref-muted); }
+
+[data-idr-theme="dark"] .idr-app :is(
+  .registerInput, .registerPasswordInput, .resetInput, .changeInput, .registerPassword, .changePasswordWrap
+) {
+  color: var(--pref-text);
+  background: var(--pref-canvas);
+  border-color: var(--pref-stroke);
+}
+
+[data-idr-theme="dark"] .idr-app :is(.registerCard, .resetCard, .changeCard)::before { opacity: 0; }
+[data-idr-theme="dark"] .idr-app :is(.changeEye, .eyeIcon) { filter: brightness(0) invert(1); }
+[data-idr-theme="dark"] .idr-app .secEnrollmentToggle:hover { background: #2b4564; }
+[data-idr-theme="dark"] .idr-app .ph-nav-toggle:hover,
+[data-idr-theme="dark"] .idr-app .ph-nav-submenu a:hover { background: #2b4564; }
+
+[data-idr-theme="dark"] .idr-app :is(.idr-profile-details > div, .idr-profile-secondary, .idr-profile-fields select) {
+  color: var(--pref-text);
+  background: var(--pref-raised);
+  border-color: var(--pref-stroke);
+}
+[data-idr-theme="dark"] .idr-app :is(.idr-profile-header h1, .idr-profile-details dd) { color: var(--pref-text); }
+[data-idr-theme="dark"] .idr-app .idr-profile-details dt { color: var(--pref-muted); }
+[data-idr-theme="dark"] .idr-app .recharts-cartesian-axis-tick-value { fill: var(--pref-muted); }

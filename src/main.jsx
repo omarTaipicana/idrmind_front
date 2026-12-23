@@ -2,6 +2,8 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { PreferencesProvider } from "./preferences/Preferences";
+import "./preferences/Preferences.css";
 
 import { HashRouter } from "react-router-dom";
 import store from "./store/store";
@@ -17,7 +19,7 @@ root.render(
   <React.StrictMode>
     <Provider store={store}>
       <HashRouter>
-        <App />
+        <PreferencesProvider><App /></PreferencesProvider>
       </HashRouter>
     </Provider>
   </React.StrictMode>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../preferences/Preferences";
 import React, { useEffect, useState } from "react";
 import "./styles/Register.css";
 import { useForm } from "react-hook-form";
@@ -10,6 +11,7 @@ import { showAlert } from "../../store/states/alert.slice";
 import { readAffiliateInvitation, withAffiliateInvitation } from "../../services/affiliateInvitation";
 
 const Register = () => {
+  const t = useTranslation();
   const navigate = useNavigate();
   const invitation = readAffiliateInvitation(useLocation().search);
   const dispatch = useDispatch();
@@ -120,54 +122,52 @@ const Register = () => {
       <div className="registerContainer">
         <form className="registerCard" onSubmit={handleSubmit(submit)}>
           <div className="registerHeader">
-            <h2 className="registerTitle">Regístrate</h2>
-            <p className="registerSubtitle">
-              Crea tu cuenta para acceder a iDr.Mind.
-            </p>
+            <h2 className="registerTitle">{t("Regístrate")}</h2>
+            <p className="registerSubtitle">{t("Crea tu cuenta para acceder a iDr.Mind.")}</p>
           </div>
 
           <label className="registerLabel">
-            <span>Nombres</span>
+            <span>{t("Nombres")}</span>
             <input
               required
               {...register("firstName")}
               className="registerInput"
               type="text"
-              placeholder="Ingresa tus nombres"
+              placeholder={t("Nombres")}
             />
           </label>
 
           <label className="registerLabel">
-            <span>Apellidos</span>
+            <span>{t("Apellidos")}</span>
             <input
               required
               {...register("lastName")}
               className="registerInput"
               type="text"
-              placeholder="Ingresa tus apellidos"
+              placeholder={t("Apellidos")}
             />
           </label>
 
           <label className="registerLabel">
-            <span>Email</span>
+            <span>{t("Correo electrónico")}</span>
             <input
               required
               {...register("email")}
               className="registerInput"
               type="text"
-              placeholder="Ingresa tu email"
+              placeholder={t("Correo electrónico")}
             />
           </label>
 
           <label className="registerLabel">
-            <span>Contraseña</span>
+            <span>{t("Contraseña")}</span>
             <div className="registerPassword">
               <input
                 className="registerPasswordInput"
                 required
                 {...register("password")}
                 type={hidePassword ? "password" : "text"}
-                placeholder="Crea una contraseña segura"
+                placeholder={t("Contraseña")}
               />
               <button
                 type="button"
@@ -185,14 +185,14 @@ const Register = () => {
           </label>
 
           <label className="registerLabel">
-            <span>Confirmar contraseña</span>
+            <span>{t("Confirmar contraseña")}</span>
             <div className="registerPassword">
               <input
                 className="registerPasswordInput"
                 required
                 {...register("confirmPassword")}
                 type={hidePasswordVerify ? "password" : "text"}
-                placeholder="Repite la contraseña"
+                placeholder={t("Confirmar contraseña")}
               />
               <button
                 type="button"
@@ -209,8 +209,7 @@ const Register = () => {
             </div>
           </label>
 
-          <button className="registerBtn" type="submit">
-            Registrarse <span className="arrow">➜</span>
+          <button className="registerBtn" type="submit">{t("Registrarse")}<span className="arrow">➜</span>
           </button>
         </form>
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation, PreferenceControls } from "../../preferences/Preferences";
 import useSessionAccess from "../../hooks/useSessionAccess";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -18,6 +19,7 @@ const groupIcons = {
 };
 
 const PrincipalHeader = () => {
+  const t = useTranslation();
   
 
   const token = localStorage.getItem("token");
@@ -149,7 +151,7 @@ const PrincipalHeader = () => {
     if (!available.length) return null;
     if (available.length === 1) {
       const [item] = available;
-      return <Link key={id} to={item.to} onClick={closeMenu}>{groupIcon}{directLabel || item.label}</Link>;
+      return <Link key={id} to={item.to} onClick={closeMenu}>{groupIcon}{t(directLabel || item.label)}</Link>;
     }
 
     const groupId = `ph-${surface}-${id}`;
@@ -163,11 +165,11 @@ const PrincipalHeader = () => {
           aria-controls={groupId}
           onClick={() => setActiveGroup((current) => current === groupId ? null : groupId)}
         >
-          {groupIcon}{label} {token ? <LuChevronDown aria-hidden="true" /> : <span aria-hidden="true">▾</span>}
+          {groupIcon}{t(label)} {token ? <LuChevronDown aria-hidden="true" /> : <span aria-hidden="true">▾</span>}
         </button>
         <div className="ph-nav-submenu" id={groupId} hidden={!open}>
           {available.map((item) => (
-            <Link key={item.to} to={item.to} onClick={closeMenu}>{item.label}</Link>
+            <Link key={item.to} to={item.to} onClick={closeMenu}>{t(item.label)}</Link>
           ))}
         </div>
       </div>
@@ -180,11 +182,11 @@ const PrincipalHeader = () => {
       return (
         <>
           <button type="button" className="topbar-link" onClick={() => navigate("/register")}>
-            Registrarse
+            {t("Registrarse")}
           </button>
           <span className="topbar-separator">|</span>
           <button type="button" className="topbar-link" onClick={() => navigate("/login")}>
-            Ingresar
+            {t("Ingresar")}
           </button>
         </>
       );
@@ -192,7 +194,7 @@ const PrincipalHeader = () => {
 
     return (
       <>
-        <Link to="/home?seccion=perfil" aria-label="Mi perfil" onClick={closeMenu}>
+        <Link to="/home?seccion=perfil" aria-label={t("Mi perfil")} onClick={closeMenu}>
           <img
             className="user__icon"
             src="../../../user.png"
@@ -206,7 +208,7 @@ const PrincipalHeader = () => {
           }}
           className="logout__button"
         >
-          Salir
+          {t("Salir")}
         </button>
       </>
     );
@@ -223,16 +225,16 @@ const PrincipalHeader = () => {
         {!token ? (
           <div className="navbar_mobile_auth">
             <button type="button" onClick={() => { closeMenu(); navigate("/register"); }}>
-              Registrarse
+              {t("Registrarse")}
             </button>
             <button type="button" onClick={() => { closeMenu(); navigate("/login"); }}>
-              Ingresar
+              {t("Ingresar")}
             </button>
           </div>
         ) : (
           <div className="navbar_mobile_auth">
             <button type="button" onClick={() => { closeMenu(); navigate("/home?seccion=perfil"); }}>
-              Mi perfil
+              {t("Mi perfil")}
             </button>
             <button
               type="button"
@@ -242,7 +244,7 @@ const PrincipalHeader = () => {
                 closeMenu();
               }}
             >
-              Salir
+              {t("Salir")}
             </button>
           </div>
         )}
@@ -252,7 +254,7 @@ const PrincipalHeader = () => {
 
   return (
     <header className="header_nav ph-header" ref={headerRef}>
-      <nav className="navbar" aria-label="Navegación principal">
+      <nav className="navbar" aria-label={t("Navegación principal")}>
         {/* Logo izquierda (igual Landing) */}
         <img
           src="/images/idrmind_logo_sf.png"
@@ -269,7 +271,7 @@ const PrincipalHeader = () => {
           type="button"
           ref={menuButtonRef}
           className="menu_icon"
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-label={menuOpen ? t("Cerrar menú") : t("Abrir menú")}
           aria-expanded={menuOpen}
           aria-controls="ph-mobile-navigation"
           onClick={() => { if (menuOpen) closeMenu(); else { setActiveGroup(null); setMenuOpen(true); } }}
@@ -281,6 +283,7 @@ const PrincipalHeader = () => {
 
         {/* Auth derecha (mismo div que navbar, igual Landing) */}
         <div className="topbar-right">{renderAuthRight()}</div>
+        <PreferenceControls />
       </nav>
 
       {/* Mobile menu */}

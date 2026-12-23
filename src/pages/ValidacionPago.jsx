@@ -1,3 +1,4 @@
+import { useTranslation } from "../preferences/Preferences";
 import PaymentCourseCode from "../components/shared/PaymentCourseCode";
 import PaymentReviewDialog from "../components/shared/PaymentReviewDialog";
 import { LuClipboardList, LuCircleCheck, LuPackage, LuCreditCard, LuTicket, LuRotateCcw, LuBrain, LuGraduationCap, LuHistory, LuFileSearch, LuArchive, LuBriefcase, LuLandmark, LuGlobe, LuSave, LuX, LuPencil, LuEye, LuChartColumn, LuLoaderCircle, LuReceiptText, LuClock, LuFilterX, LuTrash2, LuDownload, LuArrowUp, LuArrowDown, LuCircleX } from "react-icons/lu";
@@ -54,6 +55,7 @@ function PaymentFlag({ active }) {
 }
 
 const ValidacionPago = ({ access }) => {
+  const t = useTranslation();
   const canReadCoupons = access.pages.principal || access.permissions.includes("coupons.read");
   const canManageBilling = access.pages.principal || access.permissions.includes("billing.manage");
   const canReadRefunds = access.pages.principal || access.permissions.includes("affiliates.read") || access.permissions.includes("payments.refund");
@@ -1487,7 +1489,7 @@ const ValidacionPago = ({ access }) => {
     <div className="idr-table-switch" role="group" aria-label="Filtro rápido de verificación">
       {[["", "Todos"], ["false", "Pendientes"], ["true", "Validados"]].map(([value, label]) => (
         <button key={label} type="button" aria-pressed={filtroVerificado === value}
-          onClick={() => setFiltroVerificado(value)}>{label}</button>
+          onClick={() => setFiltroVerificado(value)}>{t(label)}</button>
       ))}
     </div>
   );
@@ -1629,7 +1631,7 @@ const ValidacionPago = ({ access }) => {
           <section className="secCard">
             <div className="secCardHeader">
               <h2 className="secTitle">
-                ✅ Validar Pagos
+                ✅ {t("Validar Pagos")}
               </h2>
             </div>
 
@@ -1643,7 +1645,7 @@ const ValidacionPago = ({ access }) => {
                     setFiltroMoneda("");
                     setFiltroDistintivo("");
                     setTipoValidacion(type);
-                  }}><Icon aria-hidden="true" /> {label}</button>
+                  }}><Icon aria-hidden="true" /> {t(label)}</button>
                 )}
               </div>
 
@@ -1653,7 +1655,7 @@ const ValidacionPago = ({ access }) => {
             <div className="vpValidationFilters" role="group" aria-label="Filtros de pagos">
               <div className="vpValidationFields">
                 {!validarTest && <div className="secInputGroup">
-                  <label className="vpLbl" htmlFor="vp-filtro-curso">Curso</label>
+                  <label className="vpLbl" htmlFor="vp-filtro-curso">{t("Curso")}</label>
 
                   <select
                     id="vp-filtro-curso"
@@ -1668,7 +1670,7 @@ const ValidacionPago = ({ access }) => {
                     }
                   >
                     <option value="">
-                      Todos
+                      {t("Todos")}
                     </option>
 
                     {listaCursos.map(
@@ -1685,7 +1687,7 @@ const ValidacionPago = ({ access }) => {
                 </div>}
 
                 {!validarTest && <div className="secInputGroup">
-                  <label className="vpLbl" htmlFor="vp-filtro-moneda">Moneda</label>
+                  <label className="vpLbl" htmlFor="vp-filtro-moneda">{t("Moneda")}</label>
 
                   <select
                     id="vp-filtro-moneda"
@@ -1700,7 +1702,7 @@ const ValidacionPago = ({ access }) => {
                     }
                   >
                     <option value="">
-                      Todos
+                      {t("Todos")}
                     </option>
 
                     <option value="true">
@@ -1714,7 +1716,7 @@ const ValidacionPago = ({ access }) => {
                 </div>}
 
                 {!validarTest && <div className="secInputGroup">
-                  <label className="vpLbl" htmlFor="vp-filtro-distintivo">Distintivo</label>
+                  <label className="vpLbl" htmlFor="vp-filtro-distintivo">{t("Distintivo")}</label>
 
                   <select
                     id="vp-filtro-distintivo"
@@ -1729,7 +1731,7 @@ const ValidacionPago = ({ access }) => {
                     }
                   >
                     <option value="">
-                      Todos
+                      {t("Todos")}
                     </option>
 
                     <option value="true">
@@ -1743,7 +1745,7 @@ const ValidacionPago = ({ access }) => {
                 </div>}
 
                 <div className="secInputGroup">
-                  <label className="vpLbl" htmlFor="vp-filtro-busqueda">Buscar pago</label>
+                  <label className="vpLbl" htmlFor="vp-filtro-busqueda">{t("Buscar pago")}</label>
 
                   <input
                     id="vp-filtro-busqueda"
@@ -1757,12 +1759,12 @@ const ValidacionPago = ({ access }) => {
                         e.target.value,
                       )
                     }
-                    placeholder="Nombre, cédula, referencia o ID"
+                    placeholder={t("Nombre, cédula, referencia o ID")}
                   />
                 </div>
 
                 <div className="secInputGroup">
-                  <label className="vpLbl" htmlFor="vp-filtro-desde">Fecha desde</label>
+                  <label className="vpLbl" htmlFor="vp-filtro-desde">{t("Fecha desde")}</label>
 
                   <input
                     id="vp-filtro-desde"
@@ -1780,7 +1782,7 @@ const ValidacionPago = ({ access }) => {
                 </div>
 
                 <div className="secInputGroup">
-                  <label className="vpLbl" htmlFor="vp-filtro-hasta">Fecha hasta</label>
+                  <label className="vpLbl" htmlFor="vp-filtro-hasta">{t("Fecha hasta")}</label>
 
                   <input
                     id="vp-filtro-hasta"
@@ -1800,12 +1802,12 @@ const ValidacionPago = ({ access }) => {
 
               <div className="vpValidationTools">
                 <button type="button" onClick={limpiarFiltrosBase}>
-                  <LuFilterX aria-hidden="true" /> Eliminar filtros
+                  <LuFilterX aria-hidden="true" /> {t("Eliminar filtros")}
                 </button>
 
                 <button type="button" onClick={() => setPapelera(!papelera)}>
-                  {papelera ? <><LuRotateCcw aria-hidden="true" /> Volver a activos</>
-                    : <><LuTrash2 aria-hidden="true" /> Papelera</>}
+                  {papelera ? <><LuRotateCcw aria-hidden="true" /> {t("Volver a activos")}</>
+                    : <><LuTrash2 aria-hidden="true" /> {t("Papelera")}</>}
                 </button>
               </div>
             </div>
@@ -1866,29 +1868,29 @@ const ValidacionPago = ({ access }) => {
                       </th>
 
                       <th className="idr-payment-course">
-                        {validarTest ? "Test" : "Curso"}
+                        {validarTest ? t("Test") : t("Curso")}
                       </th>
 
                       <th>
-                        Valor
+                        {t("Valor")}
                       </th>
 
                       <th className="idr-payment-bank">
-                        Entidad
+                        {t("Entidad")}
                       </th>
 
                       <th>
-                        Id Pago
+                        {t("Id Pago")}
                       </th>
 
                       <th>
-                        Comprobante
+                        {t("Comprobante")}
                       </th>
 
                       {!validarTest && <>
-                      <th>Certificados</th>
+                      <th>{t("Certificados")}</th>
                       <th>
-                        Calificación
+                        {t("Calificación")}
                       </th>
 
                       <th>
@@ -1898,15 +1900,15 @@ const ValidacionPago = ({ access }) => {
                       </>}
 
                       <th>
-                        Estado
+                        {t("Estado")}
                       </th>
 
                       <th>
-                        Observación
+                        {t("Observación")}
                       </th>
 
                       <th className="vp-editor-cell">
-                        Historial
+                        {t("Historial")}
                       </th>
 
                       <th>
@@ -1993,7 +1995,7 @@ const ValidacionPago = ({ access }) => {
                                 required
                               >
                                 <option value="">
-                                  Entidad
+                                  {t("Entidad")}
                                 </option>
 
                                 {[
@@ -2094,7 +2096,7 @@ const ValidacionPago = ({ access }) => {
                             }}
                           >
                             {!papelera && isEditing ? (
-                              <input type="checkbox" aria-label="Pago verificado" {...register("verificado")} />
+                              <input type="checkbox" aria-label={t("Pago verificado")} {...register("verificado")} />
                             ) : (
                               <span className={`idr-table-status${p.verificado ? " idr-table-status--ok" : ""}`}>
                                 {p.verificado ? "Validado" : "Pendiente"}
@@ -2369,7 +2371,7 @@ const ValidacionPago = ({ access }) => {
             <div className="vpValidationFilters" role="group" aria-label="Filtros de pagos">
               <div className="vpValidationFields">
               <div className="secInputGroup">
-                <label className="vpLbl" htmlFor="entregas-filtro-curso">Curso</label>
+                <label className="vpLbl" htmlFor="entregas-filtro-curso">{t("Curso")}</label>
 
                 <select id="entregas-filtro-curso"
                   className="secInput"
@@ -2383,7 +2385,7 @@ const ValidacionPago = ({ access }) => {
                   }
                 >
                   <option value="">
-                    Todos
+                    {t("Todos")}
                   </option>
 
                   {listaCursos.map(
@@ -2401,7 +2403,7 @@ const ValidacionPago = ({ access }) => {
 
 
               <div className="secInputGroup">
-                <label className="vpLbl" htmlFor="entregas-filtro-moneda">Moneda</label>
+                <label className="vpLbl" htmlFor="entregas-filtro-moneda">{t("Moneda")}</label>
 
                 <select id="entregas-filtro-moneda"
                   className="secInput"
@@ -2415,7 +2417,7 @@ const ValidacionPago = ({ access }) => {
                   }
                 >
                   <option value="">
-                    Todos
+                    {t("Todos")}
                   </option>
 
                   <option value="true">
@@ -2429,7 +2431,7 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl" htmlFor="entregas-filtro-distintivo">Distintivo</label>
+                <label className="vpLbl" htmlFor="entregas-filtro-distintivo">{t("Distintivo")}</label>
 
                 <select id="entregas-filtro-distintivo"
                   className="secInput"
@@ -2443,7 +2445,7 @@ const ValidacionPago = ({ access }) => {
                   }
                 >
                   <option value="">
-                    Todos
+                    {t("Todos")}
                   </option>
 
                   <option value="true">
@@ -2471,7 +2473,7 @@ const ValidacionPago = ({ access }) => {
                   }
                 >
                   <option value="">
-                    Todos
+                    {t("Todos")}
                   </option>
 
                   <option value="true">
@@ -2538,7 +2540,7 @@ const ValidacionPago = ({ access }) => {
               </div>
               <div className="vpValidationTools">
                 <button type="button" onClick={limpiarFiltrosBase}>
-                  <LuFilterX aria-hidden="true" /> Eliminar filtros
+                  <LuFilterX aria-hidden="true" /> {t("Eliminar filtros")}
                 </button>
               </div>
             </div>
@@ -2576,19 +2578,19 @@ const ValidacionPago = ({ access }) => {
                     </th>
 
                     <th>
-                      Curso
+                      {t("Curso")}
                     </th>
 
                     <th>
-                      Moneda
+                      {t("Moneda")}
                     </th>
 
                     <th>
-                      Distintivo
+                      {t("Distintivo")}
                     </th>
 
                     <th>
-                      Valor
+                      {t("Valor")}
                     </th>
 
                     <th>
@@ -2596,7 +2598,7 @@ const ValidacionPago = ({ access }) => {
                     </th>
 
                     <th>
-                      Comprobante
+                      {t("Comprobante")}
                     </th>
 
                     <th>
@@ -2604,7 +2606,7 @@ const ValidacionPago = ({ access }) => {
                     </th>
 
                     <th>
-                      Acción
+                      {t("Acción")}
                     </th>
                   </tr>
                 </thead>
@@ -2708,7 +2710,7 @@ const ValidacionPago = ({ access }) => {
                           <td>
                             {p.pagoUrl ? (
                               <a
-                                className="idr-history-trigger idr-payment-icon" aria-label="Ver comprobante" title="Ver comprobante"
+                                className="idr-history-trigger idr-payment-icon" aria-label={t("Ver comprobante")} title={t("Ver comprobante")}
                                 href={
                                   p.pagoUrl
                                 }
@@ -2795,7 +2797,7 @@ const ValidacionPago = ({ access }) => {
           <section className="secCard">
             <div className="secCardHeader">
               <h2 className="secTitle">
-                <LuCreditCard aria-hidden="true" /> Lista de Pagos
+                <LuCreditCard aria-hidden="true" /> {t("Lista de Pagos")}
               </h2>
             </div>
 
@@ -2804,7 +2806,7 @@ const ValidacionPago = ({ access }) => {
               <div className="vpValidationFields">
 
               <div className="secInputGroup">
-                <label className="vpLbl" htmlFor="lista-filtro-certificado">Certificado</label>
+                <label className="vpLbl" htmlFor="lista-filtro-certificado">{t("Certificado")}</label>
 
                 <select id="lista-filtro-certificado"
                   className="secInput"
@@ -2818,7 +2820,7 @@ const ValidacionPago = ({ access }) => {
                   }
                 >
                   <option value="">
-                    Todos
+                    {t("Todos")}
                   </option>
 
                   <option value="true">
@@ -2869,7 +2871,7 @@ const ValidacionPago = ({ access }) => {
               </div>
               <div className="vpValidationTools">
                 <button type="button" onClick={limpiarFiltrosBase}>
-                  <LuFilterX aria-hidden="true" /> Eliminar filtros
+                  <LuFilterX aria-hidden="true" /> {t("Eliminar filtros")}
                 </button>
                 {user?.isSuperAdmin === true && (
                   <>
@@ -2896,15 +2898,15 @@ const ValidacionPago = ({ access }) => {
                 <thead>
                   <tr>
                     <th>
-                      Nombres
+                      {t("Nombres")}
                     </th>
 
                     <th>
-                      Apellidos
+                      {t("Apellidos")}
                     </th>
 
                     <th>
-                      Cédula
+                      {t("Cédula")}
                     </th>
 
                     <th
@@ -2924,19 +2926,19 @@ const ValidacionPago = ({ access }) => {
                     </th>
 
                     <th>
-                      Curso
+                      {t("Curso")}
                     </th>
 
                     <th>
-                      Valor
+                      {t("Valor")}
                     </th>
 
                     <th>
-                      Comprobante
+                      {t("Comprobante")}
                     </th>
 
                     <th>
-                      Certificado
+                      {t("Certificado")}
                     </th>
 
                     <th>
@@ -2995,7 +2997,7 @@ const ValidacionPago = ({ access }) => {
                         <td>
                           {p.pagoUrl ? (
                             <a
-                              className="idr-history-trigger idr-payment-icon" aria-label="Ver comprobante" title="Ver comprobante"
+                              className="idr-history-trigger idr-payment-icon" aria-label={t("Ver comprobante")} title={t("Ver comprobante")}
                               href={
                                 p.pagoUrl
                               }
@@ -3010,7 +3012,7 @@ const ValidacionPago = ({ access }) => {
                         <td>
                           {p?.urlCertificado ? (
                             <a
-                              className="idr-history-trigger idr-payment-icon" aria-label="Ver certificado" title="Ver certificado"
+                              className="idr-history-trigger idr-payment-icon" aria-label={t("Ver certificado")} title={t("Ver certificado")}
                               href={
                                 p.urlCertificado
                               }
@@ -3108,7 +3110,7 @@ const ValidacionPago = ({ access }) => {
                     onClick={
                       cerrarResultadoModal
                     }
-                    aria-label="Cerrar"
+                    aria-label={t("Cerrar")}
                   >
                     ×
                   </button>
@@ -3203,7 +3205,7 @@ const ValidacionPago = ({ access }) => {
                     <div className="vpResultModal__summary">
                       <div>
                         <span>
-                          Test
+                          {t("Test")}
                         </span>
 
                         <strong>
@@ -3261,7 +3263,7 @@ const ValidacionPago = ({ access }) => {
                           cerrarResultadoModal
                         }
                       >
-                        Cancelar
+                        {t("Cancelar")}
                       </button>
 
                       <button
@@ -3494,7 +3496,7 @@ const ValidacionPago = ({ access }) => {
                           cerrarResultadoModal
                         }
                       >
-                        Cerrar
+                        {t("Cerrar")}
                       </button>
                     </div>
                   </>

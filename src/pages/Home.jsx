@@ -1,3 +1,4 @@
+import { useTranslation } from "../preferences/Preferences";
 import MyProfile from "./MyProfile";
 import { LuUser, LuGraduationCap, LuClipboardList, LuCreditCard, LuBrain, LuInfo } from "react-icons/lu";
 import ModuleSections from "../components/shared/ModuleSections";
@@ -37,6 +38,7 @@ const sections = [
 ];
 
 const Home = () => {
+  const t = useTranslation();
   const token = localStorage.getItem("token");
   const [, , , loggedUser, , , , , , , , , , user, setUserLogged] = useAuth();
 
@@ -80,7 +82,7 @@ const Home = () => {
           {activeSection === "cursos" && (
             <section className="homeCard">
               <div className="homeCardHeader">
-                <h2 className="homeTitle">📚 Cursos y Certificados</h2>
+                <h2 className="homeTitle">📚 {t("Cursos y Certificados")}</h2>
               </div>
 
               {user?.courses?.length > 0 ? (
@@ -131,7 +133,7 @@ const Home = () => {
           {activeSection === "calificaciones" && (
             <section className="homeCard">
               <div className="homeCardHeader">
-                <h2 className="homeTitle">📝 Calificaciones</h2>
+                <h2 className="homeTitle">📝 {t("Calificaciones")}</h2>
               </div>
 
               {user?.courses?.length > 0 ? (
@@ -258,7 +260,7 @@ const Home = () => {
           {activeSection === "pagos" && (
             <section className="homeCard">
               <div className="homeCardHeader">
-                <h2 className="homeTitle">💳 Pagos</h2>
+                <h2 className="homeTitle">💳 {t("Pagos")}</h2>
               </div>
 
               {user?.courses?.some((c) => c.pagos?.length > 0) ? (

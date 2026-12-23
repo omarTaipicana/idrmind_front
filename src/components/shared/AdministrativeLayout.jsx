@@ -1,3 +1,4 @@
+import { useTranslation } from "../../preferences/Preferences";
 import { createContext, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { LuMenu, LuPanelLeftClose, LuPanelLeftOpen, LuX } from "react-icons/lu";
@@ -7,11 +8,12 @@ export const ModuleNavigation = createContext(null);
 const preference = "idrmind.sidebar.collapsed";
 
 export default function AdministrativeLayout({ children }) {
+  const t = useTranslation();
   const { pathname } = useLocation();
   const [target, setTarget] = useState(null);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(preference) === "true");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const toggleLabel = collapsed ? "Expandir secciones" : "Colapsar secciones";
+  const toggleLabel = collapsed ? t("Expandir secciones") : t("Colapsar secciones");
 
   useEffect(() => setMobileOpen(false), [pathname]);
 
@@ -22,13 +24,13 @@ export default function AdministrativeLayout({ children }) {
 
   return (
     <div className={`admin-shell${collapsed ? " admin-shell--collapsed" : ""}`}>
-      <aside className="admin-shell__sidebar" aria-label="Menú del módulo">
+      <aside className="admin-shell__sidebar" aria-label={t("Menú del módulo")}>
         <button className="admin-shell__toggle admin-shell__mobile" type="button"
-          aria-label={mobileOpen ? "Cerrar secciones del módulo" : "Abrir secciones del módulo"}
+          aria-label={mobileOpen ? t("Cerrar secciones del módulo") : t("Abrir secciones del módulo")}
           aria-expanded={mobileOpen} aria-controls="platform-navigation"
           onClick={() => setMobileOpen(!mobileOpen)}>
           {mobileOpen ? <LuX aria-hidden="true" /> : <LuMenu aria-hidden="true" />}
-          <span>Secciones del módulo</span>
+          <span>{t("Secciones del módulo")}</span>
         </button>
         <button className="admin-shell__toggle admin-shell__desktop" type="button"
           aria-label={toggleLabel} title={toggleLabel} aria-expanded={!collapsed}

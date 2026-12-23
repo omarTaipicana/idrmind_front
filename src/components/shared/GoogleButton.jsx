@@ -1,3 +1,4 @@
+import { usePreferences, useTranslation } from "../../preferences/Preferences";
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import getConfigToken from '../../services/getConfigToken';
@@ -24,6 +25,12 @@ function loadGoogle() {
 
 export default function GoogleButton({ purpose = 'login', onResult, onBusy, disabled = false }) {
   const root = useRef(null);
+  const { language } = usePreferences();
+  const t = useTranslation();
+  const locale = useRef(language);
+  const repaint = useRef(null);
+  locale.current = language;
+  useEffect(() => { repaint.current?.(); }, [language]);
   const callback = useRef(onResult);
   const busyCallback = useRef(onBusy);
   const blocked = useRef(disabled);
@@ -48,6 +55,7 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
     const fail = err => {
       if (controller.signal.aborted) return;
       clearTimeout(timer);
+      repaint.current = null;
       resizeObserver?.disconnect();
       root.current?.replaceChildren();
       setError(err.response?.data?.message || 'No se pudo continuar con Google. Inténtalo nuevamente.');
@@ -91,11 +99,13 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
       });
       const buttonRoot = root.current;
       let renderedWidth = 0;
+      let renderedLocale;
       function renderButton() {
         if (used || controller.signal.aborted) return;
         const width = Math.floor(Math.min(400, buttonRoot.clientWidth));
-        if (!width || width === renderedWidth) return;
+        if (!width || (width === renderedWidth && locale.current === renderedLocale)) return;
         renderedWidth = width;
+        renderedLocale = locale.current;
         buttonRoot.replaceChildren();
         google.accounts.id.renderButton(buttonRoot, {
           type: 'standard',
@@ -104,9 +114,10 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
           text: purpose === 'link' ? 'continue_with' : 'signin_with',
           shape: 'rectangular',
           width,
-          locale: 'es',
+          locale: renderedLocale,
         });
       }
+      repaint.current = renderButton;
       renderButton();
       if (typeof ResizeObserver === 'function') {
         resizeObserver = new ResizeObserver(renderButton);
@@ -118,6 +129,7 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
     setup().catch(fail);
     return () => {
       controller.abort();
+      repaint.current = null;
       resizeObserver?.disconnect();
       clearTimeout(timer);
       root.current?.replaceChildren();
@@ -127,11 +139,11 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
   return (
     <div className="idr-google-access">
       <div ref={root} inert={disabled ? true : undefined} />
-      {state === 'loading' && <p role="status">Preparando acceso con Google…</p>}
-      {state === 'verifying' && <p role="status">Verificando cuenta de Google…</p>}
+      {state === 'loading' && <p role="status">{t("Preparando acceso con Google…")}</p>}
+      {state === 'verifying' && <p role="status">{t("Verificando cuenta de Google…")}</p>}
       {state === 'error' && <>
         <p role="alert">{error}</p>
-        <button type="button" className="idr-login-text-button" onClick={() => setAttempt(n => n + 1)}>Reintentar con Google</button>
+        <button type="button" className="idr-login-text-button" onClick={() => setAttempt(n => n + 1)}>{t("Reintentar con Google")}</button>
       </>}
     </div>
   );

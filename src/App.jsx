@@ -1,3 +1,4 @@
+import { PreferenceControls } from "./preferences/Preferences";
 import PermissionRoute from "./routes/PermissionRoute";
 import PaymentAccessPage from "./pages/PaymentAccessPage";
 import RbacAdmin from "./pages/RbacAdmin";
@@ -198,16 +199,15 @@ const App = () => {
   ======================================================= */
 
   return (
-    <div className={isPlatformPage ? "idr-platform" : undefined}>
+    <div className={isPlatformPage ? "idr-app idr-platform" : "idr-app"}>
       <SessionActivityManager />
       <AffiliateReferralCapture />
       {/* =================================================
           HEADER
       ================================================= */}
 
-      {showHeader && (
-        <PrincipalHeader />
-      )}
+      {showHeader && <PrincipalHeader />}
+      {isStandalonePublicPage && <div className="idr-standalone-preferences"><PreferenceControls /></div>}
 
       {/* =================================================
           CONTENIDO PRINCIPAL

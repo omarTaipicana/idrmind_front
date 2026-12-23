@@ -1,3 +1,4 @@
+import { useTranslation, PreferenceControls } from "../preferences/Preferences";
 import React, { useState, useRef, useEffect } from "react";
 import "./styles/LandingPage.css";
 import { Link, useNavigate } from "react-router-dom";
@@ -174,6 +175,7 @@ const ALIANZAS_LOGOS = {
 };
 
 const LandingPage = () => {
+  const t = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -412,14 +414,14 @@ const LandingPage = () => {
           onClick={() => scrollToSection(inicioRef)}
         />
 
-        <div className="menu_icon" onClick={toggleMenu} aria-label="Abrir menú">
+        <div className="menu_icon" onClick={toggleMenu} aria-label={t("Abrir menú")}>
           {menuOpen ? <FaTimes /> : <FaBars />}
         </div>
 
         <div className="navbar_links_lp">
-          <button type="button" onClick={()=>navigate("/afiliados")}>{token?"Mi negocio":"Afíliate"}</button>
+          <button type="button" onClick={()=>navigate("/afiliados")}>{token ? t("Mi negocio") : t("Afíliate")}</button>
           <button type="button" onClick={() => scrollToSection(inicioRef)}>
-            Inicio
+            {t("Inicio")}
           </button>
           <div className="lp-nav-dropdown">
             <button
@@ -428,7 +430,7 @@ const LandingPage = () => {
               aria-expanded={servicesOpen}
               onClick={() => setServicesOpen((v) => !v)}
             >
-              Servicios <span aria-hidden="true">▾</span>
+              {t("Servicios")} <span aria-hidden="true">▾</span>
             </button>
             {servicesOpen && (
               <div className="lp-nav-dropdown__menu">
@@ -436,13 +438,13 @@ const LandingPage = () => {
                   Proyecto Pensar
                 </button>
                 <button onClick={() => scrollToSection(cursosRef)}>
-                  Cursos
+                  {t("Cursos")}
                 </button>
                 <button onClick={() => scrollToSection(avalRef)}>
-                  Aval Ministerial
+                  {t("Aval Ministerial")}
                 </button>
                 <button onClick={() => scrollToSection(serviciosRef)}>
-                  Servicios
+                  {t("Servicios")}
                 </button>
                 <button
                   onClick={() => {
@@ -454,22 +456,22 @@ const LandingPage = () => {
                     );
                   }}
                 >
-                  Empleos
+                  {t("Empleos")}
                 </button>
               </div>
             )}
           </div>
           <button type="button" onClick={() => scrollToSection(nosotrosRef)}>
-            Nosotros
+            {t("Nosotros")}
           </button>
           <button type="button" onClick={() => scrollToSection(aliadosRef)}>
-            Alianzas
+            {t("Alianzas")}
           </button>
           <button type="button" onClick={() => scrollToSection(trayectoriaRef)}>
-            Trayectoria
+            {t("Trayectoria")}
           </button>
           <button type="button" onClick={() => scrollToSection(contactoRef)}>
-            Contáctanos
+            {t("Contáctanos")}
           </button>
         </div>
 
@@ -487,7 +489,7 @@ const LandingPage = () => {
                   alt="User Icon"
                   onClick={handleRegisterClick}
                 />
-                Registrarse
+                {t("Registrarse")}
               </button>
 
               <span className="topbar-separator">|</span>
@@ -497,7 +499,7 @@ const LandingPage = () => {
                 className="topbar-link"
                 onClick={handleLoginClick}
               >
-                Ingresar
+                {t("Ingresar")}
               </button>
             </>
           ) : (
@@ -506,16 +508,17 @@ const LandingPage = () => {
               className="topbar-link"
               onClick={handleRegisterClick}
             >
-              Mi cuenta
+              {t("Mi cuenta")}
             </button>
           )}
         </div>
+        <PreferenceControls />
       </nav>
 
       <div
         className={`navbar_mobile_menu ${menuOpen ? "navbar_mobile_menu--open" : ""}`}
       >
-        <button onClick={() => scrollToSection(inicioRef)}>Inicio</button>
+        <button onClick={() => scrollToSection(inicioRef)}>{t("Inicio")}</button>
         <button type="button" onClick={()=>{closeMenu();navigate("/afiliados")}}>Afiliados / Mi negocio</button>
         <button
           onClick={() => setServicesOpen((v) => !v)}
@@ -528,12 +531,12 @@ const LandingPage = () => {
             <button onClick={() => scrollToSection(pensarRef)}>
               Proyecto Pensar
             </button>
-            <button onClick={() => scrollToSection(cursosRef)}>Cursos</button>
+            <button onClick={() => scrollToSection(cursosRef)}>{t("Cursos")}</button>
             <button onClick={() => scrollToSection(avalRef)}>
-              Aval Ministerial
+              {t("Aval Ministerial")}
             </button>
             <button onClick={() => scrollToSection(serviciosRef)}>
-              Servicios
+              {t("Servicios")}
             </button>
             <button
               onClick={() => {
@@ -545,27 +548,27 @@ const LandingPage = () => {
                 );
               }}
             >
-              Empleos
+              {t("Empleos")}
             </button>
           </div>
         )}
-        <button onClick={() => scrollToSection(nosotrosRef)}>Nosotros</button>
-        <button onClick={() => scrollToSection(aliadosRef)}>Alianzas</button>
+        <button onClick={() => scrollToSection(nosotrosRef)}>{t("Nosotros")}</button>
+        <button onClick={() => scrollToSection(aliadosRef)}>{t("Alianzas")}</button>
         <button onClick={() => scrollToSection(trayectoriaRef)}>
           Trayectoria y confianza
         </button>
         <button onClick={() => scrollToSection(contactoRef)}>
-          Contáctanos
+          {t("Contáctanos")}
         </button>
 
         <div className="navbar_mobile_auth">
           {!token ? (
             <>
               <button type="button" onClick={handleRegisterClick}>
-                Registrarse
+                {t("Registrarse")}
               </button>
               <button type="button" onClick={handleLoginClick}>
-                Ingresar
+                {t("Ingresar")}
               </button>
             </>
           ) : (
@@ -575,7 +578,7 @@ const LandingPage = () => {
                 type="button"
                 onClick={handleRegisterClick}
               >
-                Mi cuenta
+                {t("Mi cuenta")}
               </button>
               <button
                 type="button"
@@ -584,7 +587,7 @@ const LandingPage = () => {
                   closeMenu();
                 }}
               >
-                Cerrar
+                {t("Cerrar")}
               </button>
             </>
           )}
@@ -618,7 +621,7 @@ const LandingPage = () => {
             onClick={() => scrollToSection(contactoRef)}
             className="cta_button"
           >
-            Contáctanos
+            {t("Contáctanos")}
           </a>
         </div>
 
@@ -788,7 +791,7 @@ const LandingPage = () => {
             </p>
             <br />
             <div ref={avalRef} className="lp-aval" id="aval-ministerial">
-              <h3>Aval Ministerial</h3>
+              <h3>{t("Aval Ministerial")}</h3>
               <p>
                 Conoce nuestro enfoque de formación y capacitaciones avaladas
                 por el Ministerio del Trabajo.
@@ -1102,7 +1105,7 @@ const LandingPage = () => {
         ref={contactoRef}
       >
         <section className="contacto_text">
-          <h3>Contáctanos</h3>
+          <h3>{t("Contáctanos")}</h3>
           <p>
             Si tienes alguna consulta o necesitas información adicional sobre
             nuestros cursos y servicios, no dudes en escribirnos o llamarnos.
@@ -1212,21 +1215,21 @@ const LandingPage = () => {
                 className="footer-link"
                 onClick={() => scrollToSection(inicioRef)}
               >
-                Inicio
+                {t("Inicio")}
               </button>
               <button
                 type="button"
                 className="footer-link"
                 onClick={() => scrollToSection(nosotrosRef)}
               >
-                Nosotros
+                {t("Nosotros")}
               </button>
               <button
                 type="button"
                 className="footer-link"
                 onClick={() => scrollToSection(cursosRef)}
               >
-                Cursos
+                {t("Cursos")}
               </button>
               <button
                 type="button"
@@ -1240,7 +1243,7 @@ const LandingPage = () => {
                 className="footer-link"
                 onClick={() => scrollToSection(serviciosRef)}
               >
-                Servicios
+                {t("Servicios")}
               </button>
             </nav>
           </div>

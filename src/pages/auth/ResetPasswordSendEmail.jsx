@@ -1,3 +1,4 @@
+import { useTranslation } from "../../preferences/Preferences";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import useAuth from "../../hooks/useAuth";
@@ -8,6 +9,7 @@ import { showAlert } from "../../store/states/alert.slice";
 import IsLoading from "../../components/shared/isLoading";
 
 const ResetPasswordSendEmail = () => {
+  const t = useTranslation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { register, handleSubmit, reset } = useForm();
@@ -51,27 +53,23 @@ const ResetPasswordSendEmail = () => {
       <div className="resetContainer">
         <section className="resetCard">
           <div className="resetHeader">
-            <h2 className="resetTitle">¿Olvidaste tu contraseña?</h2>
-            <p className="resetSubtitle">
-              Ingresa tu correo electrónico y te enviaremos un enlace para
-              restablecerla.
-            </p>
+            <h2 className="resetTitle">{t("¿Olvidaste tu contraseña?")}</h2>
+            <p className="resetSubtitle">{t("Ingresa tu correo electrónico y te enviaremos un enlace para restablecerla.")}</p>
           </div>
 
           <form className="resetForm" onSubmit={handleSubmit(submit)}>
             <label className="resetLabel">
-              <span>Email</span>
+              <span>{t("Correo electrónico")}</span>
               <input
                 className="resetInput"
                 {...register("email")}
                 type="email"
-                placeholder="Ingresa tu correo electrónico"
+                placeholder={t("Correo electrónico")}
                 required
               />
             </label>
 
-            <button className="resetBtn" type="submit">
-              Enviar enlace <span className="arrow">➜</span>
+            <button className="resetBtn" type="submit">{t("Enviar enlace")}<span className="arrow">➜</span>
             </button>
           </form>
         </section>

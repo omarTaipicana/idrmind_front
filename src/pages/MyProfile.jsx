@@ -1,3 +1,4 @@
+import { useTranslation } from "../preferences/Preferences";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { LuPencil, LuUser } from "react-icons/lu";
@@ -37,6 +38,7 @@ function ageInYears(dateBirth) {
 }
 
 function PersonalForm({ user, onSave, onCancel }) {
+  const t = useTranslation();
   const [province, setProvince] = useState(user.province || "");
   const [city, setCity] = useState(user.city || "");
   const [provinces, setProvinces] = useState([]);
@@ -86,23 +88,23 @@ function PersonalForm({ user, onSave, onCancel }) {
   return (
     <form className="idr-profile-form idr-login-form" onSubmit={submit}>
       <fieldset disabled={busy}>
-        <legend>Editar datos personales</legend>
+        <legend>{t("Editar datos personales")}</legend>
         <div className="idr-profile-fields">
           {fields.map(([name, label, type, autoComplete, inputMode]) => (
-            <label key={name}>{label}
+            <label key={name}>{t(label)}
               <input name={name} defaultValue={user[name] || ""} type={type} autoComplete={autoComplete} inputMode={inputMode} required />
             </label>
           ))}
-          <div><label htmlFor="idr-profile-genre">Género</label><select id="idr-profile-genre" name="genre" defaultValue={user.genre || ""}>
-            <option value="">Selecciona una opción</option>
+          <div><label htmlFor="idr-profile-genre">{t("Género")}</label><select id="idr-profile-genre" name="genre" defaultValue={user.genre || ""}>
+            <option value="">{t("Selecciona una opción")}</option>
             {options([user.genre, ...genders])}
           </select></div>
-          <div><label htmlFor="idr-profile-province">Provincia</label><select id="idr-profile-province" name="province" value={province} onChange={e => { setProvince(e.target.value); setCity(""); }}>
-            <option value="">Selecciona una provincia</option>
+          <div><label htmlFor="idr-profile-province">{t("Provincia")}</label><select id="idr-profile-province" name="province" value={province} onChange={e => { setProvince(e.target.value); setCity(""); }}>
+            <option value="">{t("Selecciona una provincia")}</option>
             {options([user.province, ...provinces.map(item => item.provincia)])}
           </select></div>
-          <div><label htmlFor="idr-profile-city">Ciudad</label><select id="idr-profile-city" name="city" value={city} onChange={e => setCity(e.target.value)} required={Boolean(province)}>
-            <option value="">Selecciona una ciudad</option>
+          <div><label htmlFor="idr-profile-city">{t("Ciudad")}</label><select id="idr-profile-city" name="city" value={city} onChange={e => setCity(e.target.value)} required={Boolean(province)}>
+            <option value="">{t("Selecciona una ciudad")}</option>
             {options([province === user.province ? user.city : "", ...provinces.filter(item => item.provincia === province).map(item => item.canton)])}
           </select></div>
         </div>
@@ -110,14 +112,15 @@ function PersonalForm({ user, onSave, onCancel }) {
       {catalogError && <p role="status">Algunas opciones de ubicación o género no están disponibles en este momento.</p>}
       {error && <p role="alert" className="idr-login-error">{error}</p>}
       <div className="idr-profile-actions">
-        <button className="idr-profile-primary" type="submit" disabled={busy}>{busy ? "Guardando…" : "Guardar cambios"}</button>
-        <button className="idr-profile-secondary" type="button" onClick={onCancel} disabled={busy}>Cancelar</button>
+        <button className="idr-profile-primary" type="submit" disabled={busy}>{busy ? t("Guardando…") : t("Guardar cambios")}</button>
+        <button className="idr-profile-secondary" type="button" onClick={onCancel} disabled={busy}>{t("Cancelar")}</button>
       </div>
     </form>
   );
 }
 
 export default function MyProfile({ user, onUpdated }) {
+  const t = useTranslation();
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
   const [google, setGoogle] = useState("idle");
@@ -132,29 +135,29 @@ export default function MyProfile({ user, onUpdated }) {
     <section className="idr-profile" aria-labelledby="idr-profile-title">
       <section className="homeCard idr-profile-card">
         <header className="idr-profile-header">
-          <h1 id="idr-profile-title"><LuUser aria-hidden="true" /> Mi perfil</h1>
+          <h1 id="idr-profile-title"><LuUser aria-hidden="true" /> {t("Mi perfil")}</h1>
           {!editing && <button type="button" className="idr-profile-secondary" onClick={() => { setNotice(""); setEditing(true); }}>
-            <LuPencil aria-hidden="true" /> Editar datos personales
+            <LuPencil aria-hidden="true" /> {t("Editar datos personales")}
           </button>}
         </header>
-        {notice && <p className="idr-profile-notice" role="status">{notice}</p>}
+        {notice && <p className="idr-profile-notice" role="status">{t(notice)}</p>}
         {editing ? <PersonalForm user={user} onCancel={() => setEditing(false)} onSave={data => {
           onUpdated({ ...user, ...data });
           setEditing(false);
           setNotice("Datos personales actualizados.");
         }} /> : <dl className="idr-profile-details">
-          {details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "Sin registrar"}</dd></div>)}
+          {details.map(([label, value]) => <div key={label}><dt>{t(label)}</dt><dd>{value || t("Sin registrar")}</dd></div>)}
         </dl>}
       </section>
 
-      <aside className="idr-profile-access" aria-label="Seguridad y acceso">
+      <aside className="idr-profile-access" aria-label={t("Seguridad y acceso")}>
         <AccountSecurity enabled={user.twoFactorEnabled === true} />
         {!window.ReactNativeWebView && <section className="idr-google-profile" aria-labelledby="idr-profile-google">
-          <h3 id="idr-profile-google">Acceso con Google</h3>
-          <p>Vincula una cuenta de Google con el mismo correo de iDr.Mind.</p>
-          {google === "linked" ? <p role="status">Tu cuenta de Google quedó vinculada.</p> :
+          <h3 id="idr-profile-google">{t("Acceso con Google")}</h3>
+          <p>{t("Vincula una cuenta de Google con el mismo correo de iDr.Mind.")}</p>
+          {google === "linked" ? <p role="status">{t("Tu cuenta de Google quedó vinculada.")}</p> :
             google === "select" ? <GoogleButton purpose="link" onResult={() => setGoogle("linked")} /> :
-            <button className="idr-profile-secondary" type="button" onClick={() => setGoogle("select")}>Vincular Google</button>}
+            <button className="idr-profile-secondary" type="button" onClick={() => setGoogle("select")}>{t("Vincular Google")}</button>}
         </section>}
       </aside>
     </section>

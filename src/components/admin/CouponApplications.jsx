@@ -1,3 +1,4 @@
+import { useTranslation } from "../../preferences/Preferences";
 import { LuFilterX } from 'react-icons/lu';
 import PaymentCourseCode from '../shared/PaymentCourseCode';
 import React, { useEffect, useState } from 'react';
@@ -19,6 +20,7 @@ function Icon({ name }) {
  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.refresh}/></svg>;
 }
 export default function CouponApplications({ onPayments, canIssueCoupon = false, canIssuePayment = false }) {
+  const t = useTranslation();
  const [filters,setFilters]=useState(initialFilters),[applied,setApplied]=useState(initialFilters);
  const [page,setPage]=useState(1),[limit,setLimit]=useState(25),[refresh,setRefresh]=useState(0);
  const [data,setData]=useState({rows:[],total:0,pages:1,summary:{cupones:0,canjes:0,completados:0}});
@@ -45,11 +47,11 @@ export default function CouponApplications({ onPayments, canIssueCoupon = false,
  return <section className="secCard coupon-register" aria-busy={busy}>
   <div className="secCardHeader coupon-register__header"><div><span className="coupon-register__eyebrow">VALIDACIÓN DE PAGOS</span><h2 className="secTitle">Lista de Cupones</h2><p>Todos los códigos, incluidos los no utilizados. Cada canje muestra quién lo usó y si el beneficio ya se ejecutó.</p></div><button className="coupon-register__button" type="button" disabled={busy||!!actionBusy} onClick={()=>setRefresh(n=>n+1)} title="Actualizar cupones y ejecución de beneficios"><Icon name="refresh"/>Actualizar</button></div>
   <form className="coupon-register__filters" onSubmit={apply}>
-   <label className="coupon-register__search">Buscar<input value={filters.q} maxLength={180} onChange={e=>change('q',e.target.value)} placeholder="Nombre, código, participante, documento o curso"/></label>
+   <label className="coupon-register__search">{t("Buscar")}<input value={filters.q} maxLength={180} onChange={e=>change('q',e.target.value)} placeholder="Nombre, código, participante, documento o curso"/></label>
    <label>Tipo de cupón<select value={filters.tipo} onChange={e=>change('tipo',e.target.value)}><option value="">Todos los tipos</option>{Object.entries(typeLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-   <label>Servicio<select value={filters.servicio} onChange={e=>change('servicio',e.target.value)}><option value="">Todos</option><option value="resultados">Resultados psicométricos</option><option value="certificados">Certificados</option></select></label>
+   <label>Servicio<select value={filters.servicio} onChange={e=>change('servicio',e.target.value)}><option value="">{t("Todos")}</option><option value="resultados">Resultados psicométricos</option><option value="certificados">{t("Certificados")}</option></select></label>
    <label>Estado del cupón<select value={filters.estado} onChange={e=>change('estado',e.target.value)}><option value="">Todos los estados</option>{Object.entries(stateLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
-   <label>Canje / ejecución<select value={filters.ejecucion} onChange={e=>change('ejecucion',e.target.value)}><option value="">Todos</option><option value="canjeado">Canjeados (todos)</option>{Object.entries(executionLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+   <label>Canje / ejecución<select value={filters.ejecucion} onChange={e=>change('ejecucion',e.target.value)}><option value="">{t("Todos")}</option><option value="canjeado">Canjeados (todos)</option>{Object.entries(executionLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
    <label>Filtrar fecha de<select value={filters.fecha} onChange={e=>change('fecha',e.target.value)}><option value="creacion">Creación del cupón</option><option value="canje">Canje</option><option value="vencimiento">Vencimiento</option></select></label>
    <label>Desde<input type="date" value={filters.desde} max={filters.hasta||undefined} onChange={e=>change('desde',e.target.value)}/></label>
    <label>Hasta<input type="date" value={filters.hasta} min={filters.desde||undefined} onChange={e=>change('hasta',e.target.value)}/></label>
@@ -58,7 +60,7 @@ export default function CouponApplications({ onPayments, canIssueCoupon = false,
   <div className="coupon-register__summary"><span><strong>{data.summary?.cupones||0}</strong> códigos</span><span><strong>{data.summary?.canjes||0}</strong> canjes</span><span><strong>{data.summary?.completados||0}</strong> beneficios ejecutados</span><small>Según los filtros aplicados · Un código puede aparecer en varios canjes.</small></div>
   {error&&<p className="coupon-register__error" role="alert">{error}</p>}{message&&<p className="coupon-register__message" role="status">{message}</p>}
   <div className="coupon-register__tablebar"><p role="status">{busy?'Cargando cupones…':`${data.total||0} registros encontrados`}</p><label>Filas por página<select value={limit} onChange={e=>{setLimit(Number(e.target.value));setPage(1);}} disabled={busy}>{[25,50,100].map(n=><option key={n} value={n}>{n}</option>)}</select></label></div>
-  <div className="secTableWrap coupon-register__scroll"><table className="secTable vpTable coupon-register__table idr-polished-table idr-payment-validation"><caption className="coupon-register__sr">Cupones, vigencia, canjes y ejecución de certificados o resultados</caption><thead><tr><th scope="col">Cupón / tipo</th><th scope="col">Vigencia</th><th scope="col">Cupos</th><th scope="col">Participante / curso</th><th scope="col">Canje</th><th scope="col">Beneficio</th><th scope="col">Importes</th><th scope="col">Ejecución</th><th scope="col">Acciones</th></tr></thead><tbody>
+  <div className="secTableWrap coupon-register__scroll"><table className="secTable vpTable coupon-register__table idr-polished-table idr-payment-validation"><caption className="coupon-register__sr">Cupones, vigencia, canjes y ejecución de certificados o resultados</caption><thead><tr><th scope="col">Cupón / tipo</th><th scope="col">Vigencia</th><th scope="col">Cupos</th><th scope="col">Participante / curso</th><th scope="col">Canje</th><th scope="col">Beneficio</th><th scope="col">Importes</th><th scope="col">Ejecución</th><th scope="col">{t("Acciones")}</th></tr></thead><tbody>
    {rows.length===0?<tr><td colSpan="9" className="coupon-register__empty">{busy?'Cargando…':error?'No se pudo obtener el listado.':'No hay cupones que coincidan con los filtros.'}</td></tr>:rows.map(row=>{
     const issued=row.certificadosEmitidos||[];
     const discountType=row.couponSnapshot?.descuentoTipo||row.descuentoTipo;

@@ -1,3 +1,4 @@
+import { useTranslation } from "../../preferences/Preferences";
 import { useId, useState } from "react";
 import { LuBrain, LuChevronDown, LuFileSearch, LuGraduationCap } from "react-icons/lu";
 
@@ -17,6 +18,7 @@ function paymentSummary(enrollment, payments, isTest) {
 }
 
 export default function ParticipantSearchResult({ participant, renderFollowup }) {
+  const t = useTranslation();
   const controlsId = useId();
   const enrollments = participant.courses || [];
   const courses = enrollments.filter(enrollment => enrollment.tipo !== "test_psicotecnico");
@@ -43,16 +45,16 @@ export default function ParticipantSearchResult({ participant, renderFollowup })
         <h3>{participant.firstName} {participant.lastName}</h3>
         <dl>
           {fields.filter(([, value]) => value).map(([label, value]) => (
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            <div key={label}><dt>{t(label)}</dt><dd>{value}</dd></div>
           ))}
         </dl>
       </header>
       <div className="idr-table-switch secParticipantSwitch" role="group" aria-label="Tipo de inscripción">
         <button type="button" aria-pressed={!isTest} onClick={() => changeMode("courses")}>
-          <LuGraduationCap aria-hidden="true" /> Cursos ({courses.length})
+          <LuGraduationCap aria-hidden="true" /> {t("Cursos")} ({courses.length})
         </button>
         <button type="button" aria-pressed={isTest} onClick={() => changeMode("tests")}>
-          <LuBrain aria-hidden="true" /> Test ({tests.length})
+          <LuBrain aria-hidden="true" /> {t("Test")} ({tests.length})
         </button>
       </div>
       <div className="secEnrollmentList">
@@ -77,11 +79,11 @@ export default function ParticipantSearchResult({ participant, renderFollowup })
                   </span>
                   <span className="secEnrollmentStates">
                     {!isTest && <span className={`secEnrollmentBadge${enrollment.matriculado && enrollment.moodleAvailable !== false ? " secEnrollmentBadge--ok" : ""}`}>
-                      {enrollment.moodleAvailable === false ? "Datos de Moodle no disponibles"
-                        : enrollment.matriculado ? "Matriculado" : "Sin matrícula"}
+                      {enrollment.moodleAvailable === false ? t("Datos de Moodle no disponibles")
+                        : enrollment.matriculado ? t("Matriculado") : t("Sin matrícula")}
                     </span>}
                     <span className={`secEnrollmentBadge${paid ? " secEnrollmentBadge--ok" : payments.length ? " secEnrollmentBadge--pending" : ""}`}>
-                      {summary}
+                      {t(summary)}
                     </span>
                   </span>
                 </button>
@@ -89,9 +91,9 @@ export default function ParticipantSearchResult({ participant, renderFollowup })
               </div>
               <div id={panelId} className="secEnrollmentDetail" hidden={!open}>
                 {open && <>
-                  {!isTest && <p><strong>Calificación</strong> · {enrollment.moodleAvailable === false
+                  {!isTest && <p><strong>{t("Calificación")}</strong> · {enrollment.moodleAvailable === false
                     ? "Datos no disponibles" : enrollment.grades?.["Nota Final"] ?? "Sin calificación"}</p>}
-                  <h4>Pagos relacionados</h4>
+                  <h4>{t("Pagos relacionados")}</h4>
                   {payments.length ? (
                     <ul className="secEnrollmentPayments">
                       {payments.map((payment, paymentIndex) => (
@@ -101,12 +103,12 @@ export default function ParticipantSearchResult({ participant, renderFollowup })
                           {payment.moneda && <small>Incluye moneda</small>}
                           {payment.distintivo && <small>Incluye distintivo</small>}
                           {payment.pagoUrl && <a href={payment.pagoUrl} target="_blank" rel="noopener noreferrer">
-                            <LuFileSearch aria-hidden="true" /> Ver comprobante
+                            <LuFileSearch aria-hidden="true" /> {t("Ver comprobante")}
                           </a>}
                         </li>
                       ))}
                     </ul>
-                  ) : <p>Sin pagos registrados.</p>}
+                  ) : <p>{t("Sin pagos registrados.")}</p>}
                 </>}
               </div>
             </div>

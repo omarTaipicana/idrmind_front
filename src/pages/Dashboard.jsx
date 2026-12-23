@@ -1,3 +1,4 @@
+import { useTranslation } from "../preferences/Preferences";
 import CallDashboard from "../components/followups/CallDashboard";
 import { LuLayoutDashboard, LuClipboardList, LuCreditCard, LuPhone, LuBrain } from "react-icons/lu";
 import ModuleSections from "../components/shared/ModuleSections";
@@ -22,6 +23,7 @@ import CustomLabel from "../components/Home/CustomLabel";
 import PsychometricDashboard from "../components/PsychometricDashboard";
 
 const Dashboard = () => {
+  const t = useTranslation();
   const [inscripcionDashboard, getInscipcionDashboard, , , , , isLoading] =
     useCrud();
   const [pagoDashboard, getPagoDashboard, , , , , isLoading2] = useCrud();
@@ -107,7 +109,7 @@ const Dashboard = () => {
         return (
           <section className="secCard dashCard">
             <div className="secCardHeader">
-              <h2 className="secTitle">📋 Resumen General</h2>
+              <h2 className="secTitle">📋 {t("Resumen General")}</h2>
             </div>
 
             <div className="secFilters dashFilters">
@@ -153,21 +155,21 @@ const Dashboard = () => {
 
             <div className="dashSummaryGrid">
               <div className="dashSummaryCard">
-                <h3>Total de inscritos</h3>
+                <h3>{t("Total de inscritos")}</h3>
                 <p className="dashBigNumber">{totalInscritosF}</p>
               </div>
 
               <div className="dashSummaryCard">
                 <div className="dashSummary2">
                   <div>
-                    <h3>Total depositado</h3>
+                    <h3>{t("Total depositado")}</h3>
                     <p className="dashBigNumber">
                       ${Number(totalDepositado).toFixed(2)}
                     </p>
                   </div>
 
                   <div>
-                    <h3>Total Certificados</h3>
+                    <h3>{t("Total Certificados")}</h3>
                     <p className="dashBigNumber">{totalCertificados}</p>
                   </div>
                 </div>
@@ -181,7 +183,7 @@ const Dashboard = () => {
         return (
           <section className="secCard dashCard">
             <div className="secCardHeader">
-              <h2 className="secTitle">🧾 Inscripciones</h2>
+              <h2 className="secTitle">🧾 {t("Inscripciones")}</h2>
             </div>
 
             <div className="secFilters dashFilters">
@@ -212,7 +214,7 @@ const Dashboard = () => {
                   value={cursoFiltroInscripciones}
                   onChange={(e) => setCursoFiltroInscripciones(e.target.value)}
                 >
-                  <option value="todos">Todos</option>
+                  <option value="todos">{t("Todos")}</option>
                   {cursosUnicos.map((curso) => (
                     <option key={curso} value={curso}>
                       {curso}
@@ -233,7 +235,7 @@ const Dashboard = () => {
 
             <div className="dashSummaryGrid">
               <div className="dashSummaryCard">
-                <h3>Total de inscritos</h3>
+                <h3>{t("Total de inscritos")}</h3>
                 <p className="dashBigNumber">
                   {inscripcionDashboard?.totalInscritos ?? 0}
                 </p>
@@ -322,7 +324,7 @@ const Dashboard = () => {
         return (
           <section className="secCard dashCard">
             <div className="secCardHeader">
-              <h2 className="secTitle">💳 Pagos</h2>
+              <h2 className="secTitle">💳 {t("Pagos")}</h2>
             </div>
 
             <div className="secFilters dashFilters">
@@ -333,7 +335,7 @@ const Dashboard = () => {
                   value={cursoFiltro}
                   onChange={(e) => setCursoFiltro(e.target.value)}
                 >
-                  <option value="todos">Todos</option>
+                  <option value="todos">{t("Todos")}</option>
                   {cursosUnicos.map((curso) => (
                     <option key={curso} value={curso}>
                       {curso}
@@ -349,7 +351,7 @@ const Dashboard = () => {
                   value={verificadoFiltro}
                   onChange={(e) => setVerificadoFiltro(e.target.value)}
                 >
-                  <option value="todos">Todos</option>
+                  <option value="todos">{t("Todos")}</option>
                   <option value="verificados">Verificados</option>
                   <option value="no_verificados">No Verificados</option>
                 </select>
@@ -388,11 +390,11 @@ const Dashboard = () => {
               <div className="dashSummaryCard">
                 <div className="dashSummary2">
                   <div>
-                    <h3>Total depositado</h3>
+                    <h3>{t("Total depositado")}</h3>
                     <p className="dashBigNumber">${Number(totalPagos).toFixed(2)}</p>
                   </div>
                   <div>
-                    <h3>Total Certificados</h3>
+                    <h3>{t("Total Certificados")}</h3>
                     <p className="dashBigNumber">
                       {pagoDashboard?.totalPagosDinstint || 0}
                     </p>
