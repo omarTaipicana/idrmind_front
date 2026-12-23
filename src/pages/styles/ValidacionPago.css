@@ -2325,3 +2325,93 @@
 .vpContent .secTable input[type=checkbox]{width:17px;height:17px;accent-color:#193b6b;cursor:pointer}
 .vpContent .secTable a:focus-visible,.vpContent .secTable button:focus-visible{outline:3px solid #8bb1e7;outline-offset:2px}
 @media(max-width:700px){.vpContent .secTableWrap{max-height:65vh}.vpContent .secTable thead th,.vpContent .secTable tbody td{padding:11px 10px}.vpContent .secTable button{min-height:36px}}
+
+.vpValidationSwitches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .5rem;
+  margin: .5rem 0 .9rem;
+}
+
+.vpValidationSwitches .idr-table-switch {
+  margin: 0;
+}
+
+.vpValidationFilters {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid #dce6f2;
+  border-radius: .85rem;
+  background: #f5f8fc;
+}
+
+.vpValidationFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+}
+
+.vpValidationFields .secInputGroup {
+  width: auto;
+  min-width: 0;
+}
+
+.vpValidationFields .secInput {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 2.65rem;
+  border: 1px solid #b6c8dc;
+  border-radius: .5rem;
+  background: #fff;
+}
+
+.vpValidationTools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+  padding-top: .8rem;
+  margin-top: .85rem;
+  border-top: 1px solid #dce6f2;
+}
+
+.vpValidationTools button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .45rem .75rem;
+  border: 1px solid #c3d3e5;
+  border-radius: .5rem;
+  background: #fff;
+  color: #193b60;
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vpValidationTools button:hover {
+  border-color: #9cb7d5;
+  background: #eaf2fb;
+}
+
+.vpValidationTools svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+.vpValidationSwitches button:focus-visible,
+.vpValidationTools button:focus-visible,
+.vpValidationFields .secInput:focus-visible {
+  outline: 2px solid #3e77b1;
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .vpValidationSwitches .idr-table-switch button {
+    padding-inline: .55rem;
+  }
+}

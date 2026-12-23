@@ -1,4 +1,6 @@
-import { LuClipboardList, LuCircleCheck, LuPackage, LuCreditCard, LuTicket, LuRotateCcw, LuBrain, LuGraduationCap } from "react-icons/lu";
+import PaymentCourseCode from "../components/shared/PaymentCourseCode";
+import PaymentReviewDialog from "../components/shared/PaymentReviewDialog";
+import { LuClipboardList, LuCircleCheck, LuPackage, LuCreditCard, LuTicket, LuRotateCcw, LuBrain, LuGraduationCap, LuHistory, LuFileSearch, LuArchive, LuBriefcase, LuLandmark, LuGlobe, LuSave, LuX, LuPencil, LuEye, LuChartColumn, LuLoaderCircle, LuReceiptText, LuClock, LuFilterX, LuTrash2, LuDownload, LuArrowUp, LuArrowDown, LuCircleX } from "react-icons/lu";
 import ModuleSections from "../components/shared/ModuleSections";
 import { PaymentHistoryDialog } from "./AuditLogs";
 import RefundPanel from "../components/affiliates/RefundPanel";
@@ -45,6 +47,11 @@ const BASEURL =
 
 const PATH_PAGOS = "/pagos";
 const PATH_VARIABLES = "/variables";
+
+function PaymentFlag({ active }) {
+  const Icon = active ? LuCircleCheck : LuCircleX;
+  return <Icon className={active ? "vpFlag vpFlag--yes" : "vpFlag"} role="img" aria-label={active ? "Sí" : "No"} />;
+}
 
 const ValidacionPago = ({ access }) => {
   const canReadCoupons = access.pages.principal || access.permissions.includes("coupons.read");
@@ -487,6 +494,7 @@ const ValidacionPago = ({ access }) => {
 
   const [tipoValidacion, setTipoValidacion] = useState("curso");
   const [historyPayment, setHistoryPayment] = useState(null);
+  const [reviewPayment, setReviewPayment] = useState(null);
   const validarTest = activeSection === "validarPagos" && tipoValidacion === "test_psicometrico";
   const inValidation = activeSection === "validarPagos";
   const showsPayments = ["validarPagos", "registrarEntregas", "listaPagos", "listaCupones"].includes(activeSection);
@@ -494,7 +502,7 @@ const ValidacionPago = ({ access }) => {
     ...(inValidation && { tipoPago: tipoValidacion }),
     ...(!validarTest && { curso: filtroCurso, moneda: filtroMoneda, distintivo: filtroDistintivo,
       entregado: filtroEntregado, certificado: filtroCertificado }),
-    verificado: filtroVerificado,
+    verificado: inValidation && papelera ? "" : filtroVerificado,
     busqueda: filtroGrado, fechaInicio: filtroFechaInicio, fechaFin: filtroFechaFin,
   });
   const paymentPath = `${PATH_PAGOS}?${paymentParams}`;
@@ -1475,6 +1483,15 @@ const ValidacionPago = ({ access }) => {
      RENDER
   ========================================================= */
 
+  const verificationSwitch = (
+    <div className="idr-table-switch" role="group" aria-label="Filtro rápido de verificación">
+      {[["", "Todos"], ["false", "Pendientes"], ["true", "Validados"]].map(([value, label]) => (
+        <button key={label} type="button" aria-pressed={filtroVerificado === value}
+          onClick={() => setFiltroVerificado(value)}>{label}</button>
+      ))}
+    </div>
+  );
+
   const renderContent = () => {
     switch (
     activeSection
@@ -1616,231 +1633,181 @@ const ValidacionPago = ({ access }) => {
               </h2>
             </div>
 
-            <div className="idr-table-switch" role="group" aria-label="Tipo de pago">
-              {[["curso", "Certificados", LuGraduationCap], ["test_psicometrico", "Test", LuBrain]].map(([type, label, Icon]) =>
-                <button key={type} type="button" aria-pressed={tipoValidacion === type} onClick={() => {
-                  if (tipoValidacion === type) return;
-                  cancelarEdicion();
-                  setFiltroCurso("");
-                  setFiltroMoneda("");
-                  setFiltroDistintivo("");
-                  setTipoValidacion(type);
-                }}><Icon aria-hidden="true" /> {label}</button>
-              )}
+            <div className="vpValidationSwitches">
+              <div className="idr-table-switch" role="group" aria-label="Tipo de pago">
+                {[["curso", "Certificados", LuGraduationCap], ["test_psicometrico", "Test", LuBrain]].map(([type, label, Icon]) =>
+                  <button key={type} type="button" aria-pressed={tipoValidacion === type} onClick={() => {
+                    if (tipoValidacion === type) return;
+                    cancelarEdicion();
+                    setFiltroCurso("");
+                    setFiltroMoneda("");
+                    setFiltroDistintivo("");
+                    setTipoValidacion(type);
+                  }}><Icon aria-hidden="true" /> {label}</button>
+                )}
+              </div>
+
+              {!papelera && verificationSwitch}
             </div>
 
-            <div className="secFilters vpFiltersRow">
-              <button
-                className="secBtnDanger"
-                onClick={
-                  limpiarFiltrosBase
-                }
-                type="button"
-              >
-                ❌ Eliminar filtros
-              </button>
+            <div className="vpValidationFilters" role="group" aria-label="Filtros de pagos">
+              <div className="vpValidationFields">
+                {!validarTest && <div className="secInputGroup">
+                  <label className="vpLbl" htmlFor="vp-filtro-curso">Curso</label>
 
-              {!validarTest && <div className="secInputGroup">
-                <label className="vpLbl">
-                  Curso
-                </label>
+                  <select
+                    id="vp-filtro-curso"
+                    className="secInput"
+                    value={
+                      filtroCurso
+                    }
+                    onChange={(e) =>
+                      setFiltroCurso(
+                        e.target.value,
+                      )
+                    }
+                  >
+                    <option value="">
+                      Todos
+                    </option>
 
-                <select
-                  className="secInput"
-                  value={
-                    filtroCurso
-                  }
-                  onChange={(e) =>
-                    setFiltroCurso(
-                      e.target.value,
-                    )
-                  }
-                >
-                  <option value="">
-                    Todos
-                  </option>
+                    {listaCursos.map(
+                      (c) => (
+                        <option
+                          key={c}
+                          value={c}
+                        >
+                          {c}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                </div>}
 
-                  {listaCursos.map(
-                    (c) => (
-                      <option
-                        key={c}
-                        value={c}
-                      >
-                        {c}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </div>}
+                {!validarTest && <div className="secInputGroup">
+                  <label className="vpLbl" htmlFor="vp-filtro-moneda">Moneda</label>
 
-              <div className="secInputGroup">
-                <label className="vpLbl">
-                  Verificado
-                </label>
+                  <select
+                    id="vp-filtro-moneda"
+                    className="secInput"
+                    value={
+                      filtroMoneda
+                    }
+                    onChange={(e) =>
+                      setFiltroMoneda(
+                        e.target.value,
+                      )
+                    }
+                  >
+                    <option value="">
+                      Todos
+                    </option>
 
-                <select
-                  className="secInput"
-                  value={
-                    filtroVerificado
-                  }
-                  onChange={(e) =>
-                    setFiltroVerificado(
-                      e.target.value,
-                    )
-                  }
-                >
-                  <option value="">
-                    Todos
-                  </option>
+                    <option value="true">
+                      Sí
+                    </option>
 
-                  <option value="true">
-                    Verificados
-                  </option>
+                    <option value="false">
+                      No
+                    </option>
+                  </select>
+                </div>}
 
-                  <option value="false">
-                    No Verificados
-                  </option>
-                </select>
+                {!validarTest && <div className="secInputGroup">
+                  <label className="vpLbl" htmlFor="vp-filtro-distintivo">Distintivo</label>
+
+                  <select
+                    id="vp-filtro-distintivo"
+                    className="secInput"
+                    value={
+                      filtroDistintivo
+                    }
+                    onChange={(e) =>
+                      setFiltroDistintivo(
+                        e.target.value,
+                      )
+                    }
+                  >
+                    <option value="">
+                      Todos
+                    </option>
+
+                    <option value="true">
+                      Sí
+                    </option>
+
+                    <option value="false">
+                      No
+                    </option>
+                  </select>
+                </div>}
+
+                <div className="secInputGroup">
+                  <label className="vpLbl" htmlFor="vp-filtro-busqueda">Buscar pago</label>
+
+                  <input
+                    id="vp-filtro-busqueda"
+                    className="secInput"
+                    type="text"
+                    value={
+                      inputValue
+                    }
+                    onChange={(e) =>
+                      setInputValue(
+                        e.target.value,
+                      )
+                    }
+                    placeholder="Nombre, cédula, referencia o ID"
+                  />
+                </div>
+
+                <div className="secInputGroup">
+                  <label className="vpLbl" htmlFor="vp-filtro-desde">Fecha desde</label>
+
+                  <input
+                    id="vp-filtro-desde"
+                    className="secInput"
+                    type="date"
+                    value={
+                      filtroFechaInicio
+                    }
+                    onChange={(e) =>
+                      setFiltroFechaInicio(
+                        e.target.value,
+                      )
+                    }
+                  />
+                </div>
+
+                <div className="secInputGroup">
+                  <label className="vpLbl" htmlFor="vp-filtro-hasta">Fecha hasta</label>
+
+                  <input
+                    id="vp-filtro-hasta"
+                    className="secInput"
+                    type="date"
+                    value={
+                      filtroFechaFin
+                    }
+                    onChange={(e) =>
+                      setFiltroFechaFin(
+                        e.target.value,
+                      )
+                    }
+                  />
+                </div>
               </div>
 
-              {!validarTest && <div className="secInputGroup">
-                <label className="vpLbl">
-                  Moneda
-                </label>
+              <div className="vpValidationTools">
+                <button type="button" onClick={limpiarFiltrosBase}>
+                  <LuFilterX aria-hidden="true" /> Eliminar filtros
+                </button>
 
-                <select
-                  className="secInput"
-                  value={
-                    filtroMoneda
-                  }
-                  onChange={(e) =>
-                    setFiltroMoneda(
-                      e.target.value,
-                    )
-                  }
-                >
-                  <option value="">
-                    Todos
-                  </option>
-
-                  <option value="true">
-                    Sí
-                  </option>
-
-                  <option value="false">
-                    No
-                  </option>
-                </select>
-              </div>}
-
-              {!validarTest && <div className="secInputGroup">
-                <label className="vpLbl">
-                  Distintivo
-                </label>
-
-                <select
-                  className="secInput"
-                  value={
-                    filtroDistintivo
-                  }
-                  onChange={(e) =>
-                    setFiltroDistintivo(
-                      e.target.value,
-                    )
-                  }
-                >
-                  <option value="">
-                    Todos
-                  </option>
-
-                  <option value="true">
-                    Sí
-                  </option>
-
-                  <option value="false">
-                    No
-                  </option>
-                </select>
-              </div>}
-
-              <div className="secInputGroup">
-                <label className="vpLbl">
-                  Nombres /
-                  Apellidos /
-                  Cédula
-                </label>
-
-                <input
-                  className="secInput"
-                  type="text"
-                  value={
-                    inputValue
-                  }
-                  onChange={(e) =>
-                    setInputValue(
-                      e.target.value,
-                    )
-                  }
-                  placeholder="Buscar..."
-                />
+                <button type="button" onClick={() => setPapelera(!papelera)}>
+                  {papelera ? <><LuRotateCcw aria-hidden="true" /> Volver a activos</>
+                    : <><LuTrash2 aria-hidden="true" /> Papelera</>}
+                </button>
               </div>
-
-              <div className="secInputGroup">
-                <label className="vpLbl">
-                  Fecha inicio
-                </label>
-
-                <input
-                  className="secInput"
-                  type="date"
-                  value={
-                    filtroFechaInicio
-                  }
-                  onChange={(e) =>
-                    setFiltroFechaInicio(
-                      e.target.value,
-                    )
-                  }
-                />
-              </div>
-
-              <div className="secInputGroup">
-                <label className="vpLbl">
-                  Fecha fin
-                </label>
-
-                <input
-                  className="secInput"
-                  type="date"
-                  value={
-                    filtroFechaFin
-                  }
-                  onChange={(e) =>
-                    setFiltroFechaFin(
-                      e.target.value,
-                    )
-                  }
-                />
-              </div>
-
-              <button
-                className="secBtnPrimary vpTrashBtn"
-                type="button"
-                onClick={() =>
-                  setPapelera(
-                    !papelera,
-                  )
-                }
-                title={
-                  papelera
-                    ? "Volver a activos"
-                    : "Ver eliminados"
-                }
-              >
-                {papelera
-                  ? "↩️ Activos"
-                  : "🗑️ Papelera"}
-              </button>
             </div>
 
             {papelera ? (
@@ -1875,10 +1842,10 @@ const ValidacionPago = ({ access }) => {
               : pagosOrdenados
             )?.length ? (
               <div className="secTableWrap" role="region" aria-label="Listado de pagos" tabIndex={0}>
-                <table className={`secTable vpTable idr-polished-table${validarTest ? " idr-payment-test" : ""}`}>
+                <table className={`secTable vpTable idr-polished-table idr-payment-validation${validarTest ? " idr-payment-test" : ""}`}>
                   <thead>
                     <tr>
-                      <th>
+                      <th className="idr-payment-person">
                         Discente
                       </th>
 
@@ -1898,7 +1865,7 @@ const ValidacionPago = ({ access }) => {
                           : "⬆️"}
                       </th>
 
-                      <th>
+                      <th className="idr-payment-course">
                         {validarTest ? "Test" : "Curso"}
                       </th>
 
@@ -1906,7 +1873,7 @@ const ValidacionPago = ({ access }) => {
                         Valor
                       </th>
 
-                      <th>
+                      <th className="idr-payment-bank">
                         Entidad
                       </th>
 
@@ -1919,18 +1886,7 @@ const ValidacionPago = ({ access }) => {
                       </th>
 
                       {!validarTest && <>
-                      <th>
-                        Empresarial
-                      </th>
-
-                      <th>
-                        Ministerial
-                      </th>
-
-                      <th>
-                        Internacional
-                      </th>
-
+                      <th>Certificados</th>
                       <th>
                         Calificación
                       </th>
@@ -1949,8 +1905,8 @@ const ValidacionPago = ({ access }) => {
                         Observación
                       </th>
 
-                      <th>
-                        Editor
+                      <th className="vp-editor-cell">
+                        Historial
                       </th>
 
                       <th>
@@ -1959,11 +1915,7 @@ const ValidacionPago = ({ access }) => {
                           : "Acciones"}
                       </th>
 
-                      {!papelera && (
-                        <th>
-                          Archivar
-                        </th>
-                      )}
+
                     </tr>
                   </thead>
 
@@ -1980,7 +1932,7 @@ const ValidacionPago = ({ access }) => {
                         <tr
                           key={p.id}
                         >
-                          <td className="vpTdWrap">
+                          <td className="idr-payment-person">
                             {p
                               ? `${p?.inscripcion?.user?.firstName || ""} ${p
                                 ?.inscripcion
@@ -1991,7 +1943,7 @@ const ValidacionPago = ({ access }) => {
                               : "Sin Inscripción"}
                           </td>
 
-                          <td>
+                          <td className="idr-payment-nowrap">
                             {p.createdAt
                               ? new Date(
                                 p.createdAt,
@@ -1999,11 +1951,15 @@ const ValidacionPago = ({ access }) => {
                               : "-"}
                           </td>
 
-                          <td className="vpTdWrap">
-                            {p.curso}
+                          <td className="idr-payment-course">
+                            <button type="button" className="idr-course-code" onClick={() => setReviewPayment(p)}
+                              title={p.inscripcion?.course?.nombre || p.curso}>
+                              {p.curso}
+                              <span className="idr-course-tooltip">{p.inscripcion?.course?.nombre || p.curso}</span>
+                            </button>
                           </td>
 
-                          <td>
+                          <td className="idr-payment-nowrap">
                             <CouponSummary coupon={p.coupon}/>{p.refund?.devuelto>0&&<small className="vpInfoDanger">{p.refund.devuelto>=Number(p.valorDepositado)?"Devuelto totalmente":"Devuelto parcialmente"}: ${Number(p.refund.devuelto).toFixed(2)}</small>}
                             {papelera ? (
                               `$${p.valorDepositado || "0.00"}`
@@ -2024,7 +1980,7 @@ const ValidacionPago = ({ access }) => {
                             {p.verificado&&p.iva!=null&&<small style={{display:"block"}}>IVA incluido: ${Number(p.iva).toFixed(2)}{p.subtotal!=null&&<> · Base: ${Number(p.subtotal).toFixed(2)}</>}</small>}
                           </td>
 
-                          <td className="vpTdWrap">
+                          <td className="idr-payment-bank">
                             {papelera ? (
                               p.entidad ||
                               "---"
@@ -2079,7 +2035,7 @@ const ValidacionPago = ({ access }) => {
                             )}
                           </td>
 
-                          <td>
+                          <td className="idr-payment-nowrap">
                             {papelera ? (
                               p.idDeposito ||
                               "---"
@@ -2098,122 +2054,35 @@ const ValidacionPago = ({ access }) => {
                           </td>
 
                           <td>
-                            {p.pagoUrl ? (
-                              <a
-                                className="vpLink"
-                                href={
-                                  p.pagoUrl
-                                }
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                Ver
-                              </a>
-                            ) : (
-                              "No disponible"
-                            )}
+                            <button className="idr-history-trigger idr-payment-icon" type="button" title="Revisar pago y comprobante"
+                              aria-label="Revisar pago y comprobante" onClick={() => setReviewPayment(p)}><LuFileSearch aria-hidden="true" /></button>
                           </td>
 
                           {!validarTest && <>
                           <td>
-                            {p.cert_emp ===
-                              "true" ? (
-                              p.urlCertificadoEmp ? (
-                                <a
-                                  href={
-                                    p.urlCertificadoEmp
-                                  }
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btnVerCertificado"
-                                >
-                                  📄 Ver
-                                </a>
-                              ) : (
-                                "✅"
-                              )
-                            ) : (
-                              "❌"
-                            )}
-                          </td>
-
-                          <td>
-                            {p.cert_mdt ===
-                              "true" ? (
-                              p.urlCertificadoMdt ? (
-                                <a
-                                  href={
-                                    p.urlCertificadoMdt
-                                  }
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btnVerCertificado"
-                                >
-                                  📄 Ver
-                                </a>
-                              ) : (
-                                "✅"
-                              )
-                            ) : (
-                              "❌"
-                            )}
-                          </td>
-
-                          <td>
-                            {p.cert_int ===
-                              "true" ? (
-                              p.urlCertificadoInt ? (
-                                <a
-                                  href={
-                                    p.urlCertificadoInt
-                                  }
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btnVerCertificado"
-                                >
-                                  📄 Ver
-                                </a>
-                              ) : (
-                                "✅"
-                              )
-                            ) : (
-                              "❌"
-                            )}
+                            <div className="idr-certificate-markers">
+                              {[
+                                [LuBriefcase, "Certificado empresarial", p.cert_emp, p.urlCertificadoEmp],
+                                [LuLandmark, "Certificado ministerial", p.cert_mdt, p.urlCertificadoMdt],
+                                [LuGlobe, "Certificado internacional", p.cert_int, p.urlCertificadoInt],
+                              ].filter(([, , active]) => active === true || active === "true")
+                                .map(([Icon, label, , url]) => url ? (
+                                  <a key={label} href={url} target="_blank" rel="noopener noreferrer"
+                                    className="idr-payment-icon" aria-label={label}><Icon aria-hidden="true" /></a>
+                                ) : (
+                                  <span key={label} className="idr-payment-icon" tabIndex={0}
+                                    role="img" aria-label={label}><Icon aria-hidden="true" /></span>
+                                ))}
+                              {![p.cert_emp, p.cert_mdt, p.cert_int].some(value => value === true || value === "true") && "—"}
+                            </div>
                           </td>
 
                           <td className="vpTdWrap">
                             {p.moodleAvailable === false ? "No disponible" : p.notaFinal}
                           </td>
 
-                          <td className="vpTdTiempo">
-                            <div>
-                              <strong>
-                                Aula
-                                virtual:
-                              </strong>{" "}
-                              {
-                                p.moodleAvailable === false ? "No disponible" : p.tiempoActividadCurso
-                              }
-                            </div>
-
-                            <div>
-                              <strong>
-                                Clase
-                                Zoom:
-                              </strong>{" "}
-                              {
-                                p.moodleAvailable === false ? "No disponible" : p.tiempoZoomCurso
-                              }
-                            </div>
-
-                            <div>
-                              <strong>
-                                Total:
-                              </strong>{" "}
-                              {
-                                p.moodleAvailable === false ? "No disponible" : p.tiempoTotalCurso
-                              }
-                            </div>
+                          <td className="idr-payment-nowrap" title={`Aula: ${p.tiempoActividadCurso || "—"} · Zoom: ${p.tiempoZoomCurso || "—"}`}>
+                            {p.moodleAvailable === false ? "—" : p.tiempoTotalCurso || "—"}
                           </td>
 
                           </>}
@@ -2233,10 +2102,9 @@ const ValidacionPago = ({ access }) => {
                             )}
                           </td>
 
-                          <td className="vpTdWrap">
+                          <td className="vpTdWrap idr-payment-observation">
                             {papelera ? (
-                              p.observacion ||
-                              "👍"
+                              p.observacion || "—"
                             ) : isEditing ? (
                               <input
                                 type="text"
@@ -2246,24 +2114,19 @@ const ValidacionPago = ({ access }) => {
                                 className="vpMiniInput"
                               />
                             ) : (
-                              p.observacion ||
-                              "👍"
+                              p.observacion || "—"
                             )}
                           </td>
 
-                          <td className="vpTdWrap">
-                            {p.usuarioEdicion
-                              ? p.usuarioEdicion
-                              : "Sin editar"}
-                            {access.pages.auditLogs && <div>
-                              <button className="idr-history-trigger" type="button" onClick={() => setHistoryPayment(p.id)}>Historial</button>
-                            </div>}
+                          <td className="vp-editor-cell">
+                            {access.pages.auditLogs ? <button className="idr-history-trigger idr-payment-icon" type="button"
+                              aria-label="Ver historial" title="Ver historial" onClick={() => setHistoryPayment(p.id)}><LuHistory aria-hidden="true" /></button> : "—"}
                           </td>
 
                           {papelera ? (
                             <td>
                               <button
-                                className="vpActionBtn vpActionBtn--restore"
+                                className="vpActionBtn vpActionBtn--restore idr-payment-icon" aria-label="Restaurar registro"
                                 type="button"
                                 title="Restaurar registro"
                                 onClick={() => {
@@ -2276,13 +2139,7 @@ const ValidacionPago = ({ access }) => {
                                   );
                                 }}
                               >
-                                <span className="vpActionIcon">
-                                  ↩️
-                                </span>
-
-                                <span className="vpActionText">
-                                  Restaurar
-                                </span>
+                                <LuRotateCcw aria-hidden="true" />
                               </button>
                             </td>
                           ) : (
@@ -2300,34 +2157,22 @@ const ValidacionPago = ({ access }) => {
                                             data,
                                           ),
                                       )}
-                                      className="vpActionBtn vpActionBtn--save"
+                                      className="vpActionBtn vpActionBtn--save idr-payment-icon" aria-label="Guardar cambios"
                                       type="button"
                                       title="Guardar cambios"
                                     >
-                                      <span className="vpActionIcon">
-                                        💾
-                                      </span>
-
-                                      <span className="vpActionText">
-                                        Guardar
-                                      </span>
+                                      <LuSave aria-hidden="true" />
                                     </button>
 
                                     <button
                                       onClick={
                                         cancelarEdicion
                                       }
-                                      className="vpActionBtn vpActionBtn--cancel"
+                                      className="vpActionBtn vpActionBtn--cancel idr-payment-icon" aria-label="Cancelar edición"
                                       type="button"
                                       title="Cancelar edición"
                                     >
-                                      <span className="vpActionIcon">
-                                        ✕
-                                      </span>
-
-                                      <span className="vpActionText">
-                                        Cancelar
-                                      </span>
+                                      <LuX aria-hidden="true" />
                                     </button>
                                   </div>
                                 ) : (
@@ -2343,17 +2188,11 @@ const ValidacionPago = ({ access }) => {
                                           e,
                                         )
                                       }
-                                      className="vpActionBtn vpActionBtn--edit"
+                                      className="vpActionBtn vpActionBtn--edit idr-payment-icon" aria-label="Validar pago"
                                       type="button"
                                       title="Registrar o editar validación"
                                     >
-                                      <span className="vpActionIcon">
-                                        ✏️
-                                      </span>
-
-                                      <span className="vpActionText">
-                                        Validar
-                                      </span>
+                                      <LuPencil aria-hidden="true" />
                                     </button>
 
                                     {/* RESULTADO PSICOMÉTRICO */}
@@ -2364,23 +2203,17 @@ const ValidacionPago = ({ access }) => {
                                           {p.resultadoPsicometrico
                                             ?.resultadoGenerado ? (
                                             <a
-                                              className="vpActionBtn vpActionBtn--view"
+                                              className="vpActionBtn vpActionBtn--view idr-payment-icon" aria-label="Ver resultado psicométrico"
                                               href={`/#/resultado-psicometrico-admin/${p.psychometricEvaluationId}`}
                                               target="_blank"
                                               rel="noopener noreferrer"
                                               title="Ver resultado psicométrico"
                                             >
-                                              <span className="vpActionIcon">
-                                                👁️
-                                              </span>
-
-                                              <span className="vpActionText">
-                                                Ver
-                                              </span>
+                                              <LuEye aria-hidden="true" />
                                             </a>
                                           ) : (
                                             <button
-                                              className="vpActionBtn vpActionBtn--result"
+                                              className="vpActionBtn vpActionBtn--result idr-payment-icon" aria-label="Generar resultado psicométrico"
                                               type="button"
                                               disabled={
                                                 !p.verificado ||
@@ -2395,19 +2228,7 @@ const ValidacionPago = ({ access }) => {
                                                 handleGenerarResultado(p)
                                               }
                                             >
-                                              <span className="vpActionIcon">
-                                                {generandoResultadoId ===
-                                                  p.id
-                                                  ? "⏳"
-                                                  : "📊"}
-                                              </span>
-
-                                              <span className="vpActionText">
-                                                {generandoResultadoId ===
-                                                  p.id
-                                                  ? "Generando"
-                                                  : "Resultado"}
-                                              </span>
+                                              {generandoResultadoId === p.id ? <LuLoaderCircle aria-hidden="true" /> : <LuChartColumn aria-hidden="true" />}
                                             </button>
                                           )}
                                         </>
@@ -2420,7 +2241,7 @@ const ValidacionPago = ({ access }) => {
                                       "true" &&
                                       !p.certificadoEmp && (
                                         <button
-                                          className="vpActionBtn vpActionBtn--certificate"
+                                          className="vpActionBtn vpActionBtn--certificate idr-payment-icon" aria-label="Generar certificado"
                                           type="button"
                                           title="Generar certificado"
                                           onClick={() =>
@@ -2429,15 +2250,15 @@ const ValidacionPago = ({ access }) => {
                                             )
                                           }
                                         >
-                                          <span className="vpActionIcon">
-                                            🎓
-                                          </span>
-
-                                          <span className="vpActionText">
-                                            Certificar
-                                          </span>
+                                          <LuGraduationCap aria-hidden="true" />
                                         </button>
                                       )}
+
+                                    <button type="button" className="vpActionBtn vpActionBtn--delete idr-payment-icon"
+                                      aria-label="Archivar pago" onClick={() => {
+                                        setPagoIdDelete(p.id);
+                                        setShowDelete(true);
+                                      }}><LuArchive aria-hidden="true" /></button>
 
                                     {/* FACTURA */}
 
@@ -2454,7 +2275,7 @@ const ValidacionPago = ({ access }) => {
                                         if (!canManageBilling) return null;
                                         return (
                                           <button
-                                            className="vpActionBtn vpActionBtn--invoice"
+                                            className="vpActionBtn vpActionBtn--invoice idr-payment-icon" aria-label="Emitir factura"
                                             type="button"
                                             disabled={
                                               !p.verificado ||
@@ -2471,19 +2292,7 @@ const ValidacionPago = ({ access }) => {
                                               )
                                             }
                                           >
-                                            <span className="vpActionIcon">
-                                              {facturandoPagoId ===
-                                                p.id
-                                                ? "⏳"
-                                                : "🧾"}
-                                            </span>
-
-                                            <span className="vpActionText">
-                                              {facturandoPagoId ===
-                                                p.id
-                                                ? "Emitiendo"
-                                                : "Facturar"}
-                                            </span>
+                                            {facturandoPagoId === p.id ? <LuLoaderCircle aria-hidden="true" /> : <LuReceiptText aria-hidden="true" />}
                                           </button>
                                         );
                                       }
@@ -2493,18 +2302,8 @@ const ValidacionPago = ({ access }) => {
                                         "pendiente"
                                       ) {
                                         return (
-                                          <span
-                                            className="vpActionStatus vpActionStatus--pending"
-                                            title="Documento pendiente de autorización del SRI"
-                                          >
-                                            <span>
-                                              🟡
-                                            </span>
-
-                                            <span>
-                                              SRI
-                                            </span>
-                                          </span>
+                                          <span className="vpActionStatus vpActionStatus--pending idr-payment-icon"
+                                            tabIndex={0} role="img" aria-label="Documento pendiente de autorización del SRI"><LuClock aria-hidden="true" /></span>
                                         );
                                       }
 
@@ -2513,7 +2312,7 @@ const ValidacionPago = ({ access }) => {
                                       ) {
                                         return (
                                           <a
-                                            className="vpActionBtn vpActionBtn--view"
+                                            className="vpActionBtn vpActionBtn--view idr-payment-icon" aria-label="Ver factura"
                                             href={
                                               f.href
                                             }
@@ -2521,55 +2320,21 @@ const ValidacionPago = ({ access }) => {
                                             rel="noopener noreferrer"
                                             title="Ver factura"
                                           >
-                                            <span className="vpActionIcon">
-                                              📄
-                                            </span>
-
-                                            <span className="vpActionText">
-                                              Factura
-                                            </span>
+                                            <LuReceiptText aria-hidden="true" />
                                           </a>
                                         );
                                       }
 
                                       return (
-                                        <span
-                                          className="vpActionStatus vpActionStatus--ok"
-                                          title="Factura autorizada"
-                                        >
-                                          <span>
-                                            🟢
-                                          </span>
-
-                                          <span>
-                                            SRI
-                                          </span>
-                                        </span>
+                                        <span className="vpActionStatus vpActionStatus--ok idr-payment-icon"
+                                            tabIndex={0} role="img" aria-label="Factura autorizada"><LuCircleCheck aria-hidden="true" /></span>
                                       );
                                     })()}
                                   </div>
                                 )}
                               </td>
 
-                              <td className="vpDeleteCell">
-                                <button
-                                  className="vpActionBtn vpActionBtn--delete vpActionBtn--iconOnly"
-                                  type="button"
-                                  title="Eliminar registro"
-                                  aria-label="Eliminar registro"
-                                  onClick={() => {
-                                    setShowDelete(
-                                      true,
-                                    );
 
-                                    setPagoIdDelete(
-                                      p.id,
-                                    );
-                                  }}
-                                >
-                                  🗑️
-                                </button>
-                              </td>
                             </>
                           )}
                         </tr>
@@ -2596,27 +2361,17 @@ const ValidacionPago = ({ access }) => {
           <section className="secCard">
             <div className="secCardHeader">
               <h2 className="secTitle">
-                🎁 Registrar Entregas
+                <LuPackage aria-hidden="true" /> Registrar Entregas
               </h2>
             </div>
 
-            <div className="secFilters vpFiltersRow">
-              <button
-                className="secBtnDanger"
-                onClick={
-                  limpiarFiltrosBase
-                }
-                type="button"
-              >
-                ❌ Eliminar filtros
-              </button>
-
+            <div className="vpValidationSwitches">{verificationSwitch}</div>
+            <div className="vpValidationFilters" role="group" aria-label="Filtros de pagos">
+              <div className="vpValidationFields">
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Curso
-                </label>
+                <label className="vpLbl" htmlFor="entregas-filtro-curso">Curso</label>
 
-                <select
+                <select id="entregas-filtro-curso"
                   className="secInput"
                   value={
                     filtroCurso
@@ -2644,42 +2399,11 @@ const ValidacionPago = ({ access }) => {
                 </select>
               </div>
 
-              <div className="secInputGroup">
-                <label className="vpLbl">
-                  Verificado
-                </label>
-
-                <select
-                  className="secInput"
-                  value={
-                    filtroVerificado
-                  }
-                  onChange={(e) =>
-                    setFiltroVerificado(
-                      e.target.value,
-                    )
-                  }
-                >
-                  <option value="">
-                    Todos
-                  </option>
-
-                  <option value="true">
-                    Verificados
-                  </option>
-
-                  <option value="false">
-                    No Verificados
-                  </option>
-                </select>
-              </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Moneda
-                </label>
+                <label className="vpLbl" htmlFor="entregas-filtro-moneda">Moneda</label>
 
-                <select
+                <select id="entregas-filtro-moneda"
                   className="secInput"
                   value={
                     filtroMoneda
@@ -2705,11 +2429,9 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Distintivo
-                </label>
+                <label className="vpLbl" htmlFor="entregas-filtro-distintivo">Distintivo</label>
 
-                <select
+                <select id="entregas-filtro-distintivo"
                   className="secInput"
                   value={
                     filtroDistintivo
@@ -2735,11 +2457,9 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Entregado
-                </label>
+                <label className="vpLbl" htmlFor="entregas-filtro-entregado">Entregado</label>
 
-                <select
+                <select id="entregas-filtro-entregado"
                   className="secInput"
                   value={
                     filtroEntregado
@@ -2765,13 +2485,9 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Nombres /
-                  Apellidos /
-                  Cédula
-                </label>
+                <label className="vpLbl" htmlFor="entregas-filtro-buscar">Nombres / Apellidos / Cédula</label>
 
-                <input
+                <input id="entregas-filtro-buscar"
                   className="secInput"
                   type="text"
                   value={
@@ -2787,11 +2503,9 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Fecha inicio
-                </label>
+                <label className="vpLbl" htmlFor="entregas-filtro-desde">Fecha inicio</label>
 
-                <input
+                <input id="entregas-filtro-desde"
                   className="secInput"
                   type="date"
                   value={
@@ -2806,11 +2520,9 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Fecha fin
-                </label>
+                <label className="vpLbl" htmlFor="entregas-filtro-hasta">Fecha fin</label>
 
-                <input
+                <input id="entregas-filtro-hasta"
                   className="secInput"
                   type="date"
                   value={
@@ -2823,6 +2535,12 @@ const ValidacionPago = ({ access }) => {
                   }
                 />
               </div>
+              </div>
+              <div className="vpValidationTools">
+                <button type="button" onClick={limpiarFiltrosBase}>
+                  <LuFilterX aria-hidden="true" /> Eliminar filtros
+                </button>
+              </div>
             </div>
 
             <p className="vpInfo">
@@ -2834,7 +2552,7 @@ const ValidacionPago = ({ access }) => {
             </p>
 
             <div className="secTableWrap" role="region" aria-label="Listado de pagos" tabIndex={0}>
-              <table className="secTable vpTable">
+              <table className="secTable vpTable idr-polished-table idr-payment-validation">
                 <thead>
                   <tr>
                     <th>
@@ -2853,8 +2571,8 @@ const ValidacionPago = ({ access }) => {
                     >
                       Fecha{" "}
                       {ordenFechaDesc
-                        ? "⬇️"
-                        : "⬆️"}
+                        ? <LuArrowDown aria-hidden="true" />
+                        : <LuArrowUp aria-hidden="true" />}
                     </th>
 
                     <th>
@@ -2938,7 +2656,7 @@ const ValidacionPago = ({ access }) => {
                         <tr
                           key={p.id}
                         >
-                          <td className="vpTdWrap">
+                          <td className="idr-payment-person">
                             {p
                               ? `${p?.inscripcion?.user?.grado || ""} ${p?.inscripcion?.user?.firstName || ""} ${p?.inscripcion?.user?.lastName || ""}`
                               : "Sin Inscripción"}
@@ -2952,8 +2670,8 @@ const ValidacionPago = ({ access }) => {
                               : "-"}
                           </td>
 
-                          <td className="vpTdWrap">
-                            {p.curso}
+                          <td className="idr-payment-course">
+                            <PaymentCourseCode code={p.curso} name={p.inscripcion?.course?.nombre} />
                           </td>
 
                           <td
@@ -2962,9 +2680,7 @@ const ValidacionPago = ({ access }) => {
                                 "center",
                             }}
                           >
-                            {p.moneda
-                              ? "✅"
-                              : "❌"}
+                            <PaymentFlag active={p.moneda} />
                           </td>
 
                           <td
@@ -2973,9 +2689,7 @@ const ValidacionPago = ({ access }) => {
                                 "center",
                             }}
                           >
-                            {p.distintivo
-                              ? "✅"
-                              : "❌"}
+                            <PaymentFlag active={p.distintivo} />
                           </td>
 
                           <td>
@@ -2988,23 +2702,19 @@ const ValidacionPago = ({ access }) => {
                                 "center",
                             }}
                           >
-                            {p.verificado
-                              ? "✅"
-                              : "❌"}
+                            <PaymentFlag active={p.verificado} />
                           </td>
 
                           <td>
                             {p.pagoUrl ? (
                               <a
-                                className="vpLink"
+                                className="idr-history-trigger idr-payment-icon" aria-label="Ver comprobante" title="Ver comprobante"
                                 href={
                                   p.pagoUrl
                                 }
                                 target="_blank"
                                 rel="noopener noreferrer"
-                              >
-                                Ver
-                              </a>
+                              ><LuFileSearch aria-hidden="true" /></a>
                             ) : (
                               "No disponible"
                             )}
@@ -3020,15 +2730,12 @@ const ValidacionPago = ({ access }) => {
                               p.id ? (
                               <input
                                 type="checkbox"
+                                aria-label="Entrega registrada"
                                 {...register(
                                   "entregado",
                                 )}
                               />
-                            ) : p.entregado ? (
-                              "✅"
-                            ) : (
-                              "❌"
-                            )}
+                            ) : <PaymentFlag active={p.entregado} />}
                           </td>
 
                           <td>
@@ -3039,16 +2746,10 @@ const ValidacionPago = ({ access }) => {
                                   onClick={
                                     guardarEntrega
                                   }
-                                  className="vpActionBtn vpActionBtn--save"
+                                  className="vpActionBtn vpActionBtn--save idr-payment-icon" aria-label="Guardar entrega" title="Guardar entrega"
                                   type="button"
                                 >
-                                  <span className="vpActionIcon">
-                                    💾
-                                  </span>
-
-                                  <span className="vpActionText">
-                                    Guardar
-                                  </span>
+                                  <LuSave aria-hidden="true" />
                                 </button>
 
                                 <button
@@ -3057,16 +2758,10 @@ const ValidacionPago = ({ access }) => {
                                       null,
                                     )
                                   }
-                                  className="vpActionBtn vpActionBtn--cancel"
+                                  className="vpActionBtn vpActionBtn--cancel idr-payment-icon" aria-label="Cancelar edición" title="Cancelar edición"
                                   type="button"
                                 >
-                                  <span className="vpActionIcon">
-                                    ✕
-                                  </span>
-
-                                  <span className="vpActionText">
-                                    Cancelar
-                                  </span>
+                                  <LuX aria-hidden="true" />
                                 </button>
                               </div>
                             ) : (
@@ -3074,16 +2769,10 @@ const ValidacionPago = ({ access }) => {
                                 onClick={
                                   startEditing
                                 }
-                                className="vpActionBtn vpActionBtn--edit"
+                                className="vpActionBtn vpActionBtn--edit idr-payment-icon" aria-label="Editar entrega" title="Editar entrega"
                                 type="button"
                               >
-                                <span className="vpActionIcon">
-                                  🎁
-                                </span>
-
-                                <span className="vpActionText">
-                                  Entrega
-                                </span>
+                                <LuPencil aria-hidden="true" />
                               </button>
                             )}
                           </td>
@@ -3106,47 +2795,18 @@ const ValidacionPago = ({ access }) => {
           <section className="secCard">
             <div className="secCardHeader">
               <h2 className="secTitle">
-                💳 Lista de Pagos
+                <LuCreditCard aria-hidden="true" /> Lista de Pagos
               </h2>
             </div>
 
-            <div className="secFilters vpFiltersRow">
-              <div className="secInputGroup">
-                <label className="vpLbl">
-                  Verificado
-                </label>
-
-                <select
-                  className="secInput"
-                  value={
-                    filtroVerificado
-                  }
-                  onChange={(e) =>
-                    setFiltroVerificado(
-                      e.target.value,
-                    )
-                  }
-                >
-                  <option value="">
-                    Todos
-                  </option>
-
-                  <option value="true">
-                    Verificados
-                  </option>
-
-                  <option value="false">
-                    No Verificados
-                  </option>
-                </select>
-              </div>
+            <div className="vpValidationSwitches">{verificationSwitch}</div>
+            <div className="vpValidationFilters" role="group" aria-label="Filtros de pagos">
+              <div className="vpValidationFields">
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Certificado
-                </label>
+                <label className="vpLbl" htmlFor="lista-filtro-certificado">Certificado</label>
 
-                <select
+                <select id="lista-filtro-certificado"
                   className="secInput"
                   value={
                     filtroCertificado
@@ -3172,11 +2832,9 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Fecha inicio
-                </label>
+                <label className="vpLbl" htmlFor="lista-filtro-desde">Fecha inicio</label>
 
-                <input
+                <input id="lista-filtro-desde"
                   className="secInput"
                   type="date"
                   value={
@@ -3191,11 +2849,9 @@ const ValidacionPago = ({ access }) => {
               </div>
 
               <div className="secInputGroup">
-                <label className="vpLbl">
-                  Fecha fin
-                </label>
+                <label className="vpLbl" htmlFor="lista-filtro-hasta">Fecha fin</label>
 
-                <input
+                <input id="lista-filtro-hasta"
                   className="secInput"
                   type="date"
                   value={
@@ -3209,40 +2865,23 @@ const ValidacionPago = ({ access }) => {
                 />
               </div>
 
-              <button
-                className="secBtnDanger"
-                onClick={
-                  limpiarFiltrosBase
-                }
-                type="button"
-              >
-                ❌ Eliminar filtros
-              </button>
 
-              {user?.isSuperAdmin === true && (
-                  <button
-                    className="secBtnPrimary"
-                    onClick={
-                      descargarExcel
-                    }
-                    type="button"
-                  >
-                    📥 Descargar Pagos
-                  </button>
+              </div>
+              <div className="vpValidationTools">
+                <button type="button" onClick={limpiarFiltrosBase}>
+                  <LuFilterX aria-hidden="true" /> Eliminar filtros
+                </button>
+                {user?.isSuperAdmin === true && (
+                  <>
+                    <button type="button" onClick={descargarExcel}>
+                      <LuDownload aria-hidden="true" /> Descargar pagos
+                    </button>
+                    <button type="button" onClick={descargarExcelInscripcion}>
+                      <LuDownload aria-hidden="true" /> Descargar inscripciones
+                    </button>
+                  </>
                 )}
-
-              {user?.isSuperAdmin === true && (
-                  <button
-                    className="secBtnPrimary"
-                    onClick={
-                      descargarExcelInscripcion
-                    }
-                    type="button"
-                  >
-                    📥 Descargar
-                    Inscripciones
-                  </button>
-                )}
+              </div>
             </div>
 
             <div className="secCount">
@@ -3253,7 +2892,7 @@ const ValidacionPago = ({ access }) => {
             </div>
 
             <div className="secTableWrap" role="region" aria-label="Listado de pagos" tabIndex={0}>
-              <table className="secTable vpTable">
+              <table className="secTable vpTable idr-polished-table idr-payment-validation">
                 <thead>
                   <tr>
                     <th>
@@ -3280,8 +2919,8 @@ const ValidacionPago = ({ access }) => {
                     >
                       Fecha{" "}
                       {ordenFechaDesc
-                        ? "⬇️"
-                        : "⬆️"}
+                        ? <LuArrowDown aria-hidden="true" />
+                        : <LuArrowUp aria-hidden="true" />}
                     </th>
 
                     <th>
@@ -3312,7 +2951,7 @@ const ValidacionPago = ({ access }) => {
                       <tr
                         key={p.id}
                       >
-                        <td>
+                        <td className="idr-payment-person">
                           {p
                             ?.inscripcion
                             ?.user
@@ -3320,7 +2959,7 @@ const ValidacionPago = ({ access }) => {
                             "-"}
                         </td>
 
-                        <td>
+                        <td className="idr-payment-person">
                           {p
                             ?.inscripcion
                             ?.user
@@ -3343,9 +2982,9 @@ const ValidacionPago = ({ access }) => {
                             : "-"}
                         </td>
 
-                        <td className="vpTdWrap">
-                          {p.curso}
-                        </td>
+                        <td className="idr-payment-course">
+                            <PaymentCourseCode code={p.curso} name={p.inscripcion?.course?.nombre} />
+                          </td>
 
                         <td>
                           $
@@ -3356,15 +2995,13 @@ const ValidacionPago = ({ access }) => {
                         <td>
                           {p.pagoUrl ? (
                             <a
-                              className="vpLink"
+                              className="idr-history-trigger idr-payment-icon" aria-label="Ver comprobante" title="Ver comprobante"
                               href={
                                 p.pagoUrl
                               }
                               target="_blank"
                               rel="noopener noreferrer"
-                            >
-                              Ver
-                            </a>
+                            ><LuFileSearch aria-hidden="true" /></a>
                           ) : (
                             "No disponible"
                           )}
@@ -3373,15 +3010,13 @@ const ValidacionPago = ({ access }) => {
                         <td>
                           {p?.urlCertificado ? (
                             <a
-                              className="vpLink"
+                              className="idr-history-trigger idr-payment-icon" aria-label="Ver certificado" title="Ver certificado"
                               href={
                                 p.urlCertificado
                               }
                               target="_blank"
                               rel="noopener noreferrer"
-                            >
-                              Ver
-                            </a>
+                            ><LuGraduationCap aria-hidden="true" /></a>
                           ) : (
                             "No disponible"
                           )}
@@ -3393,9 +3028,7 @@ const ValidacionPago = ({ access }) => {
                               "center",
                           }}
                         >
-                          {p.verificado
-                            ? "✅"
-                            : "❌"}
+                          <PaymentFlag active={p.verificado} />
                         </td>
                       </tr>
                     ),
@@ -3431,6 +3064,7 @@ const ValidacionPago = ({ access }) => {
 
   return (
     <div className="secPage">
+      {reviewPayment && <PaymentReviewDialog payment={reviewPayment} onClose={() => setReviewPayment(null)} />}
       {historyPayment && access.pages.auditLogs && <PaymentHistoryDialog key={historyPayment}
         paymentId={historyPayment} onClose={() => setHistoryPayment(null)} />}
       {isLoading && (

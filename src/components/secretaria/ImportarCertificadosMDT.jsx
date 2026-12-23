@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { LuUpload } from "react-icons/lu";
 import "./ImportarCertificadosMDT.css";
 
 const BASE = String(import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
@@ -125,7 +126,7 @@ export default function ImportarCertificadosMDT({ courses = [], onImported }) {
         <label>Archivo comprimido (.zip)
           <input key={`${tipo}-${courseId}`} type="file" accept=".zip,application/zip,application/x-zip-compressed" onChange={e => setFile(e.target.files?.[0] || null)} disabled={!courseId || uploading || processing} required />
         </label>
-        <button type="submit" disabled={!courseId || !file || uploading || processing}>{uploading ? "Subiendo ZIP…" : processing ? "Procesando…" : "Importar certificados"}</button>
+        <button type="submit" disabled={!courseId || !file || uploading || processing}><LuUpload aria-hidden="true" /> {uploading ? "Subiendo ZIP…" : processing ? "Procesando…" : "Importar certificados"}</button>
       </form>
       {(uploading || job) && (
         <div className="mdtImporter__progress" aria-live="polite">

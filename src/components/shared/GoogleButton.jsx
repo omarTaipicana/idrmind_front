@@ -37,6 +37,7 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
   useEffect(() => {
     let used = false;
     let timer;
+    let resizeObserver;
     const controller = new AbortController();
     const config = {
       ...(purpose === 'link' ? getConfigToken() : {}),
@@ -47,6 +48,7 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
     const fail = err => {
       if (controller.signal.aborted) return;
       clearTimeout(timer);
+      resizeObserver?.disconnect();
       root.current?.replaceChildren();
       setError(err.response?.data?.message || 'No se pudo continuar con Google. Inténtalo nuevamente.');
       setState('error');
@@ -87,21 +89,36 @@ export default function GoogleButton({ purpose = 'login', onResult, onBusy, disa
           }
         },
       });
-      google.accounts.id.renderButton(root.current, {
-        type: 'standard',
-        theme: 'outline',
-        size: 'medium',
-        text: purpose === 'link' ? 'continue_with' : 'signin_with',
-        shape: 'rectangular',
-        width: Math.floor(Math.min(400, root.current.clientWidth)),
-        locale: 'es',
-      });
+      const buttonRoot = root.current;
+      let renderedWidth = 0;
+      function renderButton() {
+        if (used || controller.signal.aborted) return;
+        const width = Math.floor(Math.min(400, buttonRoot.clientWidth));
+        if (!width || width === renderedWidth) return;
+        renderedWidth = width;
+        buttonRoot.replaceChildren();
+        google.accounts.id.renderButton(buttonRoot, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'medium',
+          text: purpose === 'link' ? 'continue_with' : 'signin_with',
+          shape: 'rectangular',
+          width,
+          locale: 'es',
+        });
+      }
+      renderButton();
+      if (typeof ResizeObserver === 'function') {
+        resizeObserver = new ResizeObserver(renderButton);
+        resizeObserver.observe(buttonRoot);
+      }
       setState('ready');
       timer = setTimeout(() => fail(new Error('Intento expirado')), 5 * 60 * 1000);
     }
     setup().catch(fail);
     return () => {
       controller.abort();
+      resizeObserver?.disconnect();
       clearTimeout(timer);
       root.current?.replaceChildren();
     };
