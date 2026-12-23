@@ -354,3 +354,75 @@
   border: 1px solid #c4d1e1;
   border-radius: .45rem;
 }
+
+.idr-table-switch {
+  display: inline-flex;
+  gap: .3rem;
+  margin: .5rem 0 .9rem;
+  padding: .25rem;
+  background: #f2f6fb;
+  border: 1px solid #dce6f2;
+  border-radius: .65rem;
+}
+.idr-table-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.5rem;
+  padding: .4rem .85rem;
+  border: 0;
+  border-radius: .45rem;
+  color: #234369;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.idr-table-switch button[aria-pressed="true"] { background: #163b60; color: white; }
+.idr-platform .idr-polished-table { width: 100%; }
+.idr-platform .idr-polished-table thead th {
+  min-width: max-content;
+  padding: .72rem .85rem;
+  color: #fff;
+  background: #193b60;
+  font-size: .76rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.idr-platform .idr-polished-table tbody :is(td, th) {
+  padding: .65rem .85rem;
+  vertical-align: middle;
+  font-size: .84rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  border-right: 0;
+  border-left: 0;
+  border-bottom: 1px solid #e1eaf4;
+}
+.idr-platform .idr-polished-table tbody tr:nth-child(even) { background: #f5f8fc; }
+.idr-platform .idr-polished-table tbody tr:is(:focus-within,:hover) { background: #eaf3ff; }
+.idr-platform .idr-polished-table .idr-history-trigger { padding: .3rem .55rem; border: 1px solid #bccee2; border-radius: .4rem; background: #fff; color: #194a78; font: inherit; font-weight: 650; cursor: pointer; }
+.idr-platform .idr-polished-table .vpActions { display: flex; flex-wrap: wrap; gap: .3rem; }
+.idr-platform .idr-polished-table .vpActionsCell { min-width: 10rem; }
+.idr-platform .idr-polished-table.idr-payment-test { min-width: 960px; }
+.idr-table-status { display: inline-flex; align-items: center; padding: .23rem .48rem; border-radius: .45rem; font-size: .76rem; font-weight: 750; white-space: nowrap; color: #704600; background: #fff1d8; }
+.idr-table-status--ok { color: #20593a; background: #e5f5eb; }
+.idr-payment-history {
+  color: #172b45;
+  width: min(680px, calc(100% - 1.25rem));
+  max-height: 84dvh;
+  border: 1px solid #dbe4ef;
+  border-radius: .8rem;
+  background: white;
+  padding: 0;
+}
+.idr-payment-history[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.idr-payment-history::backdrop { background: #10244299; }
+.idr-payment-history header, .idr-payment-history footer { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; padding: .8rem 1rem; }
+.idr-payment-history header { justify-content: space-between; background: #153969; color: white; }
+.idr-payment-history header h2 { margin: 0; font-size: clamp(1rem, 4vw, 1.28rem); }
+.idr-payment-history footer { justify-content: flex-end; border-top: 1px solid #e1eaf4; }
+.idr-payment-history button { min-height: 2.3rem; border: 1px solid #cbd9eb; border-radius: .45rem; padding: .35rem .7rem; color: #153969; background: #fff; font: inherit; cursor: pointer; }
+.idr-payment-history .idr-history-dismiss { background: #153969; color: white; }
+.idr-payment-history__body { overflow: auto; padding: .85rem 1rem; overflow-wrap: anywhere; }
+.idr-payment-history__body .rbac-group { margin-bottom: .55rem; }

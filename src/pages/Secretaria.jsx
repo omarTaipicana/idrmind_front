@@ -1,4 +1,6 @@
-import { LuSearch, LuClipboardList, LuGraduationCap, LuBrain } from "react-icons/lu";
+import { useOutletContext } from "react-router-dom";
+import CallHistory from "../components/followups/CallHistory";
+import { LuSearch, LuClipboardList, LuPhone, LuGraduationCap, LuBrain } from "react-icons/lu";
 import ModuleSections from "../components/shared/ModuleSections";
 import React, {
   useState,
@@ -52,7 +54,20 @@ const agruparCertificados = (registros) => {
 };
 
 const Secretaria = () => {
+  const access = useOutletContext();
+  const canReadCalls = access?.pages?.principal || access?.permissions?.includes("enrollments.read");
+  const canWriteCalls = access?.pages?.principal || access?.permissions?.includes("enrollments.update");
+  const [callHistory, setCallHistory] = useState(null);
+
+  function callButton(usuario, curso) {
+    return canReadCalls && <button type="button" className="idr-call-open" onClick={() => setCallHistory({
+      enrollment: curso, participant: [usuario.firstName, usuario.lastName].filter(Boolean).join(" "),
+    })}><LuPhone aria-hidden="true" /> Seguimiento</button>;
+  }
+
   const [activeSection, setActiveSection] = useState("inscripciones");
+  const [tipoListado, setTipoListado] = useState("curso");
+  const esListadoTest = activeSection === "pagos" && tipoListado === "test_psicotecnico";
   const [inputNombre, setInputNombre] = useState("");
   const [inputCedula, setInputCedula] = useState();
   const [cedulaBuscada, setCedulaBuscada] = useState("");
@@ -98,6 +113,35 @@ const Secretaria = () => {
   const [isLoading, setUsersLoading] = useState(false);
   const [, , , loggedUser, , , , , , , , , , user, setUserLogged] = useAuth();
 
+  const filtrosListado = useMemo(() => ({
+    cedula: cedulaBuscada || "",
+    search: nombreBuscado || "",
+    pagos: filtroPago || "",
+    ordenFecha,
+    ...(activeSection === "pagos" && { tipoInscripcion: tipoListado }),
+    ...(!esListadoTest && {
+      notaFinal: filtroDetalle || "",
+      acces: filtroUltimoAcceso || "",
+      certificado: filtroCertificado || "",
+      curso: filtroCurso || "",
+    }),
+  }), [cedulaBuscada, nombreBuscado, filtroPago, ordenFecha, activeSection, tipoListado,
+    esListadoTest, filtroDetalle, filtroUltimoAcceso, filtroCertificado, filtroCurso]);
+
+  function cambiarTipoListado(tipo) {
+    if (tipo === tipoListado) return;
+    setUsersAll(null);
+    setUsersLoading(true);
+    setEditInscripcionId(null);
+    setPaginaActual(1);
+    setFiltroDetalle("");
+    setFiltroUltimoAcceso("");
+    setFiltroCertificado("");
+    setFiltroCurso("");
+    setFiltroPago("");
+    setTipoListado(tipo);
+  }
+
   const showUserResults = activeSection === "pagos" || (activeSection === "inscripciones" && busquedaRealizada);
 
   useEffect(() => {
@@ -122,11 +166,7 @@ const Secretaria = () => {
       axios.get(`${BASEURL}/users`, {
         ...getConfigToken(),
         signal: controller.signal,
-        params: {
-          cedula: cedulaBuscada, search: nombreBuscado, notaFinal: filtroDetalle,
-          acces: filtroUltimoAcceso, pagos: filtroPago, certificado: filtroCertificado,
-          curso: filtroCurso, page: paginaActual, limit, ordenFecha,
-        },
+        params: { ...filtrosListado, page: paginaActual, limit },
       }).then(({ data }) => {
         if (!controller.signal.aborted) setUsersAll(data);
       }).catch(() => {
@@ -139,9 +179,7 @@ const Secretaria = () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [activeSection, showUserResults, cedulaBuscada, nombreBuscado, filtroDetalle,
-    filtroUltimoAcceso, filtroPago, filtroCertificado, filtroCurso, paginaActual,
-    limit, ordenFecha, refreshUsers]);
+  }, [showUserResults, filtrosListado, paginaActual, limit, refreshUsers]);
 
   useEffect(() => {
     setPaginaActual(1); // 👈 cada vez que cambian los filtros, resetear a 1
@@ -209,6 +247,9 @@ const Secretaria = () => {
   }, [activeSection, inputNombreDiferido, showSuggestions]);
 
   const handleSelect = (section) => {
+    if (section === activeSection) return;
+    setUsersAll(null);
+    setUsersLoading(section === "pagos");
     setActiveSection(section);
     limpiarFiltros();
   };
@@ -348,19 +389,10 @@ const Secretaria = () => {
 
   const descargarMatrizListado = async () => {
     try {
-      const params = new URLSearchParams({
-        cedula: cedulaBuscada || "",
-        search: nombreBuscado || "",
-        notaFinal: filtroDetalle || "",
-        acces: filtroUltimoAcceso || "",
-        pagos: filtroPago || "",
-        certificado: filtroCertificado || "",
-        curso: filtroCurso || "",
-        page: "1",
-        limit: String(users?.total || 100000),
-      });
+      const params = new URLSearchParams({ ...filtrosListado, page: "1", limit: String(users.total) });
 
       const res = await fetch(`${BASEURL}/users?${params.toString()}`, getConfigToken());
+      if (!res.ok) throw new Error("El servidor no pudo preparar el reporte.");
       const data = await res.json();
 
       const filas = [];
@@ -371,8 +403,6 @@ const Secretaria = () => {
 
         cursos.forEach((curso) => {
           const grades = curso.grades || {};
-          const diagnostico = esDiagnostico(curso);
-
           Object.keys(grades).forEach((key) => {
             if (
               key !== "Tiempo Actividad Minutos" &&
@@ -465,7 +495,8 @@ const Secretaria = () => {
         "Email",
         "Nombre",
         "Celular",
-        "Curso",
+        esListadoTest ? "Test" : "Curso",
+        ...(esListadoTest ? ["Estado de pago"] : [
         ...columnasCalificaciones,
         "Matriculado",
         "Ingresa a Moodle",
@@ -475,6 +506,7 @@ const Secretaria = () => {
         "Pagos",
         "Certificado",
         "Observación",
+        ]),
       ];
 
       const cuerpo = filas.map((f) =>
@@ -485,6 +517,7 @@ const Secretaria = () => {
           f.nombre,
           f.celular,
           f.curso,
+          ...(esListadoTest ? [f.pagos] : [
           ...columnasCalificaciones.map((col) => f[col]),
           f.matriculado,
           f.accesoMoodle,
@@ -494,6 +527,7 @@ const Secretaria = () => {
           f.pagos,
           f.certificado,
           f.observacion,
+          ]),
         ]
           .map(limpiarTextoCsv)
           .join(";")
@@ -521,7 +555,7 @@ const Secretaria = () => {
         `${String(ahora.getMinutes()).padStart(2, "0")}-` +
         `${String(ahora.getSeconds()).padStart(2, "0")}`;
 
-      link.download = `matriz_listado_${fechaHora}.csv`;
+      link.download = `listado_${esListadoTest ? "test" : "cursos"}_${fechaHora}.csv`;
 
 
 
@@ -573,6 +607,8 @@ const Secretaria = () => {
     <div className="secPage">
       {(isLoadingI || (isLoading && busquedaRealizada)) && <IsLoading />}
 
+      {callHistory && <CallHistory key={callHistory.enrollment.id} {...callHistory}
+        canWrite={canWriteCalls} onClose={() => setCallHistory(null)} />}
       <div className="secretaria_container secShell">
 
         <div className="secretaria_content secContent">
@@ -663,6 +699,7 @@ const Secretaria = () => {
                               <div key={curso.id} className="curso_detalle secDiagnosticCard">
                                 <h4 className="secDiagnosticLabel"><LuBrain aria-hidden="true" /> {curso.fullname}</h4>
                                 <p><DiagnosticoPago curso={curso} /></p>
+                                {callButton(i, curso)}
                               </div>
                             ) : (
                               <div key={curso.id} style={{ marginBottom: "8px" }}>
@@ -710,6 +747,7 @@ const Secretaria = () => {
                           i.courses.filter((curso) => !esDiagnostico(curso)).map((curso) => (
                             <div key={curso.id} className="curso_detalle">
                               <h4>📚 {curso.fullname}</h4>
+                              {callButton(i, curso)}
 
                               <div className="card_pagos_inscripcion secPaymentsCard">
                                 <h4>💳 Pagos relacionados</h4>
@@ -772,6 +810,15 @@ const Secretaria = () => {
                 <h2 className="secTitle">📄 Listado</h2>
               </div>
 
+              <div className="sec-list-mode" role="group" aria-label="Tipo de listado">
+                <button type="button" aria-pressed={tipoListado === "curso"} onClick={() => cambiarTipoListado("curso")}>
+                  <LuGraduationCap aria-hidden="true" /> Cursos
+                </button>
+                <button type="button" aria-pressed={esListadoTest} onClick={() => cambiarTipoListado("test_psicotecnico")}>
+                  <LuBrain aria-hidden="true" /> Test
+                </button>
+              </div>
+
               <div className="inputs_busqueda secFilters">
                 <div className="input_group secInputGroup">
                   <input
@@ -793,7 +840,7 @@ const Secretaria = () => {
                   />
                 </div>
 
-                <div className="input_group secInputGroup">
+                {!esListadoTest && <div className="input_group secInputGroup">
                   <select
                     value={filtroDetalle}
                     onChange={(e) => setFiltroDetalle(e.target.value)}
@@ -803,9 +850,9 @@ const Secretaria = () => {
                     <option value="true">Aprobado</option>
                     <option value="false">No aprobado</option>
                   </select>
-                </div>
+                </div>}
 
-                <div className="input_group secInputGroup">
+                {!esListadoTest && <div className="input_group secInputGroup">
                   <select
                     value={filtroUltimoAcceso}
                     onChange={(e) => setFiltroUltimoAcceso(e.target.value)}
@@ -815,7 +862,7 @@ const Secretaria = () => {
                     <option value="true">Accede</option>
                     <option value="false">No Accede</option>
                   </select>
-                </div>
+                </div>}
 
                 <div className="input_group secInputGroup">
                   <select
@@ -829,7 +876,7 @@ const Secretaria = () => {
                   </select>
                 </div>
 
-                <div className="input_group secInputGroup">
+                {!esListadoTest && <div className="input_group secInputGroup">
                   <select
                     value={filtroCertificado}
                     onChange={(e) => setFiltroCertificado(e.target.value)}
@@ -839,22 +886,22 @@ const Secretaria = () => {
                     <option value="true">Con certificado</option>
                     <option value="false">Sin certificado</option>
                   </select>
-                </div>
+                </div>}
 
-                <div className="input_group secInputGroup">
+                {!esListadoTest && <div className="input_group secInputGroup">
                   <select
                     value={filtroCurso}
                     onChange={(e) => setFiltroCurso(e.target.value)}
                     className="buscador_input secInput"
                   >
                     <option value="">Todos los cursos</option>
-                    {courses?.map((c) => (
+                    {courses?.filter(c => c.tipo !== "test_psicotecnico").map((c) => (
                       <option key={c.id} value={c.sigla}>
                         {c.sigla}
                       </option>
                     ))}
                   </select>
-                </div>
+                </div>}
 
                 <div className="input_group secInputGroup">
                   <button
@@ -892,6 +939,7 @@ const Secretaria = () => {
                   <button
                     className="btn_buscar secBtnPrimary"
                     onClick={descargarMatrizListado}
+                    disabled={isLoading || !users.total}
                   >
                     📥 Descargar Reporte
                   </button>
@@ -970,8 +1018,8 @@ const Secretaria = () => {
                 {totalPaginas}
               </div>
 
-              <div className="contenedor-tabla-pagos secTableWrap" role="region" aria-label="Pagos de Secretaría" tabIndex={0}>
-                <table className="tabla-pagos secTable">
+              <div className="contenedor-tabla-pagos secTableWrap" role="region" aria-label={esListadoTest ? "Listado de test" : "Listado de cursos"} tabIndex={0}>
+                <table className={`tabla-pagos secTable idr-polished-table${esListadoTest ? " sec-table-test" : ""}`}>
                   <thead>
                     <tr>
                       <th
@@ -988,18 +1036,22 @@ const Secretaria = () => {
                       <th>Email</th>
                       <th className="col-curso">Nombre</th>
                       <th className="col-curso">Celular</th>
-                      <th className="col-curso">Curso o diagnóstico</th>
-                      <th>Calificación</th>
-                      <th className="col-curso">Matriculado</th>
-                      <th>Ingresa a Moodle</th>
-                      <th>Pagos</th>
-                      <th>Certificado</th>
-                      <th>Observación</th>
+                      <th className="col-curso">{esListadoTest ? "Test" : "Curso"}</th>
+                      {!esListadoTest && <>
+                        <th>Calificación</th>
+                        <th>Matriculado</th>
+                        <th>Actividad en Moodle</th>
+                      </>}
+                      <th>{esListadoTest ? "Estado de pago" : "Pagos"}</th>
+                      {!esListadoTest && <><th>Certificado</th><th>Observación</th></>}
                       <th>Acción</th>
                     </tr>
                   </thead>
 
                   <tbody>
+                    {!isLoading && !users.total && <tr><td colSpan={esListadoTest ? 8 : 13}>
+                      No se encontraron {esListadoTest ? "test" : "cursos"} con estos filtros.
+                    </td></tr>}
                     {users?.data?.map((usuario) => {
                       const cursos = usuario.courses || [];
 
@@ -1053,7 +1105,7 @@ const Secretaria = () => {
                             </td>
 
 
-                            <td colSpan={8} style={{ textAlign: "center" }}>
+                            <td colSpan={esListadoTest ? 3 : 8} style={{ textAlign: "center" }}>
                               Sin inscripciones
                             </td>
                           </tr>
@@ -1130,12 +1182,9 @@ const Secretaria = () => {
                           {esDiagnostico(curso) ? (
                             <>
                               <td className="secDiagnosticCell">
-                                <span className="secDiagnosticLabel"><LuBrain aria-hidden="true" /> Diagnóstico</span>
                                 <div>{curso.fullname}</div>
                               </td>
-                              <td className="secDiagnosticCell" colSpan={3} />
                               <td className="secDiagnosticCell"><DiagnosticoPago curso={curso} /></td>
-                              <td className="secDiagnosticCell" />
                             </>
                           ) : (
                             <>
@@ -1203,7 +1252,7 @@ const Secretaria = () => {
                             </>
                           )}
 
-                          <td className="celda-observacion">
+                          {!esListadoTest && <td className="celda-observacion">
                             {editInscripcionId === curso.id ? (
                               <input
                                 type="text"
@@ -1216,10 +1265,11 @@ const Secretaria = () => {
                             ) : (
                               "👍"
                             )}
-                          </td>
+                          </td>}
 
                           <td>
-                            {editInscripcionId === curso.id ? (
+                            {callButton(usuario, curso)}
+                            {!esListadoTest && (editInscripcionId === curso.id ? (
                               <>
                                 <button
                                   onClick={() => guardarEdicion(curso.id)}
@@ -1238,7 +1288,7 @@ const Secretaria = () => {
                               >
                                 Reg. Observación
                               </button>
-                            )}
+                            ))}
                           </td>
                         </tr>
                       ));

@@ -1,0 +1,40 @@
+.idr-profile { display: grid; gap: 1rem; align-items: start; color: #172b45; margin-inline: clamp(.65rem, 2.5vw, 2rem); }
+.idr-profile > .idr-profile-card { margin: 0; }
+.idr-profile-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .85rem; align-items: center; padding-bottom: 1rem; border-bottom: 1px solid #e4eaf2; }
+.idr-profile-header h1 { display: flex; align-items: center; gap: .65rem; margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.idr-profile-header h1 svg { width: .85em; color: #245185; }
+.idr-profile-details, .idr-profile-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin: 1rem 0 0; }
+.idr-profile-details > div { min-width: 0; background: #f5f8fc; border: 1px solid #e3ebf4; padding: .8rem .95rem; border-radius: .6rem; }
+.idr-profile-details dt { font-size: .86rem; color: #486079; }
+.idr-profile-details dd { margin: .3rem 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.idr-profile-form fieldset { border: 0; margin: 0; padding: 1rem 0 0; min-width: 0; }
+.idr-profile-form legend { padding: 1rem 0 0; font-weight: 700; }
+.idr-profile-fields input, .idr-profile-fields select { width: 100%; min-height: 2.8rem; display: block; margin-top: .35rem; background: #f8faff; border: 1px solid #adbdd1; border-radius: .6rem; padding: .5rem .65rem; font: inherit; color: #172b45; }
+.idr-profile-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.idr-profile-primary, .idr-profile-secondary { display: inline-flex; gap: .45rem; align-items: center; min-height: 2.7rem; padding: .45rem .8rem; border: 1px solid #bfcee0; border-radius: .55rem; color: #153969; background: #fff; cursor: pointer; font: inherit; font-weight: 700; }
+.idr-profile-primary { background: #153969; color: #fff; border-color: #153969; }
+.idr-profile-secondary:hover { background: #edf4ff; }
+.idr-profile :focus-visible { outline: 2px solid #3675bc; outline-offset: 2px; }
+.idr-profile-access { display: grid; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.idr-profile-access > .idr-google-profile { min-width: 0; max-width: none; margin: 0; padding: 1.2rem; background: white; }
+.idr-profile-access h3 { margin: 0 0 .7rem; font-size: 1.14rem; }
+.idr-profile-access p { margin: 0 0 .7rem; line-height: 1.5; }
+.idr-profile-notice { color: #25623c; padding: .65rem .85rem; margin: .8rem 0; background: #edf8f0; border-radius: .5rem; }
+@media (max-width: 700px) {
+  .idr-profile-access, .idr-profile-fields { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .idr-profile-details { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+.idr-account-factor { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1rem; color: #486079; }
+.idr-account-status { padding: .22rem .55rem; border-radius: .35rem; background: #edf1f6; color: #344963; font-size: .8rem; }
+.idr-account-status[data-active="true"] { color: #1e613d; background: #e6f6ed; }
+.idr-profile-access .idr-account-actions { display: grid; gap: .55rem; }
+.idr-profile-access .idr-account-actions button { justify-content: center; width: 100%; }
+.idr-profile-access button:disabled { opacity: .65; cursor: wait; }
+@media (min-width: 1120px) {
+  .idr-profile { grid-template-columns: minmax(0, 1fr) minmax(290px, 32%); }
+  .idr-profile-access { grid-template-columns: minmax(0, 1fr); }
+}

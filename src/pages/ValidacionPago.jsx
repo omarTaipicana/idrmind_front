@@ -1,6 +1,6 @@
-import { LuClipboardList, LuCircleCheck, LuPackage, LuCreditCard, LuTicket, LuRotateCcw } from "react-icons/lu";
+import { LuClipboardList, LuCircleCheck, LuPackage, LuCreditCard, LuTicket, LuRotateCcw, LuBrain, LuGraduationCap } from "react-icons/lu";
 import ModuleSections from "../components/shared/ModuleSections";
-import { Link } from "react-router-dom";
+import { PaymentHistoryDialog } from "./AuditLogs";
 import RefundPanel from "../components/affiliates/RefundPanel";
 import CouponApplications from "../components/admin/CouponApplications";
 import {CouponSummary} from "../components/CouponBenefit";
@@ -485,10 +485,16 @@ const ValidacionPago = ({ access }) => {
      CARGA PAGOS + SOCKET
   ========================================================= */
 
+  const [tipoValidacion, setTipoValidacion] = useState("curso");
+  const [historyPayment, setHistoryPayment] = useState(null);
+  const validarTest = activeSection === "validarPagos" && tipoValidacion === "test_psicometrico";
+  const inValidation = activeSection === "validarPagos";
   const showsPayments = ["validarPagos", "registrarEntregas", "listaPagos", "listaCupones"].includes(activeSection);
   const paymentParams = new URLSearchParams({
-    curso: filtroCurso, verificado: filtroVerificado, moneda: filtroMoneda,
-    distintivo: filtroDistintivo, entregado: filtroEntregado, certificado: filtroCertificado,
+    ...(inValidation && { tipoPago: tipoValidacion }),
+    ...(!validarTest && { curso: filtroCurso, moneda: filtroMoneda, distintivo: filtroDistintivo,
+      entregado: filtroEntregado, certificado: filtroCertificado }),
+    verificado: filtroVerificado,
     busqueda: filtroGrado, fechaInicio: filtroFechaInicio, fechaFin: filtroFechaFin,
   });
   const paymentPath = `${PATH_PAGOS}?${paymentParams}`;
@@ -524,6 +530,7 @@ const ValidacionPago = ({ access }) => {
       ? pago
       : []
   ) {
+    if (inValidation && (pagoItem.tipoPago || "curso") !== tipoValidacion) continue;
     if (
       pagoItem.confirmacion
     ) {
@@ -1609,6 +1616,19 @@ const ValidacionPago = ({ access }) => {
               </h2>
             </div>
 
+            <div className="idr-table-switch" role="group" aria-label="Tipo de pago">
+              {[["curso", "Certificados", LuGraduationCap], ["test_psicometrico", "Test", LuBrain]].map(([type, label, Icon]) =>
+                <button key={type} type="button" aria-pressed={tipoValidacion === type} onClick={() => {
+                  if (tipoValidacion === type) return;
+                  cancelarEdicion();
+                  setFiltroCurso("");
+                  setFiltroMoneda("");
+                  setFiltroDistintivo("");
+                  setTipoValidacion(type);
+                }}><Icon aria-hidden="true" /> {label}</button>
+              )}
+            </div>
+
             <div className="secFilters vpFiltersRow">
               <button
                 className="secBtnDanger"
@@ -1620,7 +1640,7 @@ const ValidacionPago = ({ access }) => {
                 ❌ Eliminar filtros
               </button>
 
-              <div className="secInputGroup">
+              {!validarTest && <div className="secInputGroup">
                 <label className="vpLbl">
                   Curso
                 </label>
@@ -1651,7 +1671,7 @@ const ValidacionPago = ({ access }) => {
                     ),
                   )}
                 </select>
-              </div>
+              </div>}
 
               <div className="secInputGroup">
                 <label className="vpLbl">
@@ -1683,7 +1703,7 @@ const ValidacionPago = ({ access }) => {
                 </select>
               </div>
 
-              <div className="secInputGroup">
+              {!validarTest && <div className="secInputGroup">
                 <label className="vpLbl">
                   Moneda
                 </label>
@@ -1711,9 +1731,9 @@ const ValidacionPago = ({ access }) => {
                     No
                   </option>
                 </select>
-              </div>
+              </div>}
 
-              <div className="secInputGroup">
+              {!validarTest && <div className="secInputGroup">
                 <label className="vpLbl">
                   Distintivo
                 </label>
@@ -1741,7 +1761,7 @@ const ValidacionPago = ({ access }) => {
                     No
                   </option>
                 </select>
-              </div>
+              </div>}
 
               <div className="secInputGroup">
                 <label className="vpLbl">
@@ -1855,7 +1875,7 @@ const ValidacionPago = ({ access }) => {
               : pagosOrdenados
             )?.length ? (
               <div className="secTableWrap" role="region" aria-label="Listado de pagos" tabIndex={0}>
-                <table className="secTable vpTable">
+                <table className={`secTable vpTable idr-polished-table${validarTest ? " idr-payment-test" : ""}`}>
                   <thead>
                     <tr>
                       <th>
@@ -1879,7 +1899,7 @@ const ValidacionPago = ({ access }) => {
                       </th>
 
                       <th>
-                        Curso
+                        {validarTest ? "Test" : "Curso"}
                       </th>
 
                       <th>
@@ -1895,35 +1915,38 @@ const ValidacionPago = ({ access }) => {
                       </th>
 
                       <th>
-                        Comp
+                        Comprobante
+                      </th>
+
+                      {!validarTest && <>
+                      <th>
+                        Empresarial
                       </th>
 
                       <th>
-                        Emp
+                        Ministerial
                       </th>
 
                       <th>
-                        Mdt
+                        Internacional
                       </th>
 
                       <th>
-                        Int
+                        Calificación
                       </th>
 
                       <th>
-                        Calif
+                        Actividad
+                      </th>
+
+                      </>}
+
+                      <th>
+                        Estado
                       </th>
 
                       <th>
-                        Tiemp. Act
-                      </th>
-
-                      <th>
-                        Verif
-                      </th>
-
-                      <th>
-                        Obser
+                        Observación
                       </th>
 
                       <th>
@@ -1938,7 +1961,7 @@ const ValidacionPago = ({ access }) => {
 
                       {!papelera && (
                         <th>
-                          Elim.
+                          Archivar
                         </th>
                       )}
                     </tr>
@@ -2091,6 +2114,7 @@ const ValidacionPago = ({ access }) => {
                             )}
                           </td>
 
+                          {!validarTest && <>
                           <td>
                             {p.cert_emp ===
                               "true" ? (
@@ -2192,29 +2216,20 @@ const ValidacionPago = ({ access }) => {
                             </div>
                           </td>
 
+                          </>}
+
                           <td
                             style={{
                               textAlign:
                                 "center",
                             }}
                           >
-                            {papelera ? (
-                              p.verificado ? (
-                                "✅"
-                              ) : (
-                                "❌"
-                              )
-                            ) : isEditing ? (
-                              <input
-                                type="checkbox"
-                                {...register(
-                                  "verificado",
-                                )}
-                              />
-                            ) : p.verificado ? (
-                              "✅"
+                            {!papelera && isEditing ? (
+                              <input type="checkbox" aria-label="Pago verificado" {...register("verificado")} />
                             ) : (
-                              "❌"
+                              <span className={`idr-table-status${p.verificado ? " idr-table-status--ok" : ""}`}>
+                                {p.verificado ? "Validado" : "Pendiente"}
+                              </span>
                             )}
                           </td>
 
@@ -2241,7 +2256,7 @@ const ValidacionPago = ({ access }) => {
                               ? p.usuarioEdicion
                               : "Sin editar"}
                             {access.pages.auditLogs && <div>
-                              <Link to={`/admin/auditoria?module=payments&entityId=${encodeURIComponent(p.id)}`}>Historial</Link>
+                              <button className="idr-history-trigger" type="button" onClick={() => setHistoryPayment(p.id)}>Historial</button>
                             </div>}
                           </td>
 
@@ -2400,7 +2415,7 @@ const ValidacionPago = ({ access }) => {
 
                                     {/* CERTIFICADO */}
 
-                                    {p.verificado &&
+                                    {!validarTest && p.verificado &&
                                       p.cert_emp ===
                                       "true" &&
                                       !p.certificadoEmp && (
@@ -3416,6 +3431,8 @@ const ValidacionPago = ({ access }) => {
 
   return (
     <div className="secPage">
+      {historyPayment && access.pages.auditLogs && <PaymentHistoryDialog key={historyPayment}
+        paymentId={historyPayment} onClose={() => setHistoryPayment(null)} />}
       {isLoading && (
         <IsLoading />
       )}

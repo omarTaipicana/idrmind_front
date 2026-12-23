@@ -330,3 +330,135 @@ select.input__form__info {
     display: contents;
   }
 }
+
+.idr-login-shell {
+  width: min(1120px, calc(100% - 2rem));
+  margin: clamp(1rem, 5vw, 4rem) auto;
+  padding: 0;
+  border: 1px solid #dce6f3;
+  border-radius: 1.5rem;
+  box-shadow: 0 20px 55px #172d5418;
+}
+.idr-login-shell::before { display: none; }
+.idr-login-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.idr-login-brand {
+  display: grid;
+  place-items: center;
+  padding: clamp(1.4rem, 5vw, 4rem);
+  background: #f3f4f6;
+  border-inline-end: 1px solid #e3e7ed;
+}
+.idr-login-brand img {
+  display: block;
+  width: min(100%, 390px);
+  height: auto;
+  padding: clamp(.85rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: #fff;
+}
+.idr-login-form-card {
+  min-width: 0;
+  color: #172b45;
+  padding: clamp(1.25rem, 4vw, 3.4rem);
+}
+.idr-login-form-card h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; letter-spacing: -.045em; margin: 0 0 .65rem; }
+.idr-login-intro { color: #4d6179; margin: 0 0 1.55rem; line-height: 1.5; }
+.idr-login-form { display: grid; gap: 1rem; }
+.idr-login-form label { display: block; font-weight: 700; margin: 0 0 .4rem; }
+.idr-login-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: .65rem .8rem;
+  font: inherit;
+  color: #172b45;
+  background: #f8faff;
+  border: 1px solid #adbdd1;
+  border-radius: .65rem;
+}
+.idr-login-password { position: relative; }
+.idr-login-password input { padding-inline-end: 3.2rem; }
+.idr-login-password button {
+  position: absolute;
+  inset: 0 .2rem 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  border: 0;
+  border-radius: .65rem;
+  color: #244165;
+  background: transparent;
+  cursor: pointer;
+}
+.idr-login-recovery { justify-self: end; }
+.idr-login-form-card a, .idr-login-text-button { color: #174b89; font-weight: 700; text-decoration: underline; }
+.idr-login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-radius: .65rem;
+  background: #153969;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.idr-login-submit:hover { background: #214f88; }
+.idr-login-submit:disabled { opacity: .65; cursor: wait; }
+.idr-login-form-card :focus-visible, .idr-google-profile :focus-visible { outline: 3px solid #3675bc; outline-offset: 2px; }
+.idr-login-divider { display: flex; align-items: center; gap: .75rem; margin: 1rem 0; color: #52647a; }
+.idr-login-divider::before, .idr-login-divider::after { content: ""; flex: 1; height: 1px; background: #d7e2ef; }
+.idr-google-access { max-width: 400px; margin-inline: auto; text-align: center; }
+.idr-google-access > div:first-child { display: flex; justify-content: center; }
+.idr-google-access p, .idr-login-register { font-size: .92rem; margin: .85rem 0 0; }
+.idr-login-error, .idr-google-access [role="alert"] { color: #9a2222; line-height: 1.4; }
+.idr-login-register { text-align: center; }
+.idr-login-text-button { background: none; border: 0; cursor: pointer; padding: .4rem; font: inherit; }
+.idr-google-profile { margin: 1.5rem auto 0; padding: 1rem; max-width: 36rem; border: 1px solid #dce6f3; border-radius: .65rem; }
+@media (max-width: 700px) {
+  .idr-login-grid { grid-template-columns: minmax(0,1fr); }
+  .idr-login-brand { border-inline-end: 0; border-bottom: 1px solid #e3e7ed; }
+}
+
+.idr-login-mark {
+  width: min(95%, 350px);
+  aspect-ratio: 351 / 343;
+  overflow: hidden;
+}
+.idr-login-mark img {
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.idr-code-form { margin-top: 1rem; }
+.idr-code-form p { margin: 0; line-height: 1.5; }
+.idr-account-security h3 { margin-top: 0; }
+.idr-account-security .idr-login-form input { display: block; margin-top: .35rem; }
+.idr-account-actions { display: flex; flex-wrap: wrap; gap: .25rem .7rem; }
+@media (max-width: 700px) {
+  .idr-login-mark { width: min(100%, 146px); }
+}
+
+.idr-login-identity {
+  display: grid;
+  justify-items: center;
+  gap: clamp(.65rem, 2vw, 1.4rem);
+  width: 100%;
+  margin: 0;
+}
+.idr-login-identity figcaption {
+  color: #153969;
+  font-weight: 800;
+  font-size: clamp(1.45rem, 3.5vw, 2.85rem);
+  line-height: 1.1;
+  letter-spacing: .055em;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .idr-login-identity figcaption { font-size: clamp(1.1rem, 5.5vw, 1.6rem); }
+}

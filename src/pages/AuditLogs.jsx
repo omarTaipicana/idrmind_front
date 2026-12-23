@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import axios from "axios";
 import getConfigToken from "../services/getConfigToken";
@@ -119,8 +119,6 @@ export default function AuditLogs() {
     setParams(next);
   }
 
-  const catalog = new Map((result?.permissions || []).map(permission=>[permission.code,permission]));
-
   return <section className="rbac-page">
     <h1>{module === "payments" && entityId ? "Historial del pago" : "Auditoría de operaciones"}</h1>
     <form className="rbac-search" key={module + entityId} onSubmit={filter}>
@@ -132,7 +130,18 @@ export default function AuditLogs() {
       <button>Buscar</button>
       {(module||entityId) && <button type="button" onClick={()=>setParams({})}>Limpiar</button>}
     </form>
-    {error ? <><p role="alert">{error}</p><button type="button" onClick={()=>setRetry(value=>value+1)}>Reintentar</button></> :
+    <AuditEvents result={result} error={error} onRetry={() => setRetry(value=>value+1)} />
+    <nav aria-label="Páginas de auditoría">
+      {before && <button onClick={()=>paginate(null)}>Más recientes</button>}
+      {result?.next && <button onClick={()=>paginate(result.next)}>Más antiguas</button>}
+    </nav>
+  </section>;
+}
+
+
+function AuditEvents({ result, error, onRetry }) {
+  const catalog = new Map((result?.permissions || []).map(permission => [permission.code, permission]));
+  return error ? <><p role="alert">{error}</p><button type="button" onClick={onRetry}>Reintentar</button></> :
       !result ? <p role="status">Cargando auditoría…</p> :
       !result.entries.length ? <p>Sin acciones registradas para estos filtros.</p> :
       result.entries.map(event => {
@@ -167,10 +176,49 @@ export default function AuditLogs() {
             <li key={field}>{fields[field] || field}: {change.redacted ? "Modificado" : `${format(change.before)} → ${format(change.after)}`}</li>
           )}</ul>}
         </article>;
-      })}
-    <nav aria-label="Páginas de auditoría">
-      {before && <button onClick={()=>paginate(null)}>Más recientes</button>}
-      {result?.next && <button onClick={()=>paginate(result.next)}>Más antiguas</button>}
-    </nav>
-  </section>;
+      });
+}
+
+export function PaymentHistoryDialog({ paymentId, onClose }) {
+  const dialog = useRef(null);
+  const [before, setBefore] = useState("");
+  const [retry, setRetry] = useState(0);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setResult(null);
+    setError("");
+    axios.get(`${import.meta.env.VITE_API_URL}/admin/audit-logs`, {
+      ...getConfigToken(), signal: controller.signal,
+      params: { module: "payments", entityId: paymentId, before: before || undefined },
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setResult(data);
+    }).catch(err => {
+      if (!controller.signal.aborted) setError(err.response?.data?.message || "No se pudo consultar el historial del pago.");
+    });
+    return () => controller.abort();
+  }, [paymentId, before, retry]);
+
+  return <dialog className="idr-payment-history" ref={dialog} aria-labelledby="idr-payment-history-title"
+    onCancel={event => { event.preventDefault(); onClose(); }}>
+    <header>
+      <h2 id="idr-payment-history-title">Historial del pago</h2>
+      <button type="button" aria-label="Cerrar historial" onClick={onClose}>×</button>
+    </header>
+    <div className="idr-payment-history__body">
+      <AuditEvents result={result} error={error} onRetry={() => setRetry(value => value + 1)} />
+    </div>
+    <footer>
+      {before && <button type="button" onClick={() => setBefore("")}>Más recientes</button>}
+      {result?.next && <button type="button" onClick={() => setBefore(result.next)}>Más antiguas</button>}
+      <button type="button" className="idr-history-dismiss" onClick={onClose}>Cerrar</button>
+    </footer>
+  </dialog>;
 }

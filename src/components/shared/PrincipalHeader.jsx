@@ -32,7 +32,7 @@ const PrincipalHeader = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeGroup, setActiveGroup] = useState(null);
   const role = token ? user?.role : null;
-  const {data: access} = useSessionAccess();
+  const {data: access} = useSessionAccess({ keepVisible: true });
   const pages = token ? access?.pages : null;
   const superAdmin = pages?.principal === true;
   const canValidate = pages?.payments === true;
@@ -192,11 +192,11 @@ const PrincipalHeader = () => {
 
     return (
       <>
-        <Link to="/login" onClick={closeMenu}>
+        <Link to="/home?seccion=perfil" aria-label="Mi perfil" onClick={closeMenu}>
           <img
             className="user__icon"
             src="../../../user.png"
-            alt="User Icon"
+            alt=""
           />
         </Link>
         <button
@@ -231,8 +231,8 @@ const PrincipalHeader = () => {
           </div>
         ) : (
           <div className="navbar_mobile_auth">
-            <button type="button" onClick={() => { closeMenu(); navigate("/login"); }}>
-              Mi cuenta
+            <button type="button" onClick={() => { closeMenu(); navigate("/home?seccion=perfil"); }}>
+              Mi perfil
             </button>
             <button
               type="button"

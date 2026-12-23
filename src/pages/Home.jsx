@@ -1,3 +1,4 @@
+import MyProfile from "./MyProfile";
 import { LuUser, LuGraduationCap, LuClipboardList, LuCreditCard, LuBrain, LuInfo } from "react-icons/lu";
 import ModuleSections from "../components/shared/ModuleSections";
 import React, { useEffect, useState } from "react";
@@ -26,14 +27,22 @@ const certificadosDelCurso = (curso) => {
   return curso.certificado?.url ? [curso.certificado] : [];
 };
 
+const sections = [
+  ["perfil", "Mi perfil", LuUser],
+  ["cursos", "Cursos y certificados", LuGraduationCap],
+  ["calificaciones", "Calificaciones", LuClipboardList],
+  ["pagos", "Pagos", LuCreditCard],
+  ["diagnosticos", "Mis diagnósticos", LuBrain],
+  ["advertencia", "Información importante", LuInfo],
+];
+
 const Home = () => {
   const token = localStorage.getItem("token");
   const [, , , loggedUser, , , , , , , , , , user, setUserLogged] = useAuth();
 
-  const [params] = useSearchParams();
-  const [activeSection, setActiveSection] = useState(()=>
-    params.get("seccion")==="diagnosticos" ? "diagnosticos" : "datos-personales"
-  );
+  const [params, setParams] = useSearchParams();
+  const activeSection = sections.some(([id]) => id === params.get("seccion"))
+    ? params.get("seccion") : "perfil";
   const [cursoAbiertoIndex, setCursoAbiertoIndex] = useState(null);
   const [cursoEvaluar, setCursoEvaluar] = useState(null);
   const navigate = useNavigate();
@@ -53,30 +62,9 @@ const Home = () => {
 
 
   const handleSelect = (section) => {
-    setActiveSection(section);
-  };
-
-  const calcularEdad = (fechaNacimiento) => {
-    if (!fechaNacimiento) return "";
-    const nacimiento = new Date(fechaNacimiento);
-    const hoy = new Date();
-
-    let años = hoy.getFullYear() - nacimiento.getFullYear();
-    let meses = hoy.getMonth() - nacimiento.getMonth();
-    let dias = hoy.getDate() - nacimiento.getDate();
-
-    if (dias < 0) {
-      meses--;
-      const ultimoMes = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
-      dias += ultimoMes.getDate();
-    }
-
-    if (meses < 0) {
-      años--;
-      meses += 12;
-    }
-
-    return `${años} años ${meses} meses ${dias} días`;
+    const query = new URLSearchParams(params);
+    query.set("seccion", section);
+    setParams(query);
   };
 
   return (
@@ -84,122 +72,9 @@ const Home = () => {
       <div className="homeShell">
 
         <div className="homeContent" tabIndex="-1">
-          <ModuleSections label="Mi cuenta" sections={[["datos-personales", "Datos personales", LuUser], ["cursos", "Cursos y certificados", LuGraduationCap], ["calificaciones", "Calificaciones", LuClipboardList], ["pagos", "Pagos", LuCreditCard], ["diagnosticos", "Mis diagnósticos", LuBrain], ["advertencia", "Información importante", LuInfo]]} selected={activeSection} onSelect={handleSelect} />
+          <ModuleSections label="Mi cuenta" sections={sections} selected={activeSection} onSelect={handleSelect} />
           {activeSection === "diagnosticos" && <MyDiagnostics />}
-          {/* ===== Datos personales ===== */}
-          {activeSection === "datos-personales" && (
-            <section className="homeCard">
-              <div className="homeCardHeader">
-                <h2 className="homeTitle">📄 Datos personales</h2>
-              </div>
-
-              {user ? (
-                <ul className="homeDataGrid">
-                  <li className="homeDataItem">
-                    <span className="homeDataLabel">Nombre</span>
-                    <span className="homeDataValue">
-                      {user.firstName && user.lastName ? (
-                        `${user.firstName} ${user.lastName}`
-                      ) : (
-                        <span
-                          className="homeWarn"
-                          onClick={() => navigate("/login")}
-                          style={{ cursor: "pointer" }}
-                        >
-                          Complete información
-                        </span>
-                      )}
-                    </span>
-                  </li>
-
-                  <li className="homeDataItem">
-                    <span className="homeDataLabel">Cédula</span>
-                    <span className="homeDataValue">
-                      {user.cI || <span
-                        className="homeWarn"
-                        onClick={() => navigate("/login")}
-                        style={{ cursor: "pointer" }}
-                      >
-                        Complete información
-                      </span>}
-                    </span>
-                  </li>
-
-                  <li className="homeDataItem">
-                    <span className="homeDataLabel">Email</span>
-                    <span className="homeDataValue">
-                      {user.email || <span
-                        className="homeWarn"
-                        onClick={() => navigate("/login")}
-                        style={{ cursor: "pointer" }}
-                      >
-                        Complete información
-                      </span>}
-                    </span>
-                  </li>
-
-                  <li className="homeDataItem">
-                    <span className="homeDataLabel">Celular</span>
-                    <span className="homeDataValue">
-                      {user.cellular || <span
-                        className="homeWarn"
-                        onClick={() => navigate("/login")}
-                        style={{ cursor: "pointer" }}
-                      >
-                        Complete información
-                      </span>}
-                    </span>
-                  </li>
-
-                  <li className="homeDataItem">
-                    <span className="homeDataLabel">Edad</span>
-                    <span className="homeDataValue">
-                      {user.dateBirth ? (
-                        calcularEdad(user.dateBirth)
-                      ) : (
-                        <span
-                          className="homeWarn"
-                          onClick={() => navigate("/login")}
-                          style={{ cursor: "pointer" }}
-                        >
-                          Complete información
-                        </span>
-                      )}
-                    </span>
-                  </li>
-
-                  <li className="homeDataItem">
-                    <span className="homeDataLabel">Provincia</span>
-                    <span className="homeDataValue">
-                      {user.province || <span
-                        className="homeWarn"
-                        onClick={() => navigate("/login")}
-                        style={{ cursor: "pointer" }}
-                      >
-                        Complete información
-                      </span>}
-                    </span>
-                  </li>
-
-                  <li className="homeDataItem">
-                    <span className="homeDataLabel">Ciudad</span>
-                    <span className="homeDataValue">
-                      {user.city || <span
-                        className="homeWarn"
-                        onClick={() => navigate("/login")}
-                        style={{ cursor: "pointer" }}
-                      >
-                        Complete información
-                      </span>}
-                    </span>
-                  </li>
-
-                </ul>
-              ) : (
-                <IsLoading />
-              )}
-            </section>
-          )}
+          {activeSection === "perfil" && (user ? <MyProfile key={user.id} user={user} onUpdated={setUserLogged} /> : <IsLoading />)}
 
           {/* ===== Cursos ===== */}
           {activeSection === "cursos" && (

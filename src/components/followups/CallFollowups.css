@@ -1,0 +1,33 @@
+.idr-call-dialog { width: min(900px, calc(100% - 2rem)); max-height: min(90dvh, 880px); border: 1px solid #dbe4ef; border-radius: 14px; padding: 0; color: #172b45; background: white; }
+.idr-call-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; box-shadow: 0 18px 70px #132b4966; }
+.idr-call-dialog::backdrop { background: #1024429c; }
+.idr-call-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding: 1.15rem clamp(.9rem, 4vw, 1.7rem); background: #153969; color: white; }
+.idr-call-heading h2, .idr-call-report h2 { display: flex; gap: .55rem; align-items: center; margin: 0; }
+.idr-call-heading p, .idr-call-report > p { margin: .55rem 0; line-height: 1.5; }
+.idr-call-dialog .idr-call-close { padding: .35rem; display: grid; place-items: center; background: transparent; color: white; }
+.idr-call-body { overflow: auto; padding: 1rem clamp(.9rem, 4vw, 1.7rem); }
+.idr-call-dialog > footer { padding: .85rem clamp(.9rem, 4vw, 1.7rem); border-top: 1px solid #dbe4ef; }
+.idr-call-actions { display: flex; flex-wrap: wrap; align-items: end; justify-content: end; gap: .5rem; }
+.idr-call-dialog button, .idr-call-report button, .idr-call-open { display: inline-flex; gap: .45rem; align-items: center; justify-content: center; min-height: 2.5rem; padding: .45rem .75rem; background: white; color: #153969; border: 1px solid #b8cade; border-radius: .55rem; cursor: pointer; font: inherit; font-weight: 700; }
+.idr-call-dialog .idr-call-primary, .idr-call-report .idr-call-primary { background: #153969; border-color: #153969; color: #fff; }
+.idr-call-open { margin: .4rem 0; white-space: nowrap; }
+.idr-call-dialog button:disabled { opacity: .65; cursor: wait; }
+.idr-call-metrics, .idr-call-charts, .idr-call-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: .75rem; margin-block: .85rem 1rem; }
+.idr-call-metrics article, .idr-call-history li, .idr-call-chart, .idr-call-conversions, .idr-call-form { min-width: 0; padding: .85rem; border: 1px solid #dbe4ef; border-radius: .65rem; background: #f8faff; }
+.idr-call-metrics span, .idr-call-metrics small, .idr-call-history small { display: block; color: #486079; font-size: .83rem; }
+.idr-call-metrics strong { display: block; font-size: 1.02rem; margin-top: .25rem; }
+.idr-call-form { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 1rem; }
+.idr-call-form > :is(.idr-call-notes, p, .idr-call-actions) { grid-column: 1 / -1; }
+.idr-call-report label, .idr-call-form label { display: grid; gap: .3rem; color: #283d58; font-weight: 650; }
+.idr-call-report :is(input,select), .idr-call-form :is(input,select,textarea) { min-width: 0; width: 100%; padding: .5rem; font: inherit; font-weight: 400; border-radius: .45rem; border: 1px solid #bac8d7; background: white; }
+.idr-call-history { padding: 0; list-style: none; display: grid; gap: .65rem; }
+.idr-call-history li div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; }
+.idr-call-history time { color: #486079; font-size: .84rem; }
+.idr-call-history li p { overflow-wrap: anywhere; white-space: pre-wrap; margin: .5rem 0; }
+.idr-call-notice { color: #21603a; }
+.idr-call-charts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.idr-call-conversions { margin-top: .85rem; }
+.idr-call-table { overflow: auto; }
+.idr-call-table table { width: 100%; border-collapse: collapse; }
+.idr-call-table :is(th,td) { padding: .55rem; text-align: left; border-bottom: 1px solid #dbe4ef; }
+@media (max-width: 550px) { .idr-call-form { grid-template-columns: minmax(0,1fr); } }

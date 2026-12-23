@@ -43,25 +43,18 @@ const useAuth = () => {
       .finally(() => setIsLoading(false));
   };
 
-  const loginUser = (data) => {
+  const loginUser = async (credentials) => {
     setIsLoading(true);
-    const url = `${urlBase}/users/login`;
-    axios
-      .post(url, data)
-      .then((res) => {
-        // setUserLogged(res.data);
-        localStorage.setItem("token", res.data.token);
-        localStorage.setItem("idrmind.session.lastActivity", String(Date.now()));
-        // localStorage.setItem("user", JSON.stringify(res.data.user));
-        // navigate("/");
-      })
-      .catch((err) => {
-        setError(err);
-        console.log(err)
-        localStorage.removeItem("token");
-        // localStorage.removeItem("user");
-      })
-      .finally(() => setIsLoading(false));
+    setError(undefined);
+    try {
+      const { data } = await axios.post(`${urlBase}/users/login`, credentials);
+      return data;
+    } catch (err) {
+      setError(err);
+      return null;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const loggedUser = async (onError) => {

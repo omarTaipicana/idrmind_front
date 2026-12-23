@@ -1,9 +1,8 @@
+import CallDashboard from "../components/followups/CallDashboard";
 import { LuLayoutDashboard, LuClipboardList, LuCreditCard, LuPhone, LuBrain } from "react-icons/lu";
 import ModuleSections from "../components/shared/ModuleSections";
 import React, { useEffect, useState } from "react";
 import {
-  BarChart,
-  Bar,
   PieChart,
   Pie,
   Cell,
@@ -23,21 +22,9 @@ import CustomLabel from "../components/Home/CustomLabel";
 import PsychometricDashboard from "../components/PsychometricDashboard";
 
 const Dashboard = () => {
-  const [courses, getCourses] = useCrud();
-
   const [inscripcionDashboard, getInscipcionDashboard, , , , , isLoading] =
     useCrud();
   const [pagoDashboard, getPagoDashboard, , , , , isLoading2] = useCrud();
-  const [
-    inscripcionDashboardObservacion,
-    getInscipcionDashboardObservacion,
-    ,
-    ,
-    ,
-    ,
-    isLoading3,
-  ] = useCrud();
-
   const { pages, permissions } = useOutletContext();
   const has = (code) => pages.principal || permissions.includes(code);
   const canReadEnrollments = has("enrollments.read");
@@ -57,12 +44,6 @@ const Dashboard = () => {
   const [fechaDesde, setFechaDesde] = useState("");
   const [fechaHasta, setFechaHasta] = useState("");
 
-  const [usuarioEdicion, setusUarioEdicion] = useState("todos");
-  const [cursoFiltroObservaciones, setCursoFiltroObservaciones] =
-    useState("todos");
-  const [fechaDesdeObservaciones, setFechaDesdeObservaciones] = useState("");
-  const [fechaHastaObservaciones, setFechaHastaObservaciones] = useState("");
-
   const [verificadoFiltro, setVerificadoFiltro] = useState("todos");
   const [cursoFiltro, setCursoFiltro] = useState("todos");
   const [fechaDesdePagos, setFechaDesdePagos] = useState("");
@@ -73,12 +54,6 @@ const Dashboard = () => {
   const [fechaHastaInscripciones, setFechaHastaInscripciones] = useState("");
 
 
-  const PATH_COURSES = "/courses";
-
-  useEffect(() => {
-    if (activeSection === "calificaciones" && canReadEnrollments) getCourses(PATH_COURSES);
-  }, [activeSection, canReadEnrollments]);
-
   useEffect(() => {
     if (!canReadEnrollments || !["resumen", "inscripciones"].includes(activeSection)) return;
     const controller = new AbortController();
@@ -88,23 +63,6 @@ const Dashboard = () => {
     );
     return () => controller.abort();
   }, [activeSection, canReadEnrollments, fechaDesdeInscripciones, fechaHastaInscripciones, cursoFiltroInscripciones]);
-
-  useEffect(() => {
-    if (!canReadEnrollments || activeSection !== "calificaciones") return;
-    const controller = new AbortController();
-    getInscipcionDashboardObservacion(
-      `/inscripcion_dashboard_observacion?desde=${fechaDesdeObservaciones}&hasta=${fechaHastaObservaciones}&curso=${cursoFiltroObservaciones}&usuarioEdicion=${usuarioEdicion}`,
-      { signal: controller.signal }
-    );
-    return () => controller.abort();
-  }, [
-    activeSection,
-    canReadEnrollments,
-    fechaDesdeObservaciones,
-    fechaHastaObservaciones,
-    cursoFiltroObservaciones,
-    usuarioEdicion,
-  ]);
 
   useEffect(() => {
     if (!canReadPayments || !["resumen", "pagos"].includes(activeSection)) return;
@@ -504,186 +462,8 @@ const Dashboard = () => {
         );
       }
 
-      case "calificaciones": {
-        const observacionesPorDiaChart = (
-          inscripcionDashboardObservacion?.observacionesPorDiaOrdenado || []
-        ).map((o) => ({
-          fecha: o.cantidad.fecha,
-          cantidad: o.cantidad.cantidad,
-        }));
-
-        const observacionesPorFranjaChart = (
-          inscripcionDashboardObservacion?.observacionesPorFranjaHoraria || []
-        ).map((f) => ({
-          label: f.label,
-          value: f.value,
-        }));
-
-        const observacionesPorUsuarioChart = (
-          inscripcionDashboardObservacion?.observacionesPorUsuario || []
-        ).map((u) => ({
-          usuario: u.usuario,
-          cantidad: u.cantidad,
-        }));
-
-        const totalObservaciones =
-          inscripcionDashboardObservacion?.totalObservaciones || 0;
-
-        const usuariosUnicos =
-          inscripcionDashboardObservacion?.observacionesPorUsuario?.map(
-            (u) => u.usuario
-          ) || [];
-
-        return (
-          <section className="secCard dashCard">
-            <div className="secCardHeader">
-              <h2 className="secTitle">📝 Llamadas</h2>
-            </div>
-
-            <div className="secFilters dashFilters">
-              <div className="secInputGroup">
-                <label className="dashLabel">Filtrar por curso:</label>
-                <select
-                  className="secInput"
-                  value={cursoFiltroObservaciones}
-                  onChange={(e) => setCursoFiltroObservaciones(e.target.value)}
-                >
-                  <option value="todos">Todos</option>
-                  {courses?.map((c) => (
-                    <option key={c.id} value={c.sigla}>
-                      {c.sigla}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="secInputGroup">
-                <label className="dashLabel">Usuario edición:</label>
-                <select
-                  className="secInput"
-                  value={usuarioEdicion}
-                  onChange={(e) => setusUarioEdicion(e.target.value)}
-                >
-                  <option value="todos">Todos</option>
-                  {usuariosUnicos.map((u, index) => (
-                    <option key={index} value={u}>
-                      {u}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="secInputGroup">
-                <label className="dashLabel">Desde:</label>
-                <input
-                  className="secInput"
-                  type="date"
-                  value={fechaDesdeObservaciones}
-                  onChange={(e) => setFechaDesdeObservaciones(e.target.value)}
-                />
-              </div>
-
-              <div className="secInputGroup">
-                <label className="dashLabel">Hasta:</label>
-                <input
-                  className="secInput"
-                  type="date"
-                  value={fechaHastaObservaciones}
-                  onChange={(e) => setFechaHastaObservaciones(e.target.value)}
-                />
-              </div>
-
-              <button
-                className="secBtnDanger"
-                type="button"
-                onClick={() => {
-                  setusUarioEdicion("todos");
-                  setCursoFiltroObservaciones("todos");
-                  setFechaDesdeObservaciones("");
-                  setFechaHastaObservaciones("");
-                }}
-              >
-                ❌ Eliminar filtros
-              </button>
-            </div>
-
-            <div className="dashSummaryGrid">
-              <div className="dashSummaryCard">
-                <h3>Total de observaciones</h3>
-                <p className="dashBigNumber">{totalObservaciones}</p>
-              </div>
-            </div>
-
-            <div className="dashChartBox">
-              <h4 className="dashChartTitle">Evolutivo diario de observaciones</h4>
-              <ResponsiveContainer width="100%" height={280}>
-                <LineChart
-                  data={observacionesPorDiaChart}
-                  margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="fecha" />
-                  <YAxis />
-                  <Tooltip />
-                  <Line
-                    type="monotone"
-                    dataKey="cantidad"
-                    stroke="#0f2a63"
-                    strokeWidth={2}
-                    dot={{ r: 4 }}
-                  />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className="dashChartBox">
-              <h4 className="dashChartTitle">Franja horaria de observaciones</h4>
-              <ResponsiveContainer width="100%" height={280}>
-                <PieChart>
-                  <Pie
-                    data={observacionesPorFranjaChart}
-                    dataKey="value"
-                    nameKey="label"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={90}
-                    label
-                  >
-                    {observacionesPorFranjaChart.map((entry, index) => (
-                      <Cell
-                        key={index}
-                        fill={
-                          [
-                            "#0f2a63",
-                            "#1b326b",
-                            "#ffb703",
-                            "#00a8e8",
-                            "#1de9b6",
-                            "#ff7c43",
-                          ][index % 6]
-                        }
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-
-            <div className="dashChartBox">
-              <h4 className="dashChartTitle">Observaciones por usuario edición</h4>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={observacionesPorUsuarioChart}>
-                  <XAxis dataKey="usuario" />
-                  <YAxis />
-                  <Tooltip />
-                  <Bar dataKey="cantidad" fill="#0f2a63" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </section>
-        );
-      }
+      case "calificaciones":
+        return <CallDashboard />;
 
       case "progreso":
         return <PsychometricDashboard canManage={has("psychometric.manage")} canDelete={pages.principal} />;
@@ -695,7 +475,7 @@ const Dashboard = () => {
 
   return (
     <div className="secPage dashPage">
-      {(isLoading || isLoading2 || isLoading3) && (
+      {(isLoading || isLoading2) && (
         <div className="dashLoadingNote" aria-hidden="true" />
       )}
 
