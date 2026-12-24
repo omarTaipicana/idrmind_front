@@ -1,3 +1,4 @@
+import { usePreferences, useTranslation } from "../preferences/Preferences";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -11,9 +12,13 @@ const states = {
   completada:"Completado",
   anulada:"Anulado",
 };
-const date = new Intl.DateTimeFormat("es-EC",{dateStyle:"medium",timeZone:"America/Guayaquil"});
 
 export default function MyDiagnostics() {
+  const t = useTranslation();
+  const { language } = usePreferences();
+  const date = new Intl.DateTimeFormat(language === "es" ? "es-EC" : language, {
+    dateStyle: "medium", timeZone: "America/Guayaquil",
+  });
   const [page,setPage] = useState(1);
   const [retry,setRetry] = useState(0);
   const [data,setData] = useState(null);
@@ -34,23 +39,23 @@ export default function MyDiagnostics() {
   },[page,retry]);
 
   return <section className="homeCard">
-    <div className="homeCardHeader"><h2 className="homeTitle">Mis diagnósticos</h2></div>
-    {error ? <><p role="alert">{error}</p><button type="button" onClick={()=>setRetry(value=>value+1)}>Reintentar</button></> :
-      !data ? <p role="status">Cargando diagnósticos…</p> :
-      data.items.length===0 ? <p>{page===1 ? "Todavía no tienes diagnósticos registrados." : "No hay diagnósticos en esta página."}</p> :
+    <div className="homeCardHeader"><h2 className="homeTitle">{t("Mis diagnósticos")}</h2></div>
+    {error ? <><p role="alert">{t(error)}</p><button type="button" onClick={()=>setRetry(value=>value+1)}>{t("Reintentar")}</button></> :
+      !data ? <p role="status">{t("Cargando diagnósticos…")}</p> :
+      data.items.length===0 ? <p>{t(page===1 ? "Todavía no tienes diagnósticos registrados." : "No hay diagnósticos en esta página.")}</p> :
       <ul className="homeDataGrid">{data.items.map(item=><li className="homeDataItem" key={item.id}>
-        <span className="homeDataLabel">Diagnóstico {item.numeroEvaluacion}</span>
-        <strong className="homeDataValue">{item.testName || "Diagnóstico psicométrico"}</strong>
-        <p><strong>Estado:</strong> {states[item.estado] || "Estado por confirmar"}</p>
-        {item.fechaFinalizacion && <p>Completado el {date.format(new Date(item.fechaFinalizacion))}</p>}
-        {item.resultStatus==="pending_authorization" && <p>Resultado pendiente de pago o autorización.</p>}
-        {item.resultStatus==="pending_release" && <p>Pago o autorización confirmado. Resultado pendiente de liberación.</p>}
-        {item.resultStatus==="available" && <Link to={`/home/diagnosticos/${encodeURIComponent(item.id)}`}>Ver resultado</Link>}
+        <span className="homeDataLabel">{t("Diagnóstico {number}", {number: item.numeroEvaluacion})}</span>
+        <strong className="homeDataValue">{item.testName || t("Diagnóstico psicométrico")}</strong>
+        <p><strong>{t("Estado")}:</strong> {t(states[item.estado] || "Estado por confirmar")}</p>
+        {item.fechaFinalizacion && <p>{t("Completado el {date}", {date: date.format(new Date(item.fechaFinalizacion))})}</p>}
+        {item.resultStatus==="pending_authorization" && <p>{t("Resultado pendiente de pago o autorización.")}</p>}
+        {item.resultStatus==="pending_release" && <p>{t("Pago o autorización confirmado. Resultado pendiente de liberación.")}</p>}
+        {item.resultStatus==="available" && <Link to={`/home/diagnosticos/${encodeURIComponent(item.id)}`}>{t("Ver resultado")}</Link>}
       </li>)}</ul>}
-    {data && (page>1||data.hasMore) && <nav aria-label="Páginas de diagnósticos">
-      <button type="button" onClick={()=>setPage(page-1)} disabled={page===1}>Anterior</button>
-      <span> Página {page} </span>
-      <button type="button" onClick={()=>setPage(page+1)} disabled={!data.hasMore}>Siguiente</button>
+    {data && (page>1||data.hasMore) && <nav aria-label={t("Páginas de diagnósticos")}>
+      <button type="button" onClick={()=>setPage(page-1)} disabled={page===1}>{t("Anterior")}</button>
+      <span> {t("Página {number}", {number: page})} </span>
+      <button type="button" onClick={()=>setPage(page+1)} disabled={!data.hasMore}>{t("Siguiente")}</button>
     </nav>}
   </section>;
 }

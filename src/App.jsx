@@ -207,7 +207,7 @@ const App = () => {
       ================================================= */}
 
       {showHeader && <PrincipalHeader />}
-      {isStandalonePublicPage && <div className="idr-standalone-preferences"><PreferenceControls /></div>}
+      {isStandalonePublicPage && !location.pathname.startsWith("/test-psicotecnico/") && <div className="idr-standalone-preferences"><PreferenceControls /></div>}
 
       {/* =================================================
           CONTENIDO PRINCIPAL

@@ -524,7 +524,7 @@ const LandingPage = () => {
           onClick={() => setServicesOpen((v) => !v)}
           aria-expanded={servicesOpen}
         >
-          Servicios ▾
+          {t("Servicios")} ▾
         </button>
         {servicesOpen && (
           <div className="lp-mobile-submenu">
@@ -555,7 +555,7 @@ const LandingPage = () => {
         <button onClick={() => scrollToSection(nosotrosRef)}>{t("Nosotros")}</button>
         <button onClick={() => scrollToSection(aliadosRef)}>{t("Alianzas")}</button>
         <button onClick={() => scrollToSection(trayectoriaRef)}>
-          Trayectoria y confianza
+          {t("Trayectoria y confianza")}
         </button>
         <button onClick={() => scrollToSection(contactoRef)}>
           {t("Contáctanos")}
@@ -601,20 +601,15 @@ const LandingPage = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
           >
-            Transformamos el Talento en Productividad
+            {t("Transformamos el Talento en Productividad")}
           </motion.h1>
 
           <p>
-            A través de <strong>Proyecto Pensar</strong>, ofrecemos diagnóstico
-            psicotécnico integrales que permiten identificar habilidades,
-            competencias, estilos de comportamiento y oportunidades de mejora
-            del talento humano. Transformamos los resultados en información
-            estratégica para que las empresas puedan{" "}
+            {t("A través de")} <strong>Proyecto Pensar</strong>{t(", ofrecemos diagnóstico psicotécnico integrales que permiten identificar habilidades, competencias, estilos de comportamiento y oportunidades de mejora del talento humano. Transformamos los resultados en información estratégica para que las empresas puedan")}{" "}
             <strong>
-              tomar decisiones fundamentadas, fortalecer sus equipos, optimizar
-              el desempeño y mejorar la productividad organizacional
+              {t("tomar decisiones fundamentadas, fortalecer sus equipos, optimizar el desempeño y mejorar la productividad organizacional")}
             </strong>
-            , impulsando el crecimiento personal y empresarial.
+            {t(", impulsando el crecimiento personal y empresarial.")}
           </p>
 
           <a
@@ -637,7 +632,7 @@ const LandingPage = () => {
               <button type="button" className="lp-hero-video__close" aria-label="Cerrar video"
                 onClick={() => setHeroVideoPlaying(false)}><FaTimes aria-hidden="true" /></button>
               <a className="lp-hero-video__external" href="https://youtu.be/vcNoEU2jl9E"
-                target="_blank" rel="noopener noreferrer">Ver en YouTube</a>
+                target="_blank" rel="noopener noreferrer">{t("Ver en YouTube")}</a>
             </>
           ) : (
             <button type="button" className="lp-hero-video__poster"
@@ -645,7 +640,7 @@ const LandingPage = () => {
               onClick={() => setHeroVideoPlaying(true)}>
               <img src="/images/IMG-20240801-WA0001.jpg" alt="Logo iDr.Mind." />
               <span className="lp-hero-video__play" aria-hidden="true"><FaPlay /></span>
-              <span className="lp-hero-video__label">Ver video</span>
+              <span className="lp-hero-video__label">{t("Ver video")}</span>
             </button>
           )}
         </motion.div>
@@ -653,10 +648,10 @@ const LandingPage = () => {
 
       <section className="pensar-section" ref={pensarRef} id="proyecto-pensar">
         <div className="pensar-section__heading">
-          <span>Diagnóstico Psicotécnico</span>
+          <span>{t("Diagnóstico Psicotécnico")}</span>
           <h2>Proyecto Pensar</h2>
           <p>
-            Conoce tus habilidades, fortalezas y oportunidades de desarrollo.
+            {t("Conoce tus habilidades, fortalezas y oportunidades de desarrollo.")}
           </p>
         </div>
         <div className="proyecto-pensar">
@@ -687,28 +682,26 @@ const LandingPage = () => {
 
             <div className="proyecto-pensar__information">
               <span className="proyecto-pensar__badge">
-                Diagnóstico de Habilidades Blandas
+                {t("Diagnóstico de Habilidades Blandas")}
               </span>
 
               <h3 className="proyecto-pensar__title">
-                Descubre cómo piensas,
-                <span> aprendes y trabajas</span>
+                {t("Descubre cómo piensas,")}
+                <span> {t("aprendes y trabajas")}</span>
               </h3>
 
               <p className="proyecto-pensar__description">
-                Realiza nuestro test de habilidades blandas y obtén una visión
-                más clara de tus fortalezas, tu estilo de comunicación y tu
-                forma de relacionarte con los demás.
+                {t("Realiza nuestro test de habilidades blandas y obtén una visión más clara de tus fortalezas, tu estilo de comunicación y tu forma de relacionarte con los demás.")}
               </p>
 
               <div className="proyecto-pensar__skills">
-                <span>🎯 Persistencia</span>
-                <span>💬 Comunicación</span>
-                <span>🧠 Tipo de cerebro</span>
-                <span>📚 Forma de aprendizaje</span>
-                <span>🤝 Negociación</span>
-                <span>👥 Trabajo en equipo</span>
-                <span>📈 Índice de productividad</span>
+                <span>🎯 {t("Persistencia")}</span>
+                <span>💬 {t("Comunicación")}</span>
+                <span>🧠 {t("Tipo de cerebro")}</span>
+                <span>📚 {t("Forma de aprendizaje")}</span>
+                <span>🤝 {t("Negociación")}</span>
+                <span>👥 {t("Trabajo en equipo")}</span>
+                <span>📈 {t("Índice de productividad")}</span>
               </div>
 
               <button
@@ -716,13 +709,12 @@ const LandingPage = () => {
                 className="proyecto-pensar__button"
                 onClick={() => navigate("/proyectopensar")}
               >
-                <span>Realizar test ahora</span>
+                <span>{t("Realizar test ahora")}</span>
                 <strong>→</strong>
               </button>
 
               <p className="proyecto-pensar__notice">
-                Un diagnóstico diseñado para conocerte mejor y potenciar tu
-                desarrollo personal y profesional.
+                {t("Un diagnóstico diseñado para conocerte mejor y potenciar tu desarrollo personal y profesional.")}
               </p>
             </div>
           </div>
@@ -736,7 +728,7 @@ const LandingPage = () => {
         className="cursos"
         ref={cursosRef}
       >
-        <h2 className="nosotros-title">Nuestros Cursos</h2>
+        <h2 className="nosotros-title">{t("Nuestros Cursos")}</h2>
 
         <div className="curso_lista">
           {(courses || [])
@@ -756,7 +748,7 @@ const LandingPage = () => {
                   />
                   <div className="curso_card_overlay">
                     <button type="button" className="curso_btn">
-                      VER CURSO
+                      {t("VER CURSO")}
                     </button>
                   </div>
                 </div>
@@ -774,27 +766,18 @@ const LandingPage = () => {
       >
         <div className="nosotros-inner">
           <div className="nosotros-header">
-            <h2 className="nosotros-title">¿Por qué elegir a iDr. Mind.?</h2>
+            <h2 className="nosotros-title">{t("¿Por qué elegir a iDr. Mind.?")}</h2>
           </div>
 
           <div className="nosotros-content">
             <p>
-              Somos especialistas en ofrecer capacitaciones integrales avaladas
-              por el Ministerio de Trabajo, que impulsan el desarrollo de
-              Habilidades Blandas, Técnicas y Emocionales. Nuestro método diseña
-              soluciones a la medida para maximizar la productividad y fomentar
-              la mejora continua con nuestras modalidades presencial,
-              semipresencial y virtual. Somos reconocidos por nuestro compromiso
-              con la excelencia, ayudamos a transformar el talento humano en el
-              motor clave para el éxito empresarial. ¡Pensamos positivo y
-              actuamos para avanzar juntos!
+              {t("Somos especialistas en ofrecer capacitaciones integrales avaladas por el Ministerio de Trabajo, que impulsan el desarrollo de Habilidades Blandas, Técnicas y Emocionales. Nuestro método diseña soluciones a la medida para maximizar la productividad y fomentar la mejora continua con nuestras modalidades presencial, semipresencial y virtual. Somos reconocidos por nuestro compromiso con la excelencia, ayudamos a transformar el talento humano en el motor clave para el éxito empresarial. ¡Pensamos positivo y actuamos para avanzar juntos!")}
             </p>
             <br />
             <div ref={avalRef} className="lp-aval" id="aval-ministerial">
               <h3>{t("Aval Ministerial")}</h3>
               <p>
-                Conoce nuestro enfoque de formación y capacitaciones avaladas
-                por el Ministerio del Trabajo.
+                {t("Conoce nuestro enfoque de formación y capacitaciones avaladas por el Ministerio del Trabajo.")}
               </p>
               <img
                 className="img_mdt"
@@ -807,12 +790,9 @@ const LandingPage = () => {
 
         <div className="mvv-section">
           <div className="mvv-card">
-            <h3 className="mvv-title">¡Empieza Tu Formación Hoy Mismo!</h3>
+            <h3 className="mvv-title">{t("¡Empieza Tu Formación Hoy Mismo!")}</h3>
             <p className="mvv-text">
-              No te pierdas la oportunidad de mejorar tus Habilidades Blandas y
-              avanzar con nuestros cursos especializados. Regístrate ahora y
-              accede a una formación de calidad que te ayudará a sobresalir en
-              tu campo.
+              {t("No te pierdas la oportunidad de mejorar tus Habilidades Blandas y avanzar con nuestros cursos especializados. Regístrate ahora y accede a una formación de calidad que te ayudará a sobresalir en tu campo.")}
             </p>
           </div>
         </div>
@@ -826,10 +806,9 @@ const LandingPage = () => {
         ref={serviciosRef}
       >
         <div className="servicios_header">
-          <h2 className="servicios-title">Servicios iDr. Mind.</h2>
+          <h2 className="servicios-title">{t("Servicios iDr. Mind.")}</h2>
           <p>
-            Soluciones diseñadas para acompañar el crecimiento personal,
-            empresarial y académico.
+            {t("Soluciones diseñadas para acompañar el crecimiento personal, empresarial y académico.")}
           </p>
         </div>
 
@@ -846,12 +825,10 @@ const LandingPage = () => {
             <h3>IPEL</h3>
 
             <p>
-              Somos especialistas en detectar pérdidas invisibles de
-              productividad relacionadas con el comportamiento personal que
-              afecta la rentabilidad empresarial.
+              {t("Somos especialistas en detectar pérdidas invisibles de productividad relacionadas con el comportamiento personal que afecta la rentabilidad empresarial.")}
             </p>
 
-            <span className="servicio_link">Ver más →</span>
+            <span className="servicio_link">{t("Ver más →")}</span>
           </div>
 
           <div
@@ -864,11 +841,9 @@ const LandingPage = () => {
             </div>
             <h3>IPP </h3>
             <p>
-              Evalúa hábitos, conducta e inteligencia emocional para detectar
-              fortalezas y oportunidades de mejora que impulsen la productividad
-              y el desempeño personal.{" "}
+              {t("Evalúa hábitos, conducta e inteligencia emocional para detectar fortalezas y oportunidades de mejora que impulsen la productividad y el desempeño personal.")}{" "}
             </p>
-            <span className="servicio_link">Ver más →</span>
+            <span className="servicio_link">{t("Ver más →")}</span>
           </div>
 
           <div
@@ -879,13 +854,11 @@ const LandingPage = () => {
             <div className="servicio_logo">
               <img src={`/images/cap.jpeg`} alt={`Servicio Capacitaciones`} />
             </div>
-            <h3>CAPACITACIONES</h3>
+            <h3>{t("CAPACITACIONES")}</h3>
             <p>
-              Capacitaciones empresariales enfocadas en productividad,
-              liderazgo, habilidades blandas e inteligencia emocional para
-              fortalecer equipos y mejorar resultados.
+              {t("Capacitaciones empresariales enfocadas en productividad, liderazgo, habilidades blandas e inteligencia emocional para fortalecer equipos y mejorar resultados.")}
             </p>
-            <span className="servicio_link">Ver más →</span>
+            <span className="servicio_link">{t("Ver más →")}</span>
           </div>
 
           <div
@@ -896,13 +869,11 @@ const LandingPage = () => {
             <div className="servicio_logo">
               <img src={`/images/sis_ev.jpeg`} alt={`sistema_evaluación`} />
             </div>
-            <h3>SISTEMA DE EVALUACIÓN </h3>
+            <h3>{t("SISTEMA DE EVALUACIÓN")} </h3>
             <p>
-              Descubre tus habilidades blandas, fortalezas y áreas de mejora
-              mediante una evaluación estratégica diseñada para impulsar tu
-              crecimiento personal y profesional.{" "}
+              {t("Descubre tus habilidades blandas, fortalezas y áreas de mejora mediante una evaluación estratégica diseñada para impulsar tu crecimiento personal y profesional.")}{" "}
             </p>
-            <span className="servicio_link">Ver más →</span>
+            <span className="servicio_link">{t("Ver más →")}</span>
           </div>
 
           <div
@@ -913,13 +884,11 @@ const LandingPage = () => {
             <div className="servicio_logo">
               <img src={`/images/membr.jpeg`} alt={`Servicio Coach`} />
             </div>
-            <h3>MEMBRESÍAS </h3>
+            <h3>{t("MEMBRESÍAS")} </h3>
             <p>
-              Convierte tus contactos y conexiones estratégicas en nuevas
-              oportunidades de crecimiento e ingresos, promoviendo soluciones
-              empresariales de alto valor.
+              {t("Convierte tus contactos y conexiones estratégicas en nuevas oportunidades de crecimiento e ingresos, promoviendo soluciones empresariales de alto valor.")}
             </p>
-            <span className="servicio_link">Ver más →</span>
+            <span className="servicio_link">{t("Ver más →")}</span>
           </div>
 
           <div
@@ -933,24 +902,21 @@ const LandingPage = () => {
                 alt={`Servicio MENTORIAS`}
               />
             </div>
-            <h3>FRANQUICIAS </h3>
+            <h3>{t("FRANQUICIAS")} </h3>
             <p>
-              Representa la metodología de iDr. Mind. en tu país y lidera una
-              nueva generación de soluciones enfocadas en productividad,
-              análisis humano y transformación empresarial.
+              {t("Representa la metodología de iDr. Mind. en tu país y lidera una nueva generación de soluciones enfocadas en productividad, análisis humano y transformación empresarial.")}
             </p>
-            <span className="servicio_link">Ver más →</span>
+            <span className="servicio_link">{t("Ver más →")}</span>
           </div>
         </div>
       </motion.section>
 
       <section className="lp-logos-section" ref={aliadosRef} id="alianzas">
         <div className="lp-section-intro">
-          <span>Construimos oportunidades juntos</span>
-          <h2>Alianzas estratégicas</h2>
+          <span>{t("Construimos oportunidades juntos")}</span>
+          <h2>{t("Alianzas estratégicas")}</h2>
           <p>
-            Organizaciones con las que construimos conexiones y oportunidades de
-            colaboración.
+            {t("Organizaciones con las que construimos conexiones y oportunidades de colaboración.")}
           </p>
         </div>
         <div className="lp-logo-grid">
@@ -962,11 +928,10 @@ const LandingPage = () => {
         </div>
         <div className="lp-collaboration">
           <div className="lp-collaboration__intro">
-            <span>Conectemos capacidades</span>
-            <h3>Trabaja con nosotros</h3>
+            <span>{t("Conectemos capacidades")}</span>
+            <h3>{t("Trabaja con nosotros")}</h3>
             <p>
-              ¿Representas una empresa, institución o proyecto? Cuéntanos cómo
-              podemos colaborar.
+              {t("¿Representas una empresa, institución o proyecto? Cuéntanos cómo podemos colaborar.")}
             </p>
           </div>
           <form
@@ -975,7 +940,7 @@ const LandingPage = () => {
           >
             <div className="lp-form-pair">
               <label>
-                Nombre completo *
+                {t("Nombre completo *")}
                 <input
                   required
                   maxLength={120}
@@ -986,7 +951,7 @@ const LandingPage = () => {
                 />
               </label>
               <label>
-                Correo electrónico *
+                {t("Correo electrónico *")}
                 <input
                   required
                   type="email"
@@ -1000,7 +965,7 @@ const LandingPage = () => {
             </div>
             <div className="lp-form-pair">
               <label>
-                Empresa o institución *
+                {t("Empresa o institución *")}
                 <input
                   required
                   maxLength={160}
@@ -1011,7 +976,7 @@ const LandingPage = () => {
                 />
               </label>
               <label>
-                Teléfono{" "}
+                {t("Teléfono")}{" "}
                 <input
                   type="tel"
                   maxLength={35}
@@ -1023,22 +988,22 @@ const LandingPage = () => {
               </label>
             </div>
             <label>
-              Tipo de colaboración *
+              {t("Tipo de colaboración *")}
               <select
                 required
                 value={collab.tipo}
                 onChange={(e) => setCollab({ ...collab, tipo: e.target.value })}
               >
-                <option value="">Selecciona una opción</option>
-                <option>Alianza estratégica</option>
-                <option>Capacitación</option>
-                <option>Servicios empresariales</option>
-                <option>Propuesta institucional</option>
-                <option>Otra colaboración</option>
+                <option value="">{t("Selecciona una opción")}</option>
+                <option>{t("Alianza estratégica")}</option>
+                <option>{t("Capacitación")}</option>
+                <option>{t("Servicios empresariales")}</option>
+                <option>{t("Propuesta institucional")}</option>
+                <option>{t("Otra colaboración")}</option>
               </select>
             </label>
             <label>
-              Cuéntanos tu propuesta *
+              {t("Cuéntanos tu propuesta *")}
               <textarea
                 required
                 rows={4}
@@ -1081,11 +1046,10 @@ const LandingPage = () => {
         id="trayectoria"
       >
         <div className="lp-section-intro">
-          <span>Experiencia que genera confianza</span>
-          <h2>Trayectoria y confianza</h2>
+          <span>{t("Experiencia que genera confianza")}</span>
+          <h2>{t("Trayectoria y confianza")}</h2>
           <p>
-            Instituciones y organizaciones que forman parte de nuestra
-            trayectoria.
+            {t("Instituciones y organizaciones que forman parte de nuestra trayectoria.")}
           </p>
         </div>
         <div className="lp-logo-grid">
@@ -1107,8 +1071,7 @@ const LandingPage = () => {
         <section className="contacto_text">
           <h3>{t("Contáctanos")}</h3>
           <p>
-            Si tienes alguna consulta o necesitas información adicional sobre
-            nuestros cursos y servicios, no dudes en escribirnos o llamarnos.
+            {t("Si tienes alguna consulta o necesitas información adicional sobre nuestros cursos y servicios, no dudes en escribirnos o llamarnos.")}
           </p>
 
           <article>
@@ -1178,11 +1141,11 @@ const LandingPage = () => {
         </section>
 
         <form onSubmit={handleSubmit(submit)} className="formulario_landing">
-          <h2 className="formulario_titulo">¡ Déjanos tu comentario !</h2>
+          <h2 className="formulario_titulo">{t("¡ Déjanos tu comentario !")}</h2>
 
           <input
             type="text"
-            placeholder="Nombres"
+            placeholder={t("Nombres")}
             required
             {...register("nombres")}
           />
@@ -1201,14 +1164,14 @@ const LandingPage = () => {
             {...register("mensaje")}
           />
 
-          <button type="submit">📩 Enviar mensaje</button>
+          <button type="submit">📩 {t("Enviar mensaje")}</button>
         </form>
       </motion.section>
 
       <footer className="footer">
         <div className="footer-inner">
           <div className="footer-left">
-            <h4 className="footer-section-title">Menú</h4>
+            <h4 className="footer-section-title">{t("Menú")}</h4>
             <nav className="footer-menu">
               <button
                 type="button"
@@ -1236,7 +1199,7 @@ const LandingPage = () => {
                 className="footer-link"
                 onClick={() => scrollToSection(contactoRef)}
               >
-                Contactos
+                {t("Contactos")}
               </button>
               <button
                 type="button"
@@ -1250,7 +1213,7 @@ const LandingPage = () => {
 
           <div className="footer-middle">
             <h4 className="footer-section-title footer-social-title mobile_none">
-              ¡Síguenos!
+              {t("¡Síguenos!")}
             </h4>
             <div className="footer-social mobile_none">
               <a
@@ -1279,7 +1242,7 @@ const LandingPage = () => {
 
           <div className="footer-right">
             <div className="footer-block mobile_none">
-              <h4 className="footer-section-title">¡Escríbenos!</h4>
+              <h4 className="footer-section-title">{t("¡Escríbenos!")}</h4>
             </div>
 
             <a
@@ -1301,14 +1264,14 @@ const LandingPage = () => {
             </a>
 
             <div className="footer-block">
-              <h4 className="footer-section-title">Plataforma educativa</h4>
+              <h4 className="footer-section-title">{t("Plataforma educativa")}</h4>
               <a
                 href="https://aulavirtual.idrmind.com/my/courses.php"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-text-link"
               >
-                Accede a nuestra plataforma educativa
+                {t("Accede a nuestra plataforma educativa")}
               </a>
             </div>
           </div>

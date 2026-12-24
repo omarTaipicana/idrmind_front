@@ -256,3 +256,101 @@ html[data-idr-theme="dark"] {
 [data-idr-theme="dark"] .idr-app :is(.idr-profile-header h1, .idr-profile-details dd) { color: var(--pref-text); }
 [data-idr-theme="dark"] .idr-app .idr-profile-details dt { color: var(--pref-muted); }
 [data-idr-theme="dark"] .idr-app .recharts-cartesian-axis-tick-value { fill: var(--pref-muted); }
+
+[data-idr-theme="dark"] .idr-app :is(.psychometric-test, .psychometric-identity, .pensar-register, .certificate-payment) {
+  background: var(--pref-canvas);
+  color: var(--pref-text);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .psychometric-test__status, .psychometric-test__sidebar, .psychometric-test__content, .psychometric-question,
+  .psychometric-modal__card, .psychometric-test-error__card, .psychometric-identity__card,
+  .psychometric-identity__information > div, .certificate-panel, .isLoadingCard
+) {
+  background: var(--pref-surface);
+  color: var(--pref-text);
+  border-color: var(--pref-stroke);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .psychometric-test__section-item, .psychometric-question__option, .psychometric-question__scale-option,
+  .psychometric-question__numeric-option, .psychometric-identity__participant, .psychometric-identity__privacy,
+  .psychometric-test__instructions
+) {
+  background: var(--pref-raised);
+  color: var(--pref-text);
+  border-color: var(--pref-stroke);
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .psychometric-test__section-item--active, .psychometric-question__option--selected,
+  .psychometric-question__scale-option--selected, .psychometric-question__numeric-option--selected
+) {
+  background: #294d76;
+  border-color: #80b9ec;
+}
+
+[data-idr-theme="dark"] .idr-app :is(
+  .psychometric-test__status strong, .psychometric-test__sidebar h2, .psychometric-test__section-item strong,
+  .psychometric-test__section-header h2, .psychometric-question__header h3, .psychometric-identity__header h1,
+  .psychometric-identity__participant strong, .psychometric-identity__intro h2, .isLoadingText
+) { color: var(--pref-text); }
+
+[data-idr-theme="dark"] .idr-app :is(
+  .psychometric-test__brand img, .psychometric-identity__header img, .certificate-payment-header img
+) {
+  background: #f8fafc;
+  border-radius: .6rem;
+  padding: .2rem;
+  box-sizing: border-box;
+}
+
+.idr-preferences-inline {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .45rem;
+  color: #173653;
+  font: 600 .8rem/1.4 system-ui, sans-serif;
+}
+
+.idr-preferences-inline label { display: block; color: inherit; }
+.idr-preferences-inline :is(button, select) {
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: .4rem .5rem;
+  border: 1px solid #b7cade;
+  border-radius: .5rem;
+  background: #fff;
+  color: #173653;
+  font: inherit;
+}
+
+.idr-preferences-inline select { display: block; margin-top: .2rem; cursor: pointer; }
+.idr-preferences-inline button { display: grid; place-items: center; min-width: 2.75rem; cursor: pointer; }
+.idr-preferences-inline svg { width: 1rem; height: 1rem; vertical-align: -.15em; }
+.idr-preferences-inline :focus-visible { outline: 2px solid #5caaf5; outline-offset: 2px; }
+
+.psychometric-test__header .idr-preferences-inline { color: #fff; }
+.psychometric-test__header .psychometric-test__brand { min-width: 0; }
+.psychometric-identity__header .idr-preferences-inline {
+  margin-inline-start: auto;
+}
+
+[data-idr-theme="dark"] .idr-preferences-inline { color: var(--pref-text); }
+[data-idr-theme="dark"] .idr-preferences-inline :is(button, select) {
+  background: var(--pref-raised);
+  border-color: var(--pref-stroke);
+  color: var(--pref-text);
+}
+
+@media (max-width: 770px) {
+  .psychometric-identity__header { flex-wrap: wrap; }
+  .psychometric-identity__header img { width: 64px; }
+  .psychometric-identity__header .idr-preferences-inline { flex-basis: 100%; margin-inline-start: 0; }
+}
+
+@media (max-width: 700px) {
+  .psychometric-test__header .idr-preferences-inline { align-self: stretch; }
+}

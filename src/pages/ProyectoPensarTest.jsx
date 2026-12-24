@@ -1,3 +1,5 @@
+import { translatePsychometricEnglish } from "../preferences/psychometricEnglish";
+import { PreferenceControls, usePreferences, useTranslation } from "../preferences/Preferences";
 import {
   useEffect,
   useMemo,
@@ -22,6 +24,9 @@ const API_URL =
   import.meta.env.VITE_API_URL;
 
 const ProyectoPensarTest = () => {
+  const t = useTranslation();
+  const { language } = usePreferences();
+  const questionText = value => t(language === "en" ? translatePsychometricEnglish(value) : value);
   const navigate = useNavigate();
   const { token } = useParams();
 
@@ -739,7 +744,7 @@ const ProyectoPensarTest = () => {
         return (
           <div className="psychometric-question__bipolar">
             <div className="psychometric-question__bipolar-label psychometric-question__bipolar-label--left">
-              {leftLabel}
+              {questionText(leftLabel)}
             </div>
 
             <div className="psychometric-question__scale-values">
@@ -793,7 +798,7 @@ const ProyectoPensarTest = () => {
             </div>
 
             <div className="psychometric-question__bipolar-label psychometric-question__bipolar-label--right">
-              {rightLabel}
+              {questionText(rightLabel)}
             </div>
           </div>
         );
@@ -924,7 +929,7 @@ const ProyectoPensarTest = () => {
                     />
 
                     <span>
-                      {option.texto}
+                      {questionText(option.texto)}
                     </span>
                   </label>
                 );
@@ -953,17 +958,15 @@ const ProyectoPensarTest = () => {
         return (
           <div className="psychometric-question__options">
             <p className="psychometric-question__selection-help">
-              Selecciona exactamente{" "}
+              {t("Selecciona exactamente")}{" "}
               <strong>
                 {maximumSelections}
               </strong>{" "}
-              opciones. La primera
-              seleccionada tendrá prioridad
-              1 y la segunda prioridad 2.
+              {t("opciones. La primera seleccionada tendrá prioridad 1 y la segunda prioridad 2.")}
             </p>
 
             <div className="psychometric-question__selection-status">
-              Seleccionadas:{" "}
+              {t("Seleccionadas:")}{" "}
               <strong>
                 {
                   selectedOptionIds.length
@@ -1033,7 +1036,7 @@ const ProyectoPensarTest = () => {
                     )}
 
                     <span>
-                      {option.texto}
+                      {questionText(option.texto)}
                     </span>
                   </label>
                 );
@@ -1043,12 +1046,11 @@ const ProyectoPensarTest = () => {
             {selectedOptionIds.length <
               minimumSelections && (
                 <p className="psychometric-question__validation">
-                  Debes seleccionar{" "}
+                  {t("Debes seleccionar")}{" "}
                   {
                     minimumSelections
                   }{" "}
-                  opciones para completar
-                  esta pregunta.
+                  {t("opciones para completar esta pregunta.")}
                 </p>
               )}
           </div>
@@ -1058,8 +1060,7 @@ const ProyectoPensarTest = () => {
       default:
         return (
           <div className="psychometric-question__unsupported">
-            Tipo de pregunta no
-            reconocido:{" "}
+            {t("Tipo de pregunta no reconocido:")}{" "}
             <strong>
               {
                 question.tipoRespuesta
@@ -1260,7 +1261,7 @@ const ProyectoPensarTest = () => {
       }
 
       setSectionError(
-        `Debes responder las ${pending.length} pregunta(s) pendientes antes de continuar.`
+        { message: "Debes responder las {count} pregunta(s) pendientes antes de continuar.", count: pending.length }
       );
 
       scrollToQuestion(
@@ -1456,7 +1457,8 @@ const ProyectoPensarTest = () => {
       );
 
       setFinishError(
-        `Faltan ${pendingRequiredQuestions.length} preguntas obligatorias. Revisa la sección "${firstPending.sectionName}".`
+        { message: 'Faltan {count} preguntas obligatorias. Revisa la sección "{section}".',
+          count: pendingRequiredQuestions.length, section: firstPending.sectionName }
       );
 
       scrollToQuestion(
@@ -1590,29 +1592,30 @@ const ProyectoPensarTest = () => {
     return (
       <main className="psychometric-test-error">
         <div className="psychometric-test-error__card">
+          <PreferenceControls inline />
           <img
             src="/images/test_logo.png"
             alt="Proyecto Pensar"
           />
 
           <h1>
-            No se pudo abrir el test
+            {t("No se pudo abrir el test")}
           </h1>
 
           <p>
-            {accessErrorMessage}
+            {t(accessErrorMessage)}
           </p>
 
           {accessErrorCode && (
             <small>
-              Código:{" "}
+              {t("Código:")}{" "}
               {accessErrorCode}
             </small>
           )}
 
           {accessStatus && (
             <small>
-              Estado HTTP:{" "}
+              {t("Estado HTTP:")}{" "}
               {accessStatus}
             </small>
           )}
@@ -1623,7 +1626,7 @@ const ProyectoPensarTest = () => {
               navigate("/")
             }
           >
-            Volver al inicio
+            {t("Volver al inicio")}
           </button>
         </div>
       </main>
@@ -1641,19 +1644,18 @@ const ProyectoPensarTest = () => {
     return (
       <main className="psychometric-test-error">
         <div className="psychometric-test-error__card">
+          <PreferenceControls inline />
           <img
             src="/images/test_logo.png"
             alt="Proyecto Pensar"
           />
 
           <h1>
-            Test no disponible
+            {t("Test no disponible")}
           </h1>
 
           <p>
-            No se encontraron
-            secciones o preguntas
-            configuradas.
+            {t("No se encontraron secciones o preguntas configuradas.")}
           </p>
 
           <button
@@ -1662,7 +1664,7 @@ const ProyectoPensarTest = () => {
               navigate("/")
             }
           >
-            Volver al inicio
+            {t("Volver al inicio")}
           </button>
         </div>
       </main>
@@ -1726,7 +1728,7 @@ const ProyectoPensarTest = () => {
           setShowFinishModal(false)
         }
         disabled={isFinishing}
-        aria-label="Cerrar"
+        aria-label={t("Cerrar")}
       >
         ×
       </button>
@@ -1747,13 +1749,11 @@ const ProyectoPensarTest = () => {
       </span>
 
       <h2 id="finish-modal-title">
-        ¿Finalizar tu evaluación?
+        {t("¿Finalizar tu evaluación?")}
       </h2>
 
       <p>
-        Has completado todas las
-        preguntas obligatorias del
-        test.
+        {t("Has completado todas las preguntas obligatorias del test.")}
       </p>
 
       <div className="psychometric-modal__notice">
@@ -1763,13 +1763,11 @@ const ProyectoPensarTest = () => {
 
         <div>
           <strong>
-            Confirma antes de continuar
+            {t("Confirma antes de continuar")}
           </strong>
 
           <p>
-            Una vez finalizada la
-            evaluación ya no podrás
-            modificar tus respuestas.
+            {t("Una vez finalizada la evaluación ya no podrás modificar tus respuestas.")}
           </p>
         </div>
       </div>
@@ -1777,7 +1775,7 @@ const ProyectoPensarTest = () => {
       <div className="psychometric-modal__summary">
         <div>
           <span>
-            Preguntas
+            {t("Preguntas")}
           </span>
 
           <strong>
@@ -1789,7 +1787,7 @@ const ProyectoPensarTest = () => {
 
         <div>
           <span>
-            Progreso
+            {t("Progreso")}
           </span>
 
           <strong>
@@ -1802,7 +1800,7 @@ const ProyectoPensarTest = () => {
 
         <div>
           <span>
-            Evaluación
+            {t("Evaluación")}
           </span>
 
           <strong>
@@ -1825,7 +1823,7 @@ const ProyectoPensarTest = () => {
           }
           disabled={isFinishing}
         >
-          Seguir revisando
+          {t("Seguir revisando")}
         </button>
 
         <button
@@ -1837,8 +1835,8 @@ const ProyectoPensarTest = () => {
           disabled={isFinishing}
         >
           {isFinishing
-            ? "Finalizando..."
-            : "Sí, finalizar test"}
+            ? t("Finalizando...")
+            : t("Sí, finalizar test")}
         </button>
       </div>
     </div>
@@ -1877,16 +1875,15 @@ const ProyectoPensarTest = () => {
         </div>
 
         <span className="psychometric-modal__eyebrow">
-          EVALUACIÓN FINALIZADA
+          {t("EVALUACIÓN FINALIZADA")}
         </span>
 
         <h2 id="completed-modal-title">
-          ¡Test completado correctamente!
+          {t("¡Test completado correctamente!")}
         </h2>
 
         <p className="psychometric-modal__lead">
-          {completedData?.message ||
-            "Tu evaluación fue finalizada correctamente."}
+          {t(completedData?.message || "Tu evaluación fue finalizada correctamente.")}
         </p>
 
         <div className="psychometric-modal__success-panel">
@@ -1896,14 +1893,11 @@ const ProyectoPensarTest = () => {
 
           <div>
             <strong>
-              Revisa tu correo electrónico
+              {t("Revisa tu correo electrónico")}
             </strong>
 
             <p>
-              Te enviaremos las siguientes
-              indicaciones para continuar
-              con el proceso de Proyecto
-              Pensar.
+              {t("Te enviaremos las siguientes indicaciones para continuar con el proceso de Proyecto Pensar.")}
             </p>
 
             {user?.email && (
@@ -1917,7 +1911,7 @@ const ProyectoPensarTest = () => {
         <div className="psychometric-modal__completed-info">
           <div>
             <span>
-              Evaluación
+              {t("Evaluación")}
             </span>
 
             <strong>
@@ -1930,11 +1924,11 @@ const ProyectoPensarTest = () => {
 
           <div>
             <span>
-              Estado
+              {t("Estado")}
             </span>
 
             <strong>
-              Completada
+              {t("Completada")}
             </strong>
           </div>
         </div>
@@ -1946,12 +1940,11 @@ const ProyectoPensarTest = () => {
             navigate("/")
           }
         >
-          Finalizar y volver al inicio
+          {t("Finalizar y volver al inicio")}
         </button>
 
         <small className="psychometric-modal__security">
-          Tus respuestas han sido
-          registradas correctamente.
+          {t("Tus respuestas han sido registradas correctamente.")}
         </small>
       </div>
     </div>
@@ -1976,16 +1969,16 @@ const ProyectoPensarTest = () => {
             </span>
 
             <h1>
-              {test.nombre ||
+              {(test.nombre && t(test.nombre)) ||
                 course?.nombre ||
-                "Test psicotécnico"}
+                t("Test psicotécnico")}
             </h1>
           </div>
         </div>
 
         <div className="psychometric-test__user">
           <small>
-            Participante
+            {t("Participante")}
           </small>
 
           <strong>
@@ -1995,7 +1988,7 @@ const ProyectoPensarTest = () => {
             ]
               .filter(Boolean)
               .join(" ") ||
-              "Participante"}
+              t("Participante")}
           </strong>
 
           {user?.empresa && (
@@ -2008,13 +2001,14 @@ const ProyectoPensarTest = () => {
             </span>
           )}
         </div>
+        <PreferenceControls inline />
       </header>
 
       <section className="psychometric-test__status">
         <div className="psychometric-test__status-info">
           <div>
             <span>
-              Evaluación
+              {t("Evaluación")}
             </span>
 
             <strong>
@@ -2027,28 +2021,21 @@ const ProyectoPensarTest = () => {
 
           <div>
             <span>
-              Sección
+              {t("Sección")}
             </span>
 
             <strong>
-              {currentSectionIndex +
-                1}
-              {" de "}
-              {sections.length}
+              {t("{current} de {total}", { current: currentSectionIndex + 1, total: sections.length })}
             </strong>
           </div>
 
           <div>
             <span>
-              Respondidas
+              {t("Respondidas")}
             </span>
 
             <strong>
-              {
-                localAnsweredQuestions
-              }
-              {" de "}
-              {totalQuestions}
+              {t("{current} de {total}", { current: localAnsweredQuestions, total: totalQuestions })}
             </strong>
           </div>
         </div>
@@ -2056,7 +2043,7 @@ const ProyectoPensarTest = () => {
         <div className="psychometric-test__progress">
           <div className="psychometric-test__progress-header">
             <span>
-              Progreso general
+              {t("Progreso general")}
             </span>
 
             <strong>
@@ -2088,8 +2075,7 @@ const ProyectoPensarTest = () => {
                 : "psychometric-test__save-message psychometric-test__save-message--success"
             }
           >
-            {saveError ||
-              saveMessage}
+            {t(saveError || saveMessage)}
           </div>
         )}
 
@@ -2100,7 +2086,7 @@ const ProyectoPensarTest = () => {
 
         <aside className="psychometric-test__sidebar">
           <h2>
-            Secciones
+            {t("Secciones")}
           </h2>
 
           <div className="psychometric-test__section-list">
@@ -2170,7 +2156,7 @@ const ProyectoPensarTest = () => {
                     <div>
                       <strong>
                         {
-                          section.nombre
+                          t(section.nombre)
                         }
                       </strong>
 
@@ -2182,7 +2168,7 @@ const ProyectoPensarTest = () => {
                         }
 
                         {completed
-                          ? " · Completa"
+                          ? " · " + t("Completa")
                           : ""}
                       </small>
                     </div>
@@ -2200,14 +2186,14 @@ const ProyectoPensarTest = () => {
         <section className="psychometric-test__content">
           <div className="psychometric-test__section-header">
             <span>
-              Sección{" "}
+              {t("Sección")}{" "}
               {currentSectionIndex +
                 1}
             </span>
 
             <h2>
               {
-                currentSection.nombre
+                t(currentSection.nombre)
               }
             </h2>
 
@@ -2215,8 +2201,7 @@ const ProyectoPensarTest = () => {
               .descripcion && (
                 <p>
                   {
-                    currentSection
-                      .descripcion
+                    t(currentSection.descripcion)
                   }
                 </p>
               )}
@@ -2225,8 +2210,7 @@ const ProyectoPensarTest = () => {
               .instrucciones && (
                 <div className="psychometric-test__instructions">
                   {
-                    currentSection
-                      .instrucciones
+                    t(currentSection.instrucciones)
                   }
                 </div>
               )}
@@ -2281,7 +2265,7 @@ const ProyectoPensarTest = () => {
                           "escala_bipolar" && (
                             <h3>
                               {
-                                question.pregunta
+                                questionText(question.pregunta)
                               }
                             </h3>
                           )}
@@ -2290,7 +2274,7 @@ const ProyectoPensarTest = () => {
                           .instrucciones && (
                             <p>
                               {
-                                question.instrucciones
+                                questionText(question.instrucciones)
                               }
                             </p>
                           )}
@@ -2298,7 +2282,7 @@ const ProyectoPensarTest = () => {
 
                       {answered && (
                         <span className="psychometric-question__completed">
-                          ✓ Respondida
+                          ✓ {t("Respondida")}
                         </span>
                       )}
                     </div>
@@ -2318,11 +2302,11 @@ const ProyectoPensarTest = () => {
               role="alert"
             >
               <strong>
-                Sección incompleta
+                {t("Sección incompleta")}
               </strong>
 
               <span>
-                {sectionError}
+                {t(sectionError.message, { count: sectionError.count })}
               </span>
             </div>
           )}
@@ -2333,11 +2317,11 @@ const ProyectoPensarTest = () => {
               role="alert"
             >
               <strong>
-                Aún no puedes finalizar
+                {t("Aún no puedes finalizar")}
               </strong>
 
               <span>
-                {finishError}
+                {typeof finishError === "string" ? t(finishError) : t(finishError.message, { count: finishError.count, section: t(finishError.section) })}
               </span>
             </div>
           )}
@@ -2355,7 +2339,7 @@ const ProyectoPensarTest = () => {
                 isFinishing
               }
             >
-              ← Anterior
+              ← {t("Anterior")}
             </button>
 
             {!isLastSection ? (
@@ -2371,15 +2355,12 @@ const ProyectoPensarTest = () => {
                 }
               >
                 {isSaving
-                  ? "Guardando..."
+                  ? t("Guardando...")
                   : isSectionComplete(
                     currentSection
                   )
-                    ? "Guardar y continuar →"
-                    : `Faltan ${getPendingInSection(
-                      currentSection
-                    ).length
-                    } preguntas`}
+                    ? t("Guardar y continuar →")
+                    : t("Faltan {count} preguntas", { count: getPendingInSection(currentSection).length })}
               </button>
             ) : (
               <button
@@ -2403,10 +2384,10 @@ const ProyectoPensarTest = () => {
                 }
               >
                 {isFinishing
-                  ? "Finalizando..."
+                  ? t("Finalizando...")
                   : canFinish
-                    ? "Finalizar test"
-                    : `Faltan ${pendingRequiredQuestions.length} preguntas`}
+                    ? t("Finalizar test")
+                    : t("Faltan {count} preguntas", { count: pendingRequiredQuestions.length })}
               </button>
             )}
           </footer>

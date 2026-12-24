@@ -1,3 +1,4 @@
+import { usePreferences, useTranslation } from "../preferences/Preferences";
 import { resolveReferral } from "../services/affiliateReferral";
 import {
   useEffect,
@@ -205,6 +206,8 @@ const getCompanyName = (empresa) => {
 ========================================================= */
 
 const ProyectoPensarRegistro = () => {
+  const t = useTranslation();
+  const { language } = usePreferences();
   const navigate = useNavigate();
 
   /* =======================================================
@@ -1203,6 +1206,7 @@ const ProyectoPensarRegistro = () => {
       courseId:
         psychometricCourse.id,
 
+      language,
       referralToken: await resolveReferral(),
       aceptacion: true,
     };
@@ -1246,7 +1250,7 @@ const ProyectoPensarRegistro = () => {
             navigate("/")
           }
         >
-          ← Volver al inicio
+          ← {t("Volver al inicio")}
         </button>
 
         {/* =====================================
@@ -1262,19 +1266,15 @@ const ProyectoPensarRegistro = () => {
           </div>
 
           <span className="pensar-register__badge">
-            Evaluación de habilidades
-            blandas
+            {t("Evaluación de habilidades blandas")}
           </span>
 
           <h1>
-            Inicia tu proceso de evaluación
+            {t("Inicia tu proceso de evaluación")}
           </h1>
 
           <p>
-            Completa tus datos. Al finalizar
-            el registro recibirás en tu correo
-            un enlace personal y seguro para
-            desarrollar el test.
+            {t("Completa tus datos. Al finalizar el registro recibirás en tu correo un enlace personal y seguro para desarrollar el test.")}
           </p>
 
           <div className="pensar-register__steps">
@@ -1282,7 +1282,7 @@ const ProyectoPensarRegistro = () => {
               <strong>1</strong>
 
               <span>
-                Verifica tu correo
+                {t("Verifica tu correo")}
               </span>
             </article>
 
@@ -1290,7 +1290,7 @@ const ProyectoPensarRegistro = () => {
               <strong>2</strong>
 
               <span>
-                Confirma tus datos
+                {t("Confirma tus datos")}
               </span>
             </article>
 
@@ -1298,7 +1298,7 @@ const ProyectoPensarRegistro = () => {
               <strong>3</strong>
 
               <span>
-                Desarrolla el test
+                {t("Desarrolla el test")}
               </span>
             </article>
           </div>
@@ -1312,18 +1312,18 @@ const ProyectoPensarRegistro = () => {
           <div className="pensar-register__form-header">
             <div>
               <span>
-                Registro
+                {t("Registro")}
               </span>
 
               <h2>
-                Información del participante
+                {t("Información del participante")}
               </h2>
             </div>
 
             {psychometricCourse && (
               <div className="pensar-register__course">
                 <small>
-                  Evaluación disponible
+                  {t("Evaluación disponible")}
                 </small>
 
                 <strong>
@@ -1355,7 +1355,7 @@ const ProyectoPensarRegistro = () => {
               role="status"
             >
               <strong>
-                Registro completado
+                {t("Registro completado")}
               </strong>
 
               <span>
@@ -1363,8 +1363,7 @@ const ProyectoPensarRegistro = () => {
               </span>
 
               <span>
-                Revisa también la carpeta
-                de correo no deseado.
+                {t("Revisa también la carpeta de correo no deseado.")}
               </span>
             </div>
           )}
@@ -1382,23 +1381,21 @@ const ProyectoPensarRegistro = () => {
               <div className="pensar-register__verify">
                 <div className="pensar-register__section-title">
                   <span>
-                    Verificación
+                    {t("Verificación")}
                   </span>
 
                   <h3>
-                    Ingresa tu correo electrónico
+                    {t("Ingresa tu correo electrónico")}
                   </h3>
 
                   <p>
-                    Verificaremos si ya tienes
-                    información registrada en
-                    iDr.Mind.
+                    {t("Verificaremos si ya tienes información registrada en iDr.Mind.")}
                   </p>
                 </div>
 
                 <label className="pensar-register__field">
                   <span>
-                    Correo electrónico *
+                    {t("Correo electrónico *")}
                   </span>
 
                   <input
@@ -1447,7 +1444,7 @@ const ProyectoPensarRegistro = () => {
                 <section className="pensar-register__existing-user">
                   <div>
                     <small>
-                      Usuario encontrado
+                      {t("Usuario encontrado")}
                     </small>
 
                     <strong>
@@ -1470,7 +1467,7 @@ const ProyectoPensarRegistro = () => {
                       volverAValidar
                     }
                   >
-                    Cambiar correo
+                    {t("Cambiar correo")}
                   </button>
                 </section>
               )}
@@ -1479,11 +1476,11 @@ const ProyectoPensarRegistro = () => {
                 <section className="pensar-register__existing-user">
                   <div>
                     <small>
-                      Nuevo participante
+                      {t("Nuevo participante")}
                     </small>
 
                     <strong>
-                      Completa tus datos
+                      {t("Completa tus datos")}
                     </strong>
 
                     <span>
@@ -1497,7 +1494,7 @@ const ProyectoPensarRegistro = () => {
                       volverAValidar
                     }
                   >
-                    Cambiar correo
+                    {t("Cambiar correo")}
                   </button>
                 </section>
               )}
@@ -1509,7 +1506,7 @@ const ProyectoPensarRegistro = () => {
               <div className="pensar-register__grid">
                 <label className="pensar-register__field">
                   <span>
-                    Identificación *
+                    {t("Identificación *")}
                   </span>
 
                   <input
@@ -1527,7 +1524,7 @@ const ProyectoPensarRegistro = () => {
 
                 <label className="pensar-register__field">
                   <span>
-                    Correo electrónico
+                    {t("Correo electrónico")}
                   </span>
 
                   <input
@@ -1541,7 +1538,7 @@ const ProyectoPensarRegistro = () => {
 
                 <label className="pensar-register__field">
                   <span>
-                    Nombres *
+                    {t("Nombres *")}
                   </span>
 
                   <input
@@ -1559,7 +1556,7 @@ const ProyectoPensarRegistro = () => {
 
                 <label className="pensar-register__field">
                   <span>
-                    Apellidos *
+                    {t("Apellidos *")}
                   </span>
 
                   <input
@@ -1577,7 +1574,7 @@ const ProyectoPensarRegistro = () => {
 
                 <label className="pensar-register__field">
                   <span>
-                    Celular
+                    {t("Celular")}
                   </span>
 
                   <input
@@ -1597,7 +1594,7 @@ const ProyectoPensarRegistro = () => {
 
                 <label className="pensar-register__field">
                   <span>
-                    Fecha de nacimiento *
+                    {t("Fecha de nacimiento *")}
                   </span>
 
                   <input
@@ -1639,7 +1636,7 @@ const ProyectoPensarRegistro = () => {
 
                 <label className="pensar-register__field">
                   <span>
-                    Género *
+                    {t("Género *")}
                   </span>
 
                   <select
@@ -1688,11 +1685,11 @@ const ProyectoPensarRegistro = () => {
               <section className="pensar-register__company">
                 <div className="pensar-register__section-title">
                   <span>
-                    Organización
+                    {t("Organización")}
                   </span>
 
                   <h3>
-                    Tipo de participación
+                    {t("Tipo de participación")}
                   </h3>
                 </div>
 
@@ -1705,7 +1702,7 @@ const ProyectoPensarRegistro = () => {
                     <div className="pensar-register__current-company">
                       <div>
                         <small>
-                          Empresa registrada
+                          {t("Empresa registrada")}
                         </small>
 
                         <strong>
@@ -1725,9 +1722,7 @@ const ProyectoPensarRegistro = () => {
                         </span>
 
                         <p>
-                          Actualmente tu perfil
-                          está asociado a esta
-                          empresa.
+                          {t("Actualmente tu perfil está asociado a esta empresa.")}
                         </p>
                       </div>
 
@@ -1739,7 +1734,7 @@ const ProyectoPensarRegistro = () => {
                           )
                         }
                       >
-                        Editar participación
+                        {t("Editar participación")}
                       </button>
                     </div>
                   )}
@@ -1767,7 +1762,7 @@ const ProyectoPensarRegistro = () => {
 
                         <span>
                           <strong>
-                            Mantener empresa actual
+                            {t("Mantener empresa actual")}
                           </strong>
 
                           {getCompanyName(
@@ -1792,11 +1787,10 @@ const ProyectoPensarRegistro = () => {
 
                       <span>
                         <strong>
-                          Inscripción individual
+                          {t("Inscripción individual")}
                         </strong>
 
-                        Esta evaluación no se
-                        asociará a una empresa
+                        {t("Esta evaluación no se asociará a una empresa")}
                       </span>
                     </label>
 
@@ -1815,11 +1809,10 @@ const ProyectoPensarRegistro = () => {
 
                       <span>
                         <strong>
-                          Participación empresarial
+                          {t("Participación empresarial")}
                         </strong>
 
-                        Seleccionar o cambiar
-                        empresa y sección
+                        {t("Seleccionar o cambiar empresa y sección")}
                       </span>
                     </label>
                   </div>
@@ -1834,7 +1827,7 @@ const ProyectoPensarRegistro = () => {
                   <div className="pensar-register__grid pensar-register__company-fields">
                     <label className="pensar-register__field">
                       <span>
-                        Empresa *
+                        {t("Empresa *")}
                       </span>
 
                       <select
@@ -1846,7 +1839,7 @@ const ProyectoPensarRegistro = () => {
                         }
                       >
                         <option value="">
-                          Seleccione una empresa
+                          {t("Seleccione una empresa")}
                         </option>
 
                         {empresasList.map(
@@ -1870,7 +1863,7 @@ const ProyectoPensarRegistro = () => {
 
                     <label className="pensar-register__field">
                       <span>
-                        Sección o departamento *
+                        {t("Sección o departamento *")}
                       </span>
 
                       <select
@@ -1925,13 +1918,11 @@ const ProyectoPensarRegistro = () => {
                   PARTICIPATION.INDIVIDUAL && (
                   <div className="pensar-register__individual-notice">
                     <strong>
-                      Participación individual
+                      {t("Participación individual")}
                     </strong>
 
                     <p>
-                      Esta evaluación se
-                      registrará sin empresa ni
-                      sección asociada.
+                      {t("Esta evaluación se registrará sin empresa ni sección asociada.")}
                     </p>
                   </div>
                 )}
@@ -1954,11 +1945,7 @@ const ProyectoPensarRegistro = () => {
                 />
 
                 <span>
-                  Acepto el tratamiento de mis
-                  datos para gestionar esta
-                  evaluación y recibir las
-                  comunicaciones relacionadas
-                  con el test.
+                  {t("Acepto el tratamiento de mis datos para gestionar esta evaluación y recibir las comunicaciones relacionadas con el test.")}
                 </span>
               </label>
 
@@ -1986,7 +1973,7 @@ const ProyectoPensarRegistro = () => {
                   volverAValidar
                 }
               >
-                Usar otro correo
+                {t("Usar otro correo")}
               </button>
             </form>
           )}

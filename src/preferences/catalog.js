@@ -1,3 +1,5 @@
+import { interfaceContent } from "./interfaceContent";
+
 export const languages = { es: "Español", en: "English", pt: "Português", fr: "Français", "zh-CN": "简体中文" };
 
 const phrases = [
@@ -79,7 +81,7 @@ const phrases = [
   ["Aval Ministerial", "Ministerial endorsement", "Aval ministerial", "Agrément ministériel", "部级认可"],
   ["Cursos", "Courses", "Cursos", "Cours", "课程"],
   ["Curso", "Course", "Curso", "Cours", "课程"],
-  ["Cursos y Certificados", "Courses and certificates", "Cursos e certificados", "Cours et certificats", "课程与证书"],
+  ["Cursos y certificados", "Courses and certificates", "Cursos e certificados", "Cours et certificats", "课程与证书"],
   ["Calificaciones", "Grades", "Notas", "Notes", "成绩"],
   ["Pagos", "Payments", "Pagamentos", "Paiements", "付款"],
   ["Mis diagnósticos", "My assessments", "Meus diagnósticos", "Mes diagnostics", "我的测评"],
@@ -187,11 +189,57 @@ const phrases = [
   ["Total depositado", "Total paid", "Total pago", "Total payé", "已付总额"],
   ["Total Certificados", "Total certificates", "Total de certificados", "Total des certificats", "证书总数"],
 
+  ["No hay certificado disponible", "No certificate available", "Nenhum certificado disponível", "Aucun certificat disponible", "暂无可用证书"],
+  ["No hay cursos registrados.", "No courses registered.", "Nenhum curso registrado.", "Aucun cours enregistré.", "暂无课程记录。"],
+  ["Certificado empresarial", "Business certificate", "Certificado empresarial", "Certificat d’entreprise", "企业证书"],
+  ["Certificado MDT", "MDT certificate", "Certificado MDT", "Certificat MDT", "MDT 证书"],
+  ["Certificado internacional", "International certificate", "Certificado internacional", "Certificat international", "国际证书"],
+  ["No tiene inscripción en este curso.", "You have not signed up for this course.", "Você não se inscreveu neste curso.", "Vous ne vous êtes pas inscrit à ce cours.", "您尚未报名此课程。"],
+  ["Está inscrito pero no matriculado. Solicite a soporte su matriculación.", "You signed up, but your enrollment is pending. Contact support for help.", "Você se inscreveu, mas a matrícula está pendente. Solicite ajuda ao suporte.", "Vous vous êtes inscrit, mais votre inscription administrative est en attente. Contactez l’assistance.", "您已报名，但尚未完成注册。请联系支持人员。"],
+  ["Nota Final", "Final grade", "Nota final", "Note finale", "最终成绩"],
+  ["Aula virtual", "Virtual classroom", "Sala virtual", "Salle de cours virtuelle", "虚拟课堂"],
+  ["Clase Zoom", "Zoom class", "Aula no Zoom", "Cours sur Zoom", "Zoom 课程"],
+  ["Total", "Total", "Total", "Total", "总计"],
+  ["Evaluar curso", "Rate this course", "Avaliar curso", "Évaluer le cours", "评价课程"],
+  ["No hay calificaciones registradas.", "No grades recorded.", "Nenhuma nota registrada.", "Aucune note enregistrée.", "暂无成绩记录。"],
+  ["Pago #{number}", "Payment #{number}", "Pagamento nº {number}", "Paiement nº {number}", "付款 #{number}"],
+  ["Por el certificado", "For the certificate", "Pelo certificado", "Pour le certificat", "用于证书"],
+  ["Incluye moneda", "Includes commemorative coin", "Inclui moeda comemorativa", "Comprend une pièce commémorative", "包含纪念币"],
+  ["Incluye distintivo", "Includes badge", "Inclui distintivo", "Comprend un insigne", "包含徽章"],
+  ["Verificado", "Verified", "Verificado", "Vérifié", "已审核"],
+  ["Por verificar", "Awaiting verification", "A verificar", "En attente de vérification", "待审核"],
+  ["Monto", "Amount", "Valor", "Montant", "金额"],
+  ["Ver comprobante de pago", "View proof of payment", "Ver comprovante de pagamento", "Voir le justificatif de paiement", "查看付款凭证"],
+  ["No se encontraron pagos registrados.", "No payments found.", "Nenhum pagamento encontrado.", "Aucun paiement trouvé.", "未找到付款记录。"],
+  ["Verifica que tus datos personales estén correctos, ya que los nombres y la información que ingreses aquí se reflejarán en tus certificados. Puedes modificar tu información desde tu perfil, asegurándote de usar tildes y caracteres especiales correctamente.", "Check your personal details, as your name and the information you enter here will appear on your certificates. You can edit your details in your profile. Remember to include accents and special characters where needed.", "Confira seus dados pessoais, pois seu nome e as informações inseridas aqui aparecerão nos certificados. Você pode editar seus dados no perfil. Use os acentos e caracteres especiais corretos.", "Vérifiez vos données personnelles, car votre nom et les informations saisies ici figureront sur vos certificats. Vous pouvez modifier vos données dans votre profil en respectant les accents et caractères spéciaux.", "请核对个人信息，因为姓名及在此填写的信息将显示在证书上。您可以在个人资料中修改信息，请正确使用重音符号和特殊字符。"],
+  ["Si detectas que tu correo registrado en Moodle es diferente al de tu perfil, es posible que no veas tu información de cursos y calificaciones. En ese caso, solicita al administrador la corrección correspondiente.", "If your Moodle email differs from your profile email, your courses and grades may be missing. Ask your administrator to update the email address.", "Se seu e-mail no Moodle for diferente do e-mail do seu perfil, cursos e notas podem não aparecer. Peça ao administrador que corrija o endereço.", "Si l’adresse e-mail de Moodle diffère de celle de votre profil, vos cours et notes peuvent être absents. Demandez à l’administrateur de corriger l’adresse.", "如果 Moodle 邮箱与个人资料中的邮箱不同，课程和成绩可能无法显示。请联系管理员更正邮箱。"],
+  ["Pendiente de habilitación", "Awaiting activation", "Aguardando liberação", "En attente d’activation", "等待启用"],
+  ["Por iniciar", "Ready to start", "Pronto para iniciar", "Prêt à démarrer", "可以开始"],
+  ["En progreso", "In progress", "Em andamento", "En cours", "进行中"],
+  ["Completado", "Completed", "Concluído", "Terminé", "已完成"],
+  ["Anulado", "Voided", "Anulado", "Annulé", "已作废"],
+  ["No se pudieron consultar tus diagnósticos.", "Could not load your assessments.", "Não foi possível consultar seus diagnósticos.", "Impossible de charger vos diagnostics.", "无法加载您的测评。"],
+  ["Reintentar", "Retry", "Tentar novamente", "Réessayer", "重试"],
+  ["Cargando diagnósticos…", "Loading assessments…", "Carregando diagnósticos…", "Chargement des diagnostics…", "正在加载测评…"],
+  ["Todavía no tienes diagnósticos registrados.", "You have no assessments yet.", "Você ainda não tem diagnósticos registrados.", "Vous n’avez pas encore de diagnostic.", "您暂时没有测评记录。"],
+  ["No hay diagnósticos en esta página.", "There are no assessments on this page.", "Não há diagnósticos nesta página.", "Aucun diagnostic sur cette page.", "此页没有测评记录。"],
+  ["Diagnóstico {number}", "Assessment {number}", "Diagnóstico {number}", "Diagnostic {number}", "测评 {number}"],
+  ["Diagnóstico psicométrico", "Psychometric assessment", "Diagnóstico psicométrico", "Diagnostic psychométrique", "心理测评"],
+  ["Estado por confirmar", "Status to be confirmed", "Estado a confirmar", "État à confirmer", "状态待确认"],
+  ["Completado el {date}", "Completed on {date}", "Concluído em {date}", "Terminé le {date}", "完成日期：{date}"],
+  ["Resultado pendiente de pago o autorización.", "Result awaiting payment or authorization.", "Resultado aguardando pagamento ou autorização.", "Résultat en attente de paiement ou d’autorisation.", "结果等待付款或授权。"],
+  ["Pago o autorización confirmado. Resultado pendiente de liberación.", "Payment or authorization confirmed. Result awaiting release.", "Pagamento ou autorização confirmados. Resultado aguardando liberação.", "Paiement ou autorisation confirmé. Résultat en attente de publication.", "付款或授权已确认，结果等待发布。"],
+  ["Ver resultado", "View result", "Ver resultado", "Voir le résultat", "查看结果"],
+  ["Páginas de diagnósticos", "Assessment pages", "Páginas de diagnósticos", "Pages des diagnostics", "测评分页"],
+  ["Anterior", "Previous", "Anterior", "Précédent", "上一页"],
+  ["Página {number}", "Page {number}", "Página {number}", "Page {number}", "第 {number} 页"],
+  ["Siguiente", "Next", "Seguinte", "Suivant", "下一页"],
 ];
 
-const translations = Object.fromEntries(phrases.map(([phrase, ...values]) => [phrase, values]));
+const translations = Object.fromEntries([...phrases, ...interfaceContent].map(([phrase, ...values]) => [phrase, values]));
 const indexes = { en: 0, pt: 1, fr: 2, "zh-CN": 3 };
 
-export function translate(language, phrase) {
-  return Object.hasOwn(translations, phrase) ? translations[phrase][indexes[language]] ?? phrase : phrase;
+export function translate(language, phrase, values) {
+  const text = Object.hasOwn(translations, phrase) ? translations[phrase][indexes[language]] ?? phrase : phrase;
+  return values ? text.replace(/\{(\w+)\}/g, (token, key) => Object.hasOwn(values, key) ? String(values[key]) : token) : text;
 }

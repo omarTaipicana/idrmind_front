@@ -1,3 +1,4 @@
+import { useLocation, useNavigate } from "react-router-dom";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { LuLanguages, LuMoon, LuSettings2, LuSun } from "react-icons/lu";
 import { languages, translate } from "./catalog";
@@ -23,8 +24,19 @@ const themeValues = ["light", "dark"];
 const languageValues = Object.keys(languages);
 
 export function PreferencesProvider({ children }) {
+  const { pathname, search, hash, key } = useLocation();
+  const navigate = useNavigate();
+  const requestedLanguage = new URLSearchParams(search).get("lang");
+  const linkLanguage = languageValues.includes(requestedLanguage) ? requestedLanguage : null;
   const [theme, updateTheme] = useState(() => read(themeKey, themeValues, "light"));
-  const [language, updateLanguage] = useState(() => read(languageKey, languageValues, "es"));
+  const [language, updateLanguage] = useState(() => linkLanguage || read(languageKey, languageValues, "es"));
+
+  useEffect(() => {
+    if (linkLanguage) {
+      store(languageKey, linkLanguage);
+      updateLanguage(linkLanguage);
+    }
+  }, [linkLanguage, key]);
 
   useEffect(() => {
     document.documentElement.dataset.idrTheme = theme;
@@ -48,6 +60,11 @@ export function PreferencesProvider({ children }) {
     if (!Object.hasOwn(languages, value)) return;
     store(languageKey, value);
     updateLanguage(value);
+    if (linkLanguage && linkLanguage !== value) {
+      const query = new URLSearchParams(search);
+      query.set("lang", value);
+      navigate({ pathname, search: query.toString(), hash }, { replace: true, preventScrollReset: true });
+    }
   };
 
   return <Context.Provider value={{ theme, setTheme, language, setLanguage }}>
@@ -61,10 +78,10 @@ export function usePreferences() {
 
 export function useTranslation() {
   const { language } = usePreferences();
-  return phrase => translate(language, phrase);
+  return (phrase, values) => translate(language, phrase, values);
 }
 
-export function PreferenceControls() {
+export function PreferenceControls({ inline = false }) {
   const { theme, setTheme, language, setLanguage } = usePreferences();
   const t = useTranslation();
   const details = useRef(null);
@@ -83,6 +100,25 @@ export function PreferenceControls() {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
+  const languageSelect = (
+    <label><LuLanguages aria-hidden="true" /> {t("Idioma")}
+      <select value={language} onChange={event => setLanguage(event.target.value)}>
+        {Object.entries(languages).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
+      </select>
+    </label>
+  );
+  if (inline) {
+    const nextTheme = theme === "light" ? "dark" : "light";
+    const Icon = nextTheme === "dark" ? LuMoon : LuSun;
+    const themeLabel = t("Tema") + " · " + t(nextTheme === "dark" ? "Oscuro" : "Claro");
+    return <div className="idr-preferences-inline" role="group" aria-label={t("Preferencias")}>
+      {languageSelect}
+      <button type="button" aria-label={themeLabel} title={themeLabel} onClick={() => setTheme(nextTheme)}>
+        <Icon aria-hidden="true" />
+      </button>
+    </div>;
+  }
+
   return <details className="idr-preferences" ref={details} onKeyDown={event => {
     if (event.key === "Escape" && details.current.open) {
       event.stopPropagation();
@@ -98,11 +134,7 @@ export function PreferenceControls() {
           <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}><LuMoon aria-hidden="true" /> {t("Oscuro")}</button>
         </div>
       </fieldset>
-      <label><LuLanguages aria-hidden="true" /> {t("Idioma")}
-        <select value={language} onChange={event => setLanguage(event.target.value)}>
-          {Object.entries(languages).map(([code, name]) => <option key={code} value={code} lang={code}>{name}</option>)}
-        </select>
-      </label>
+      {languageSelect}
       <button type="button" className="idr-preferences-close" onClick={close}>{t("Cerrar")}</button>
     </div>
   </details>;

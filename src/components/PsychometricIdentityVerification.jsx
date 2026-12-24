@@ -1,3 +1,4 @@
+import { PreferenceControls, useTranslation } from "../preferences/Preferences";
 import {
   useEffect,
   useRef,
@@ -24,6 +25,7 @@ const PsychometricIdentityVerification = ({
   evaluation,
   onVerified,
 }) => {
+  const t = useTranslation();
   /* =======================================================
      REFS
   ======================================================= */
@@ -996,9 +998,10 @@ const PsychometricIdentityVerification = ({
             </span>
 
             <h1>
-              Verificación de identidad
+              {t("Verificación de identidad")}
             </h1>
           </div>
+          <PreferenceControls inline />
         </header>
 
         {/* =================================================
@@ -1016,7 +1019,7 @@ const PsychometricIdentityVerification = ({
 
           <div>
             <span>
-              Participante
+              {t("Participante")}
             </span>
 
             <strong>
@@ -1025,7 +1028,7 @@ const PsychometricIdentityVerification = ({
             </strong>
 
             <small>
-              Evaluación #
+              {t("Evaluación #")}
               {evaluation
                 ?.numeroEvaluacion ||
                 1}
@@ -1046,18 +1049,11 @@ const PsychometricIdentityVerification = ({
 
           <div>
             <h2>
-              Antes de iniciar
+              {t("Antes de iniciar")}
             </h2>
 
             <p>
-              Para respaldar la
-              identidad de la persona
-              que realiza esta
-              evaluación y preservar la
-              integridad del proceso,
-              necesitamos registrar una
-              fotografía del
-              participante.
+              {t("Para respaldar la identidad de la persona que realiza esta evaluación y preservar la integridad del proceso, necesitamos registrar una fotografía del participante.")}
             </p>
           </div>
         </div>
@@ -1076,9 +1072,7 @@ const PsychometricIdentityVerification = ({
                   </span>
 
                   <p>
-                    Permite el acceso
-                    temporal a la cámara
-                    de tu dispositivo.
+                    {t("Permite el acceso temporal a la cámara de tu dispositivo.")}
                   </p>
                 </div>
 
@@ -1088,10 +1082,7 @@ const PsychometricIdentityVerification = ({
                   </span>
 
                   <p>
-                    Ubica tu rostro de
-                    frente y procura
-                    tener buena
-                    iluminación.
+                    {t("Ubica tu rostro de frente y procura tener buena iluminación.")}
                   </p>
                 </div>
 
@@ -1101,9 +1092,7 @@ const PsychometricIdentityVerification = ({
                   </span>
 
                   <p>
-                    Revisa la fotografía
-                    antes de confirmar e
-                    iniciar el test.
+                    {t("Revisa la fotografía antes de confirmar e iniciar el test.")}
                   </p>
                 </div>
               </div>
@@ -1115,19 +1104,11 @@ const PsychometricIdentityVerification = ({
 
                 <div>
                   <strong>
-                    Uso de la fotografía
+                    {t("Uso de la fotografía")}
                   </strong>
 
                   <p>
-                    La fotografía será
-                    asociada únicamente
-                    a esta evaluación y
-                    almacenada como
-                    evidencia privada
-                    del proceso. No se
-                    publicará ni se
-                    mostrará dentro del
-                    test.
+                    {t("La fotografía será asociada únicamente a esta evaluación y almacenada como evidencia privada del proceso. No se publicará ni se mostrará dentro del test.")}
                   </p>
                 </div>
               </div>
@@ -1158,12 +1139,7 @@ const PsychometricIdentityVerification = ({
                 />
 
                 <span>
-                  He leído y autorizo la
-                  captura de mi
-                  fotografía para
-                  respaldar la identidad
-                  asociada a esta
-                  evaluación.
+                  {t("He leído y autorizo la captura de mi fotografía para respaldar la identidad asociada a esta evaluación.")}
                 </span>
               </label>
 
@@ -1177,7 +1153,7 @@ const PsychometricIdentityVerification = ({
                   !consentAccepted
                 }
               >
-                📷 Habilitar cámara
+                📷 {t("Habilitar cámara")}
               </button>
             </>
           )}
@@ -1196,18 +1172,18 @@ const PsychometricIdentityVerification = ({
               <div className="psychometric-identity__camera-title">
                 <div>
                   <span>
-                    CÁMARA ACTIVA
+                    {t("CÁMARA ACTIVA")}
                   </span>
 
                   <h2>
-                    Centra tu rostro
+                    {t("Centra tu rostro")}
                   </h2>
                 </div>
 
                 <span className="psychometric-identity__live">
                   <i />
 
-                  EN VIVO
+                  {t("EN VIVO")}
                 </span>
               </div>
 
@@ -1263,7 +1239,7 @@ const PsychometricIdentityVerification = ({
                   }
                 }
               >
-                Cancelar cámara
+                {t("Cancelar cámara")}
               </button>
             </div>
           )}
@@ -1277,19 +1253,17 @@ const PsychometricIdentityVerification = ({
             <div className="psychometric-identity__camera-title">
               <div>
                 <span>
-                  FOTOGRAFÍA CAPTURADA
+                  {t("FOTOGRAFÍA CAPTURADA")}
                 </span>
 
                 <h2>
-                  Revisa tu fotografía
+                  {t("Revisa tu fotografía")}
                 </h2>
               </div>
             </div>
 
             <p className="psychometric-identity__preview-help">
-              Verifica que tu rostro
-              sea claramente visible
-              antes de continuar.
+              {t("Verifica que tu rostro sea claramente visible antes de continuar.")}
             </p>
 
             <div className="psychometric-identity__preview">
@@ -1312,7 +1286,7 @@ const PsychometricIdentityVerification = ({
                   isUploading
                 }
               >
-                ↻ Repetir fotografía
+                ↻ {t("Repetir fotografía")}
               </button>
 
               <button
@@ -1327,7 +1301,7 @@ const PsychometricIdentityVerification = ({
               >
                 {isUploading
                   ? "Registrando..."
-                  : "Confirmar e iniciar evaluación →"}
+                  : t("Confirmar e iniciar evaluación →")}
               </button>
             </div>
           </div>
@@ -1349,7 +1323,7 @@ const PsychometricIdentityVerification = ({
 
             <div>
               <strong>
-                No fue posible continuar
+                {t("No fue posible continuar")}
               </strong>
 
               <p>
@@ -1381,9 +1355,7 @@ const PsychometricIdentityVerification = ({
           </span>
 
           <p>
-            Tu fotografía se procesa
-            únicamente para respaldar
-            esta evaluación.
+            {t("Tu fotografía se procesa únicamente para respaldar esta evaluación.")}
           </p>
         </footer>
       </section>

@@ -1,3 +1,4 @@
+import { useTranslation } from "../preferences/Preferences";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
@@ -12,6 +13,7 @@ const messages = {
 };
 
 export default function CertificatePayment() {
+  const t = useTranslation();
   const { token } = useParams();
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -74,37 +76,37 @@ export default function CertificatePayment() {
   return <main className="certificate-page certificate-payment">
     <header className="certificate-payment-header">
       <img src="/images/idrmind_logo_sf.png" alt="iDr.Mind" width="160" />
-      <h1>Pago de certificado</h1>
-      <p>Registra tu transferencia y envía el comprobante para revisión.</p>
+      <h1>{t("Pago de certificado")}</h1>
+      <p>{t("Registra tu transferencia y envía el comprobante para revisión.")}</p>
     </header>
-    {!result && !error && <p className="certificate-payment-notice" role="status">Consultando el enlace…</p>}
+    {!result && !error && <p className="certificate-payment-notice" role="status">{t("Consultando el enlace…")}</p>}
     {error && <div className="certificate-payment-notice certificate-payment-error" role="alert">
-      <p>{error}</p>
-      {canRetry && <button type="button" onClick={() => setAttempt(current => current + 1)}>Volver a intentar</button>}
+      <p>{t(error)}</p>
+      {canRetry && <button type="button" onClick={() => setAttempt(current => current + 1)}>{t("Volver a intentar")}</button>}
     </div>}
-    {messages[result?.status] && <p className="certificate-payment-notice" role="status">{messages[result.status]}</p>}
-    {result?.status === "issued" && <a href={result.certificateUrl} target="_blank" rel="noopener noreferrer">Ver o descargar certificado</a>}
+    {messages[result?.status] && <p className="certificate-payment-notice" role="status">{t(messages[result.status])}</p>}
+    {result?.status === "issued" && <a href={result.certificateUrl} target="_blank" rel="noopener noreferrer">{t("Ver o descargar certificado")}</a>}
     {result?.status === "ready" && <form className="certificate-panel" onSubmit={upload}>
       <div className="certificate-payment-summary">
-        <div><h2>{result.course}</h2><span>Certificado {result.type}</span></div>
-        <div className="certificate-payment-amount"><span>Importe</span><strong>USD {result.amount}</strong></div>
+        <div><h2>{result.course}</h2><span>{t("Certificado")} {t(result.type)}</span></div>
+        <div className="certificate-payment-amount"><span>{t("Importe")}</span><strong>USD {result.amount}</strong></div>
       </div>
-      {result.simulated ? <p>Prueba local. Adjunta un archivo ficticio. Este entorno no recibe transferencias.</p> : <>
-        <h3>Datos para la transferencia</h3>
-        <p>Transfiere el importe indicado y adjunta el comprobante para que Secretaría lo revise.</p>
+      {result.simulated ? <p>{t("Prueba local. Adjunta un archivo ficticio. Este entorno no recibe transferencias.")}</p> : <>
+        <h3>{t("Datos para la transferencia")}</h3>
+        <p>{t("Transfiere el importe indicado y adjunta el comprobante para que Secretaría lo revise.")}</p>
         <dl className="certificate-bank-details">
-          <dt>Banco</dt><dd>Produbanco</dd>
-          <dt>Cuenta corriente</dt><dd>27059112625</dd>
-          <dt>Titular</dt><dd>IDR MIND EC S.A.S</dd>
+          <dt>{t("Banco")}</dt><dd>Produbanco</dd>
+          <dt>{t("Cuenta corriente")}</dt><dd>27059112625</dd>
+          <dt>{t("Titular")}</dt><dd>IDR MIND EC S.A.S</dd>
           <dt>RUC</dt><dd>1793224943001</dd>
         </dl>
       </>}
-      <label className="certificate-upload">Comprobante de transferencia
-        <small>PDF, PNG o JPEG de hasta 5 MB</small>
+      <label className="certificate-upload">{t("Comprobante de transferencia")}
+        <small>{t("PDF, PNG o JPEG de hasta 5 MB")}</small>
         <input type="file" accept="application/pdf,image/png,image/jpeg" required disabled={submitting}
           onChange={event => setReceipt(event.target.files[0])} />
       </label>
-      <button disabled={!receipt || submitting}>{submitting ? "Enviando…" : "Enviar comprobante"}</button>
+      <button disabled={!receipt || submitting}>{submitting ? t("Enviando…") : t("Enviar comprobante")}</button>
     </form>}
   </main>;
 }

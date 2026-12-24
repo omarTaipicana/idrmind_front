@@ -6,14 +6,13 @@ import React, { useEffect, useState } from "react";
 import "./styles/Home.css";
 import useAuth from "../hooks/useAuth";
 import MyDiagnostics from "./MyDiagnostics";
-import EvaluacionCurso from "./EvaluacionCurso";
 import IsLoading from "../components/shared/isLoading";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 
 const certificadoTipo = (tipo) => ({
-  cert_emp: "Empresarial", cert_mdt: "MDT", cert_int: "Internacional",
-})[tipo] || (tipo ? String(tipo).replace(/^cert_/, "").toUpperCase() : "Certificado");
+  cert_emp: "Certificado empresarial", cert_mdt: "Certificado MDT", cert_int: "Certificado internacional",
+})[tipo] || "Certificado";
 
 const certificadoUrl = (url) => {
   if (!url) return "";
@@ -46,7 +45,6 @@ const Home = () => {
   const activeSection = sections.some(([id]) => id === params.get("seccion"))
     ? params.get("seccion") : "perfil";
   const [cursoAbiertoIndex, setCursoAbiertoIndex] = useState(null);
-  const [cursoEvaluar, setCursoEvaluar] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -74,7 +72,7 @@ const Home = () => {
       <div className="homeShell">
 
         <div className="homeContent" tabIndex="-1">
-          <ModuleSections label="Mi cuenta" sections={sections} selected={activeSection} onSelect={handleSelect} />
+          <ModuleSections label={t("Mi cuenta")} sections={sections} selected={activeSection} onSelect={handleSelect} />
           {activeSection === "diagnosticos" && <MyDiagnostics />}
           {activeSection === "perfil" && (user ? <MyProfile key={user.id} user={user} onUpdated={setUserLogged} /> : <IsLoading />)}
 
@@ -82,7 +80,7 @@ const Home = () => {
           {activeSection === "cursos" && (
             <section className="homeCard">
               <div className="homeCardHeader">
-                <h2 className="homeTitle">📚 {t("Cursos y Certificados")}</h2>
+                <h2 className="homeTitle">📚 {t("Cursos y certificados")}</h2>
               </div>
 
               {user?.courses?.length > 0 ? (
@@ -112,19 +110,19 @@ const Home = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                               >
-                                🎓 Certificado {certificadoTipo(cert.tipo)}
+                                🎓 {t(certificadoTipo(cert.tipo))}
                               </a>
                             ))}
                           </div>
                         ) : (
-                          <span className="homeMuted">No hay certificado disponible</span>
+                          <span className="homeMuted">{t("No hay certificado disponible")}</span>
                         )}
                       </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="homeMuted">No hay cursos registrados.</p>
+                <p className="homeMuted">{t("No hay cursos registrados.")}</p>
               )}
             </section>
           )}
@@ -160,14 +158,13 @@ const Home = () => {
                             {/* Estados */}
                             {!curso.inscripcion && (
                               <p className="homeStatus danger">
-                                ❌ No tiene inscripción en este curso.
+                                ❌ {t("No tiene inscripción en este curso.")}
                               </p>
                             )}
 
                             {curso.inscripcion && !curso.matriculado && (
                               <p className="homeStatus warn">
-                                ⚠️ Está inscrito pero no matriculado. Solicite a soporte su
-                                matriculación.
+                                ⚠️ {t("Está inscrito pero no matriculado. Solicite a soporte su matriculación.")}
                               </p>
                             )}
 
@@ -189,7 +186,7 @@ const Home = () => {
                                     )
                                     .map(([actividad, nota]) => (
                                       <li key={actividad} className="homeNoteItem">
-                                        <strong>{actividad}:</strong> {nota}
+                                        <strong>{actividad === "Nota Final" ? t("Nota Final") : actividad}:</strong> {nota}
                                       </li>
                                     ))}
 
@@ -200,17 +197,17 @@ const Home = () => {
                                       <li className="homeNoteItem">
                                         <div style={{ fontSize: "0.85rem", lineHeight: "1.4" }}>
                                           <div>
-                                            <strong>📚 Aula virtual:</strong>{" "}
+                                            <strong>📚 {t("Aula virtual")}:</strong>{" "}
                                             {calificaciones["Tiempo Actividad Curso"]}
                                           </div>
 
                                           <div>
-                                            <strong>🎥 Clase Zoom:</strong>{" "}
+                                            <strong>🎥 {t("Clase Zoom")}:</strong>{" "}
                                             {calificaciones["Tiempo Zoom"]}
                                           </div>
 
                                           <div>
-                                            <strong>⏱️ Total:</strong>{" "}
+                                            <strong>⏱️ {t("Total")}:</strong>{" "}
                                             {calificaciones["Tiempo Total Curso"]}
                                           </div>
                                         </div>
@@ -236,12 +233,12 @@ const Home = () => {
                                       })
                                     }
                                   >
-                                    ⭐ Evaluar curso
+                                    ⭐ {t("Evaluar curso")}
                                   </button>
                                 )}
                               </>
                             ) : (
-                              <p className="homeMuted">No hay calificaciones registradas.</p>
+                              <p className="homeMuted">{t("No hay calificaciones registradas.")}</p>
                             )}
                           </>
                         )}
@@ -250,7 +247,7 @@ const Home = () => {
                   })}
                 </ul>
               ) : (
-                <p className="homeMuted">No hay cursos registrados.</p>
+                <p className="homeMuted">{t("No hay cursos registrados.")}</p>
               )}
 
             </section>
@@ -271,40 +268,30 @@ const Home = () => {
                     return (
                       <div key={i} className="homePaymentCourse">
                         <p className="homePaymentCourseTitle">
-                          <strong>Curso:</strong> {curso.fullname}
+                          <strong>{t("Curso")}:</strong> {curso.fullname}
                         </p>
 
                         {curso.pagos.map((pago, j) => {
-                          const extras = [];
-                          if (pago.moneda) extras.push("moneda");
-                          if (pago.distintivo) extras.push("distintivo");
-
                           return (
                             <div key={j} className="homePaymentItem">
                               <p>
-                                <strong>Pago #{j + 1}</strong>{" "}
-                                {j === 0
-                                  ? `por el certificado${extras.length > 0
-                                    ? ", incluyendo " + extras.join(" y ")
-                                    : ""
-                                  }`
-                                  : extras.length > 0
-                                    ? `por ${extras.join(" y ")}`
-                                    : ""}
-                                .
+                                <strong>{t("Pago #{number}", { number: j + 1 })}</strong>
+                                {j === 0 && <> · {t("Por el certificado")}</>}
+                                {pago.moneda && <> · {t("Incluye moneda")}</>}
+                                {pago.distintivo && <> · {t("Incluye distintivo")}</>}
                               </p>
 
                               <p>
-                                <strong>Estado:</strong>{" "}
+                                <strong>{t("Estado")}:</strong>{" "}
                                 {pago.verificado ? (
-                                  <span className="homeStatus ok">✅ Verificado</span>
+                                  <span className="homeStatus ok">✅ {t("Verificado")}</span>
                                 ) : (
-                                  <span className="homeStatus pending">⏳ Por verificar</span>
+                                  <span className="homeStatus pending">⏳ {t("Por verificar")}</span>
                                 )}
                               </p>
 
                               <p>
-                                <strong>Monto:</strong> ${pago.valorDepositado}
+                                <strong>{t("Monto")}:</strong> ${pago.valorDepositado}
                               </p>
 
                               <a
@@ -313,7 +300,7 @@ const Home = () => {
                                 rel="noopener noreferrer"
                                 className="homeBtnLink"
                               >
-                                Ver comprobante de pago <span>➜</span>
+                                {t("Ver comprobante de pago")} <span>➜</span>
                               </a>
 
                               <hr className="homeDivider" />
@@ -325,7 +312,7 @@ const Home = () => {
                   })}
                 </div>
               ) : (
-                <p className="homeMuted">No se encontraron pagos registrados.</p>
+                <p className="homeMuted">{t("No se encontraron pagos registrados.")}</p>
               )}
             </section>
           )}
@@ -334,21 +321,15 @@ const Home = () => {
           {activeSection === "advertencia" && (
             <section className="homeCard">
               <div className="homeCardHeader">
-                <h2 className="homeTitle">⚠️ Importante</h2>
+                <h2 className="homeTitle">⚠️ {t("Información importante")}</h2>
               </div>
 
               <div className="homeNotice">
                 <p>
-                  Verifica que tus datos personales estén correctos, ya que los
-                  nombres y la información que ingreses aquí se reflejarán en tus
-                  certificados. Puedes modificar tu información desde tu perfil,
-                  asegurándote de usar tildes y caracteres especiales correctamente.
+                  {t("Verifica que tus datos personales estén correctos, ya que los nombres y la información que ingreses aquí se reflejarán en tus certificados. Puedes modificar tu información desde tu perfil, asegurándote de usar tildes y caracteres especiales correctamente.")}
                 </p>
                 <p>
-                  Si detectas que tu correo registrado en Moodle es diferente al de
-                  tu perfil, es posible que no veas tu información de cursos y
-                  calificaciones. En ese caso, solicita al administrador la
-                  corrección correspondiente.
+                  {t("Si detectas que tu correo registrado en Moodle es diferente al de tu perfil, es posible que no veas tu información de cursos y calificaciones. En ese caso, solicita al administrador la corrección correspondiente.")}
                 </p>
               </div>
             </section>
