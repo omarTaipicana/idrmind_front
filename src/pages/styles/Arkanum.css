@@ -271,3 +271,5 @@
 }
 .arkanum-dialog .arkanum-toolbar .arkanum-view-switch:hover { background: #235da6; }
 .arkanum-zoom-controls { display: inline-flex; align-items: center; }
+
+.arkanum-zoomed .arkanum-sheet { cursor: pointer; }

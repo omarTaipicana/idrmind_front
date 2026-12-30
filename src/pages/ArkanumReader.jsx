@@ -17,6 +17,7 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
   const viewReceipt = useRef(null);
   const [pdf, setPdf] = useState(null);
   const preview = useRef(null);
+  const zoomPress = useRef(null);
   const wheel = useRef({ delta: 0, last: 0 });
   const [page, setPage] = useState(1);
   const [single, setSingle] = useState(() => matchMedia("(max-width: 700px)").matches);
@@ -41,6 +42,31 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
       flip.current = { step, snapshot: single ? null : copyPage(source) };
     }
     setPage(target);
+  }
+
+  function beginZoomPress(event) {
+    if (zoom <= 100 || !event.isPrimary || event.button !== 0) return;
+    const { scrollLeft, scrollTop } = preview.current;
+    zoomPress.current = { x: event.clientX, y: event.clientY, scrollLeft, scrollTop, dragged: false };
+  }
+
+  function moveZoomPress(event) {
+    const press = zoomPress.current;
+    if (zoom <= 100 || !press || !event.isPrimary || !(event.buttons & 1)) return;
+    const x = event.clientX - press.x;
+    const y = event.clientY - press.y;
+    if (Math.hypot(x, y) > 8) press.dragged = true;
+    if (press.dragged && event.pointerType === "mouse") {
+      preview.current.scrollTo(press.scrollLeft - x, press.scrollTop - y);
+    }
+  }
+
+  function advanceZoomedPage(event) {
+    const press = zoomPress.current;
+    zoomPress.current = null;
+    if (zoom <= 100 || !press || press.dragged || event.ctrlKey || event.metaKey ||
+      Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) return;
+    turn(1);
   }
 
   const viewLabel = t(single ? "Cambiar a vista libro" : "Cambiar a página única");
@@ -210,6 +236,10 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
       <div key={`${startPage}-${endPage}`} hidden={!ready}
         style={{ "--reader-zoom": zoom / 100 }}
         className={`arkanum-book ${spread ? "arkanum-spread" : ""}`}
+        onPointerDown={beginZoomPress}
+        onPointerMove={moveZoomPress}
+        onPointerCancel={() => { zoomPress.current = null; }}
+        onClick={advanceZoomedPage}
         onTouchStart={event => { touch.current = event.touches[0].clientX; }}
         onTouchEnd={event => {
           if (zoom > 100 || touch.current === null) return;
