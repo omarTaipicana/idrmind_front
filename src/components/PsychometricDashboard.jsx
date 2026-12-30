@@ -1,3 +1,4 @@
+import { usePsychometricReports } from "../preferences/usePsychometricReports";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import axios from "axios";
@@ -343,11 +344,12 @@ const getDimensionColor = (
     ];
 };
 
-const formatMoney = (
+const formatMoneyForLocale = (
+    language,
     value,
 ) => {
     return new Intl.NumberFormat(
-        "es-EC",
+        language === "es" ? "es-EC" : language,
         {
             style:
                 "currency",
@@ -405,6 +407,7 @@ const DistributionTooltip = ({
     total = 0,
     filterKey,
 }) => {
+    const { t } = usePsychometricReports();
     if (
         !active ||
         !payload?.length
@@ -422,7 +425,7 @@ const DistributionTooltip = ({
     return (
         <div className="psyDashTooltip">
             <strong>
-                {item.label || item.key}
+                {t(item.label || item.key)}
                 {filterKey === "negociacion" &&
                 getNegotiationRange(item.label || item.key)
                     ? ` · ${getNegotiationRange(item.label || item.key)}`
@@ -434,12 +437,12 @@ const DistributionTooltip = ({
             </strong>
 
             <span>
-                Personas:{" "}
+                {t("Personas:")}{" "}
                 {item.cantidad} / {total}
             </span>
 
             <span>
-                Porcentaje:{" "}
+                {t("Porcentaje:")}{" "}
                 {item.porcentaje}%
             </span>
         </div>
@@ -465,6 +468,7 @@ const DistributionChart = ({
 
     subtitle = null,
 }) => {
+    const { t } = usePsychometricReports();
     const chartData =
         orderDistributionData(
             filterKey,
@@ -472,12 +476,7 @@ const DistributionChart = ({
         ).map(
             (item) => ({
                 ...item,
-                displayKey:
-                    item.label ||
-                    getDisplayValue(
-                        filterKey,
-                        item.key,
-                    ),
+                displayKey: t(item.label || getDisplayValue(filterKey, item.key)),
             }),
         );
 
@@ -506,16 +505,16 @@ const DistributionChart = ({
 
                 <div>
                     <span className="psyDashEyebrow">
-                        Filtro interactivo
+                        {t("Filtro interactivo")}
                     </span>
 
                     <h3>
-                        {title}
+                        {t(title)}
                     </h3>
 
                     {subtitle && (
                         <p className="psyDashPanel__subtitle">
-                            {subtitle}
+                            {t(subtitle)}
                         </p>
                     )}
                 </div>
@@ -530,12 +529,9 @@ const DistributionChart = ({
                                 activeValue,
                             )
                         }
-                        title="Quitar filtro"
+                        title={t("Quitar filtro")}
                     >
-                        {getDisplayValue(
-                            filterKey,
-                            activeValue,
-                        )}
+                        {t(getDisplayValue(filterKey, activeValue))}
                         {" ×"}
                     </button>
                 )}
@@ -563,8 +559,7 @@ const DistributionChart = ({
 
             {!distribution?.length ? (
                 <div className="psyDashEmpty">
-                    Sin datos para los
-                    filtros actuales.
+                    {t("Sin datos para los filtros actuales.")}
                 </div>
             ) : (
                 <div className="psyDashChart">
@@ -802,6 +797,7 @@ const AverageValuesChart = ({
 
     suffix = "%",
 }) => {
+    const { t } = usePsychometricReports();
     const data =
         Object.entries(
             values || {},
@@ -830,11 +826,11 @@ const AverageValuesChart = ({
             <div className="psyDashPanel__header">
                 <div>
                     <span className="psyDashEyebrow">
-                        Promedio del grupo
+                        {t("Promedio del grupo")}
                     </span>
 
                     <h3>
-                        {title}
+                        {t(title)}
                     </h3>
                 </div>
             </div>
@@ -864,6 +860,7 @@ const AverageValuesChart = ({
 
                         <XAxis
                             dataKey="key"
+                            tickFormatter={t}
                             interval={0}
                         />
 
@@ -930,6 +927,7 @@ const AverageValuesChart = ({
 const GroupInterpretationPanel = ({
     interpretation,
 }) => {
+    const { t } = usePsychometricReports();
     if (
         !interpretation
     ) {
@@ -956,19 +954,18 @@ const GroupInterpretationPanel = ({
             <div className="psyDashPanel__header">
                 <div>
                     <span className="psyDashEyebrow">
-                        Lectura ejecutiva
+                        {t("Lectura ejecutiva")}
                     </span>
 
                     <h3>
-                        {interpretation.title ||
-                            "Resumen interpretativo del grupo"}
+                        {t(interpretation.title || "Resumen interpretativo del grupo")}
                     </h3>
                 </div>
 
                 <span className="psyDashGroupInsight__count">
                     {interpretation.totalResultados || 0}
                     {" "}
-                    resultados
+                    {t("resultados")}
                 </span>
             </div>
 
@@ -989,7 +986,7 @@ const GroupInterpretationPanel = ({
                 {strengths.length > 0 && (
                     <div className="psyDashGroupInsight__section">
                         <strong>
-                            Perfil predominante
+                            {t("Perfil predominante")}
                         </strong>
 
                         {strengths.map(
@@ -1007,7 +1004,7 @@ const GroupInterpretationPanel = ({
                 {attention.length > 0 && (
                     <div className="psyDashGroupInsight__section psyDashGroupInsight__section--attention">
                         <strong>
-                            Insumos para la gestión
+                            {t("Insumos para la gestión")}
                         </strong>
 
                         {attention.map(
@@ -1090,6 +1087,8 @@ const psyCompare = (a, b, key) => {
 };
 
 const PsychometricDashboard = ({ canManage, canDelete }) => {
+    const { language, t } = usePsychometricReports();
+    const formatMoney = value => formatMoneyForLocale(language, value);
     const {
         filters,
 
@@ -1186,7 +1185,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                                             type="button"
                                                                             className="psyDashParticipantIconBtn"
                                                                             onClick={() => loadParticipantDetail(row.evaluationId)}
-                                                                            title="Ver detalle"
+                                                                            title={t("Ver detalle")}
                                                                             aria-label={`Ver detalle de ${row.participante?.nombreCompleto || "participante"}`}
                                                                         >
                                                                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1207,7 +1206,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                                                 <circle cx="12" cy="12" r="3" />
                                                                             </svg>
                                                                         </a>
-                                                                        {canDelete && <button type="button" className="psyDashParticipantIconBtn psyDashParticipantIconBtn--delete" title="Eliminar evaluación" aria-label="Eliminar evaluación" onClick={() => psyRequestDelete(row)}>
+                                                                        {canDelete && <button type="button" className="psyDashParticipantIconBtn psyDashParticipantIconBtn--delete" title={t("Eliminar evaluación")} aria-label={t("Eliminar evaluación")} onClick={() => psyRequestDelete(row)}>
                                                                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v7m4-7v7" /></svg>
                                                                         </button>}
                                                                     </div>
@@ -2289,7 +2288,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
         try {
             const response =
                 await axios.get(
-                    `${API_URL}/psychometric/dashboard/organizations/${companyId}/pdf`,
+                    `${API_URL}/psychometric/dashboard/organizations/${companyId}/pdf?lang=${encodeURIComponent(language)}`,
                     {
                         ...getConfigToken(),
 
@@ -2460,17 +2459,11 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                     </span>
 
                     <h1>
-                        Dashboard
-                        psicométrico
+                        {t("Dashboard psicométrico")}
                     </h1>
 
                     <p>
-                        Resultados individuales
-                        y organizacionales con
-                        filtros cruzados por
-                        empresa, sección,
-                        período y dimensión
-                        psicométrica.
+                        {t("Resultados individuales y organizacionales con filtros cruzados por empresa, sección, período y dimensión psicométrica.")}
                     </p>
                 </div>
 
@@ -2539,7 +2532,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
             <nav
                 className="psyDashViews"
-                aria-label="Vistas del dashboard"
+                aria-label={t("Vistas del dashboard")}
             >
                 {[
                     [
@@ -2583,7 +2576,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                 )
                             }
                         >
-                            {label}
+                            {t(label)}
                         </button>
                     ),
                 )}
@@ -2597,7 +2590,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                 <div className="psyDashFilter">
                     <label>
-                        Desde
+                        {t("Desde")}
                     </label>
 
                     <input
@@ -2620,7 +2613,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                 <div className="psyDashFilter">
                     <label>
-                        Hasta
+                        {t("Hasta")}
                     </label>
 
                     <input
@@ -2646,7 +2639,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                     ref={companyFilterRef}
                 >
                     <label>
-                        Empresa
+                        {t("Empresa")}
                     </label>
 
                     <div className="psyDashCompanySearch">
@@ -2656,7 +2649,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                 value={
                                     companyFilterSearch
                                 }
-                                placeholder="Todas / buscar empresa..."
+                                placeholder={t("Todas / buscar empresa...")}
                                 autoComplete="off"
                                 onFocus={() =>
                                     setCompanyFilterOpen(
@@ -2712,8 +2705,8 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     onClick={
                                         clearCompanyFilter
                                     }
-                                    title="Quitar empresa"
-                                    aria-label="Quitar empresa"
+                                    title={t("Quitar empresa")}
+                                    aria-label={t("Quitar empresa")}
                                 >
                                     ×
                                 </button>
@@ -2730,7 +2723,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             !previous,
                                     )
                                 }
-                                aria-label="Abrir empresas"
+                                aria-label={t("Abrir empresas")}
                             >
                                 ▾
                             </button>
@@ -2758,7 +2751,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     }
                                 >
                                     <span>
-                                        Todas las empresas
+                                        {t("Todas las empresas")}
                                     </span>
 
                                     {!filters.empresaId && (
@@ -2833,7 +2826,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     )
                                 ) : (
                                     <div className="psyDashCompanySearch__empty">
-                                        No se encontraron empresas
+                                        {t("No se encontraron empresas")}
                                     </div>
                                 )}
                             </div>
@@ -2843,7 +2836,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                 <div className="psyDashFilter">
                     <label>
-                        Sección
+                        {t("Sección")}
                     </label>
 
                     <select
@@ -2911,7 +2904,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                         }
                     >
                         <option value="">
-                            Todos
+                            {t("Todos")}
                         </option>
 
                         {(
@@ -2945,7 +2938,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                 <div className="psyDashFilter">
                     <label>
-                        Tipo participante
+                        {t("Tipo participante")}
                     </label>
 
                     <select
@@ -2964,15 +2957,15 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                         }
                     >
                         <option value="">
-                            Todos
+                            {t("Todos")}
                         </option>
 
                         <option value="empresa">
-                            Empresa
+                            {t("Empresa")}
                         </option>
 
                         <option value="individual">
-                            Individual
+                            {t("Individual")}
                         </option>
                     </select>
                 </div>
@@ -2988,7 +2981,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                     <div className="psyDashChips">
 
                         <span>
-                            Filtros de resultado:
+                            {t("Filtros de resultado:")}
                         </span>
 
                         {activeCrossFilters.map(
@@ -3009,11 +3002,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                         )
                                     }
                                 >
-                                    {
-                                        LABELS[
-                                        key
-                                        ]
-                                    }
+                                    {t(LABELS[key])}
                                     :
                                     {" "}
 
@@ -3057,8 +3046,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                     <div className="psyDashSpinner" />
 
                     <p>
-                        Cargando información
-                        psicométrica...
+                        {t("Cargando información psicométrica...")}
                     </p>
 
                 </div>
@@ -3081,7 +3069,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                     <article>
                                         <span>
-                                            Evaluaciones
+                                            {t("Evaluaciones")}
                                         </span>
 
                                         <strong>
@@ -3096,13 +3084,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 kpis.completadas ??
                                                 0
                                             }{" "}
-                                            completadas
+                                            {t("completadas")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            Inscripciones
+                                            {t("Inscripciones")}
                                         </span>
 
                                         <strong>
@@ -3117,13 +3105,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 kpis.tasaFinalizacion ??
                                                 0
                                             }
-                                            % finalización
+                                            {t("% finalización")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            Empresariales
+                                            {t("Empresariales")}
                                         </span>
 
                                         <strong>
@@ -3138,13 +3126,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 kpis.empresas ??
                                                 0
                                             }{" "}
-                                            empresas
+                                            {t("empresas")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            Individuales
+                                            {t("Individuales")}
                                         </span>
 
                                         <strong>
@@ -3159,13 +3147,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 kpis.secciones ??
                                                 0
                                             }{" "}
-                                            secciones
+                                            {t("secciones")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            Pagos verificados
+                                            {t("Pagos verificados")}
                                         </span>
 
                                         <strong>
@@ -3180,13 +3168,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 kpis.tasaPagoVerificado ??
                                                 0
                                             }
-                                            % verificados
+                                            {t("% verificados")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            Recaudado
+                                            {t("Recaudado")}
                                         </span>
 
                                         <strong>
@@ -3199,13 +3187,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             {formatMoney(
                                                 kpis.valorRegistrado,
                                             )}{" "}
-                                            registrado
+                                            {t("registrado")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            En progreso
+                                            {t("En progreso")}
                                         </span>
 
                                         <strong>
@@ -3220,13 +3208,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 kpis.habilitadas ??
                                                 0
                                             }{" "}
-                                            habilitadas
+                                            {t("habilitadas")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            Resultados liberados
+                                            {t("Resultados liberados")}
                                         </span>
 
                                         <strong>
@@ -3241,7 +3229,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 kpis.pagosPendientes ??
                                                 0
                                             }{" "}
-                                            pagos pendientes
+                                            {t("pagos pendientes")}
                                         </small>
                                     </article>
 
@@ -3258,12 +3246,11 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                         <div className="psyDashPanel__header">
                                             <div>
                                                 <span className="psyDashEyebrow">
-                                                    Tendencia
+                                                    {t("Tendencia")}
                                                 </span>
 
                                                 <h3>
-                                                    Evaluaciones
-                                                    por día
+                                                    {t("Evaluaciones por día")}
                                                 </h3>
                                             </div>
                                         </div>
@@ -3310,7 +3297,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                     <Line
                                                         type="monotone"
                                                         dataKey="evaluaciones"
-                                                        name="Evaluaciones"
+                                                        name={t("Evaluaciones")}
                                                         stroke="#173a8a"
                                                         strokeWidth={
                                                             3
@@ -3331,7 +3318,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                     <Line
                                                         type="monotone"
                                                         dataKey="completadas"
-                                                        name="Completadas"
+                                                        name={t("Completadas")}
                                                         stroke="#079455"
                                                         strokeWidth={
                                                             2
@@ -3360,11 +3347,11 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                         <div className="psyDashPanel__header">
                                             <div>
                                                 <span className="psyDashEyebrow">
-                                                    Recaudación
+                                                    {t("Recaudación")}
                                                 </span>
 
                                                 <h3>
-                                                    Pagos por día
+                                                    {t("Pagos por día")}
                                                 </h3>
                                             </div>
                                         </div>
@@ -3419,7 +3406,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                     <Bar
                                                         dataKey="valorRegistrado"
-                                                        name="Valor registrado"
+                                                        name={t("Valor registrado")}
                                                         fill="#9bb4df"
                                                         radius={[
                                                             6,
@@ -3442,7 +3429,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                     <Bar
                                                         dataKey="valorVerificado"
-                                                        name="Valor verificado"
+                                                        name={t("Valor verificado")}
                                                         fill="#173a8a"
                                                         radius={[
                                                             6,
@@ -3478,7 +3465,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                 <section className="psyDashThreeCols">
 
                                     <DistributionChart
-                                        title="Comunicación"
+                                        title={t("Comunicación")}
                                         filterKey="comunicacion"
                                         distribution={
                                             analytical
@@ -3495,7 +3482,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Tipo de cerebro"
+                                        title={t("Tipo de cerebro")}
                                         filterKey="cerebro"
                                         distribution={
                                             analytical
@@ -3511,7 +3498,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Productividad"
+                                        title={t("Productividad")}
                                         filterKey="productividad"
                                         distribution={
                                             analytical
@@ -3542,8 +3529,8 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                 <section className="psyDashResultsGrid psyDashResultsGrid--demographic">
 
                                     <DistributionChart
-                                        title="Género"
-                                        subtitle="Distribución de participantes por género."
+                                        title={t("Género")}
+                                        subtitle={t("Distribución de participantes por género.")}
                                         filterKey="genero"
                                         distribution={
                                             analytical
@@ -3560,8 +3547,8 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Rango etario"
-                                        subtitle="Edad calculada a la fecha de finalización de la evaluación."
+                                        title={t("Rango etario")}
+                                        subtitle={t("Edad calculada a la fecha de finalización de la evaluación.")}
                                         filterKey="rangoEtario"
                                         distribution={
                                             analytical
@@ -3581,8 +3568,8 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                 <section className="psyDashResultsGrid">
 
                                     <DistributionChart
-                                        title="Animodo"
-                                        subtitle="Los resultados intermedios se agrupan como CAMALEON."
+                                        title={t("Animodo")}
+                                        subtitle={t("Los resultados intermedios se agrupan como CAMALEON.")}
                                         filterKey="animodo"
                                         distribution={
                                             analytical
@@ -3598,7 +3585,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Colores de la comunicación"
+                                        title={t("Colores de la comunicación")}
                                         filterKey="comunicacion"
                                         distribution={
                                             analytical
@@ -3615,7 +3602,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Tipos de cerebro"
+                                        title={t("Tipos de cerebro")}
                                         filterKey="cerebro"
                                         distribution={
                                             analytical
@@ -3664,7 +3651,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Persistencia"
+                                        title={t("Persistencia")}
                                         filterKey="persistencia"
                                         distribution={
                                             analytical
@@ -3681,7 +3668,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Índice de productividad personal"
+                                        title={t("Índice de productividad personal")}
                                         subtitle="A: Élite Productiva · B: Alto Desempeño · C: Productividad Estratégica · D: Productividad Consolidada · E: Productividad Emergente · F: Potencial Productivo"
                                         filterKey="productividad"
                                         distribution={
@@ -3698,7 +3685,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <DistributionChart
-                                        title="Personalidad"
+                                        title={t("Personalidad")}
                                         filterKey="personalidad"
                                         distribution={
                                             analytical
@@ -3722,7 +3709,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                 <section className="psyDashResultsGrid psyDashResultsGrid--averages">
 
                                     <AverageValuesChart
-                                        title="Promedio de comunicación"
+                                        title={t("Promedio de comunicación")}
                                         dimension="comunicacion"
                                         values={
                                             analytical
@@ -3733,7 +3720,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <AverageValuesChart
-                                        title="Promedio de tipos de cerebro"
+                                        title={t("Promedio de tipos de cerebro")}
                                         dimension="cerebro"
                                         values={
                                             analytical
@@ -3744,7 +3731,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     />
 
                                     <AverageValuesChart
-                                        title="Promedio VAK"
+                                        title={t("Promedio VAK")}
                                         dimension="vak"
                                         values={
                                             analytical
@@ -3770,7 +3757,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                     <article>
                                         <span>
-                                            Negociación promedio
+                                            {t("Negociación promedio")}
                                         </span>
 
                                         <strong>
@@ -3789,7 +3776,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                     <article>
                                         <span>
-                                            Persistencia promedio
+                                            {t("Persistencia promedio")}
                                         </span>
 
                                         <strong>
@@ -3808,7 +3795,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                     <article>
                                         <span>
-                                            Productividad promedio
+                                            {t("Productividad promedio")}
                                         </span>
 
                                         <strong>
@@ -3822,13 +3809,13 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                         </strong>
 
                                         <small>
-                                            índice general
+                                            {t("índice general")}
                                         </small>
                                     </article>
 
                                     <article>
                                         <span>
-                                            Resultados analizados
+                                            {t("Resultados analizados")}
                                         </span>
 
                                         <strong>
@@ -3876,11 +3863,11 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                         if (event.target === event.currentTarget) handleCompanyClose();
                                     }}>
                                     <article className="psyDashCompany psyDashCompany--selected psyDashCompanyModal" role="dialog" aria-modal="true" aria-label={`Detalle empresarial: ${selectedCompany.nombre}`}>
-                                        <button type="button" className="psyDashCompanyModalClose" onClick={handleCompanyClose} title="Cerrar ventana" aria-label="Cerrar ventana">×</button>
+                                        <button type="button" className="psyDashCompanyModalClose" onClick={handleCompanyClose} title={t("Cerrar ventana")} aria-label={t("Cerrar ventana")}>×</button>
                                         <header>
                                             <div>
                                                 <span className="psyDashEyebrow">
-                                                    Vista empresarial
+                                                    {t("Vista empresarial")}
                                                 </span>
 
                                                 <h3>
@@ -3888,7 +3875,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 </h3>
 
                                                 <p>
-                                                    {selectedCompany.totalResultados} resultados
+                                                    {selectedCompany.totalResultados} {t("resultados")}
                                                     {" · "}
                                                     {selectedCompany.secciones?.length || 0} secciones
                                                 </p>
@@ -3896,7 +3883,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 <div className="psyDashAccessMeta">
                                                     {loadingCompanyAccess ? (
                                                         <span className="psyDashAccessBadge psyDashAccessBadge--loading">
-                                                            Consultando acceso...
+                                                            {t("Consultando acceso...")}
                                                         </span>
                                                     ) : selectedCompanyAccess?.exists ? (
                                                         <>
@@ -3914,7 +3901,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                             {selectedCompanyAccess.ultimoEnvioAt && (
                                                                 <small>
-                                                                    Último envío:{" "}
+                                                                    {t("Último envío:")}{" "}
                                                                     {formatDate(
                                                                         selectedCompanyAccess.ultimoEnvioAt,
                                                                     )}
@@ -3928,7 +3915,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                         </>
                                                     ) : (
                                                         <span className="psyDashAccessBadge psyDashAccessBadge--none">
-                                                            SIN ACCESO GENERADO
+                                                            {t("SIN ACCESO GENERADO")}
                                                         </span>
                                                     )}
                                                 </div>
@@ -3944,7 +3931,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                         )
                                                     }
                                                 >
-                                                    Ver resultados
+                                                    {t("Ver resultados")}
                                                 </button>
 
                                                 {canManage && <button
@@ -4031,14 +4018,14 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                         handleCompanyClose
                                                     }
                                                 >
-                                                    Cerrar
+                                                    {t("Cerrar")}
                                                 </button>
                                             </div>
                                         </header>
 
                                         <section className="psyDashCompanyResults">
                                             <DistributionChart
-                                                title="Género"
+                                                title={t("Género")}
                                                 filterKey="genero"
                                                 distribution={
                                                     selectedCompany
@@ -4052,7 +4039,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             />
 
                                             <DistributionChart
-                                                title="Rango etario"
+                                                title={t("Rango etario")}
                                                 filterKey="rangoEtario"
                                                 distribution={
                                                     selectedCompany
@@ -4065,7 +4052,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             />
 
                                             <DistributionChart
-                                                title="Comunicación"
+                                                title={t("Comunicación")}
                                                 filterKey="comunicacion"
                                                 distribution={
                                                     selectedCompany
@@ -4079,7 +4066,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             />
 
                                             <DistributionChart
-                                                title="Productividad"
+                                                title={t("Productividad")}
                                                 filterKey="productividad"
                                                 distribution={
                                                     selectedCompany
@@ -4102,9 +4089,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                 ).length ===
                                     0 ? (
                                     <div className="psyDashEmpty">
-                                        No existen resultados
-                                        empresariales para los
-                                        filtros actuales.
+                                        {t("No existen resultados empresariales para los filtros actuales.")}
                                     </div>
                                 ) : (
                                     (
@@ -4142,7 +4127,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                             {
                                                                 company.totalResultados
                                                             }{" "}
-                                                            resultados
+                                                            {t("resultados")}
                                                             {" · "}
                                                             {
                                                                 company
@@ -4150,7 +4135,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                                     ?.length ||
                                                                 0
                                                             }{" "}
-                                                            secciones
+                                                            {t("secciones")}
                                                         </p>
                                                     </div>
 
@@ -4204,7 +4189,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                                 )
                                                             }
                                                             title="Generar el mismo informe empresarial completo en PDF."
-                                                            aria-label="Generar informe empresarial"
+                                                            aria-label={t("Generar informe empresarial")}
                                                         >
                                                             {generatingCompanyPdfId ===
                                                                 company.id
@@ -4219,8 +4204,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                     <div>
                                                         <span>
-                                                            Comunicación
-                                                            dominante
+                                                            {t("Comunicación dominante")}
                                                         </span>
 
                                                         <strong>
@@ -4238,8 +4222,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                     <div>
                                                         <span>
-                                                            Cerebro
-                                                            dominante
+                                                            {t("Cerebro dominante")}
                                                         </span>
 
                                                         <strong>
@@ -4257,7 +4240,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                     <div>
                                                         <span>
-                                                            VAK dominante
+                                                            {t("VAK dominante")}
                                                         </span>
 
                                                         <strong>
@@ -4275,8 +4258,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                     <div>
                                                         <span>
-                                                            Productividad
-                                                            promedio
+                                                            {t("Productividad promedio")}
                                                         </span>
 
                                                         <strong>
@@ -4328,7 +4310,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                                 </strong>
 
                                                                 <small>
-                                                                    resultados
+                                                                    {t("resultados")}
                                                                 </small>
                                                             </button>
                                                         ),
@@ -4356,11 +4338,11 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                     <div>
                                         <span className="psyDashEyebrow">
-                                            Detalle individual
+                                            {t("Detalle individual")}
                                         </span>
 
                                         <h3>
-                                            Participantes
+                                            {t("Participantes")}
                                         </h3>
                                     </div>
 
@@ -4368,7 +4350,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <input
                                             type="search"
-                                            placeholder="Buscar nombre, cédula, correo..."
+                                            placeholder={t("Buscar nombre, cédula, correo...")}
                                             value={
                                                 participantSearch
                                             }
@@ -4432,35 +4414,35 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     <div className="psyDashDeleteDialog" role="dialog" aria-modal="true" aria-labelledby="psyDashDeleteTitle" aria-describedby="psyDashDeleteDescription">
                                         <div className="psyDashDeleteHeader">
                                             <span className="psyDashDeleteWarningIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span>
-                                            <div><span className="psyDashDeleteEyebrow">Acción irreversible</span><h3 id="psyDashDeleteTitle">Eliminar evaluación</h3></div>
-                                            <button type="button" className="psyDashDeleteClose" title="Cerrar" aria-label="Cerrar ventana" disabled={psyDeleteBusy} onClick={() => setPsyDelete(null)}>×</button>
+                                            <div><span className="psyDashDeleteEyebrow">{t("Acción irreversible")}</span><h3 id="psyDashDeleteTitle">{t("Eliminar evaluación")}</h3></div>
+                                            <button type="button" className="psyDashDeleteClose" title={t("Cerrar")} aria-label={t("Cerrar ventana")} disabled={psyDeleteBusy} onClick={() => setPsyDelete(null)}>×</button>
                                         </div>
                                         <div className="psyDashDeleteBody">
-                                            <p id="psyDashDeleteDescription">Estás a punto de eliminar la evaluación y sus respuestas. <strong>Esta acción no se puede deshacer.</strong></p>
-                                            <div className="psyDashDeleteParticipant"><span>Participante</span><strong>{psyDelete.participante?.nombreCompleto || "Este participante"}</strong><small>{psyDelete.participante?.email || ""}</small></div>
+                                            <p id="psyDashDeleteDescription">{t("Estás a punto de eliminar la evaluación y sus respuestas.")} <strong>{t("Esta acción no se puede deshacer.")}</strong></p>
+                                            <div className="psyDashDeleteParticipant"><span>{t("Participante")}</span><strong>{psyDelete.participante?.nombreCompleto || "Este participante"}</strong><small>{psyDelete.participante?.email || ""}</small></div>
                                             <div className="psyDashDeleteSecurity"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Para proteger los registros, enviaremos un código al correo del superadministrador autenticado.</span></div>
                                             <button type="button" className="psyDashDeleteSendCode" onClick={psySendDeleteCode} disabled={psyDeleteBusy}>{psyDeleteBusy ? "Procesando…" : psyDeleteExpires ? "Enviar nuevo código" : "Enviar código de verificación"}</button>
-                                            {psyDeleteExpires && <div className="psyDashDeleteVerify"><label htmlFor="psyDashDeleteCode">Código de verificación (6 dígitos)</label><input id="psyDashDeleteCode" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" value={psyDeleteCode} onChange={e => setPsyDeleteCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="••••••"/><small>El código caduca 5 minutos después de su emisión. Si ha caducado, solicita uno nuevo.</small></div>}
+                                            {psyDeleteExpires && <div className="psyDashDeleteVerify"><label htmlFor="psyDashDeleteCode">{t("Código de verificación (6 dígitos)")}</label><input id="psyDashDeleteCode" inputMode="numeric" pattern="[0-9]*" maxLength={6} autoComplete="one-time-code" value={psyDeleteCode} onChange={e => setPsyDeleteCode(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="••••••"/><small>El código caduca 5 minutos después de su emisión. Si ha caducado, solicita uno nuevo.</small></div>}
                                             {psyDeleteStatus && <p className="psyDashDeleteFeedback" role="status">{psyDeleteStatus}</p>}
                                         </div>
-                                        <div className="psyDashDeleteActions"><button type="button" className="psyDashDeleteCancel" disabled={psyDeleteBusy} onClick={() => setPsyDelete(null)}>Cancelar</button><button type="button" className="psyDashDeleteConfirm" disabled={psyDeleteBusy || !psyDeleteExpires || psyDeleteCode.length !== 6 || Date.now() >= psyDeleteExpires} onClick={psyConfirmDelete}>{psyDeleteBusy ? "Procesando…" : "Eliminar definitivamente"}</button></div>
+                                        <div className="psyDashDeleteActions"><button type="button" className="psyDashDeleteCancel" disabled={psyDeleteBusy} onClick={() => setPsyDelete(null)}>{t("Cancelar")}</button><button type="button" className="psyDashDeleteConfirm" disabled={psyDeleteBusy || !psyDeleteExpires || psyDeleteCode.length !== 6 || Date.now() >= psyDeleteExpires} onClick={psyConfirmDelete}>{psyDeleteBusy ? "Procesando…" : "Eliminar definitivamente"}</button></div>
                                     </div>
                                 </div>}
                                 <div className="psyDashTableWrap">
 
-                                    <div className="psyDashColumnTools"><span>Arrastra los encabezados para mover columnas. Pulsa para ordenar.</span><button type="button" onClick={() => {setPsyColumnOrder([...PSY_DEFAULT_ORDER]);setPsySort({id:"fecha",direction:"desc"});}}>Restablecer columnas</button></div>
+                                    <div className="psyDashColumnTools"><span>Arrastra los encabezados para mover columnas. Pulsa para ordenar.</span><button type="button" onClick={() => {setPsyColumnOrder([...PSY_DEFAULT_ORDER]);setPsySort({id:"fecha",direction:"desc"});}}>{t("Restablecer columnas")}</button></div>
                                     <table className="psyDashTable">
                                         <thead><tr>{psyColumnOrder.map(id => {
                                             const column = PSY_COLUMNS.find(c=>c.id===id);
                                             return <th key={id} draggable onDragStart={e => {setPsyDragging(id);e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",id);}} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();psyMoveColumn(e.dataTransfer.getData("text/plain") || psyDragging,id);setPsyDragging(null);}} onDragEnd={()=>setPsyDragging(null)} className="psyDashMovableHeader">
-                                                <button type="button" onClick={()=>setPsySort(prev=>({id,direction:prev.id===id && prev.direction==="asc"?"desc":"asc"}))} title={`Ordenar por ${column.label}`}>
-                                                    <span>{column.label}</span><span aria-hidden="true">{psySort.id===id ? (psySort.direction==="asc" ? " ↑" : " ↓") : " ↕"}</span>
+                                                <button type="button" onClick={()=>setPsySort(prev=>({id,direction:prev.id===id && prev.direction==="asc"?"desc":"asc"}))} title={`Ordenar por ${t(column.label)}`}>
+                                                    <span>{t(column.label)}</span><span aria-hidden="true">{psySort.id===id ? (psySort.direction==="asc" ? " ↑" : " ↓") : " ↕"}</span>
                                                 </button>
                                             </th>;
                                         })}</tr></thead>
                                         <tbody>
                                             {psyRows.map(row=><tr key={row.evaluationId}>{psyColumnOrder.map(id=><td key={id}>{psyCell(row,id)}</td>)}</tr>)}
-                                            {psyRows.length===0 && <tr><td colSpan={psyColumnOrder.length}><div className="psyDashEmpty">No existen participantes para los filtros actuales.</div></td></tr>}
+                                            {psyRows.length===0 && <tr><td colSpan={psyColumnOrder.length}><div className="psyDashEmpty">{t("No existen participantes para los filtros actuales.")}</div></td></tr>}
                                         </tbody>
                                     </table>
 
@@ -4479,9 +4461,9 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 ?.total ??
                                             0
                                         }{" "}
-                                        resultados
+                                        {t("resultados")}
                                         {" · "}
-                                        página{" "}
+                                        {t("página")}{" "}
                                         {
                                             participants
                                                 ?.pagination
@@ -4519,7 +4501,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 )
                                             }
                                         >
-                                            Anterior
+                                            {t("Anterior")}
                                         </button>
 
                                         <button
@@ -4539,7 +4521,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                                 )
                                             }
                                         >
-                                            Siguiente
+                                            {t("Siguiente")}
                                         </button>
 
                                     </div>
@@ -4584,7 +4566,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                             disabled={
                                 linkingParticipantOrganization
                             }
-                            aria-label="Cerrar"
+                            aria-label={t("Cerrar")}
                         >
                             ×
                         </button>
@@ -4595,11 +4577,11 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                         <div className="psyDashOrgLinkModal__content">
                             <span className="psyDashEyebrow">
-                                Vinculación organizacional
+                                {t("Vinculación organizacional")}
                             </span>
 
                             <h2 id="psyDashOrgLinkTitle">
-                                Vincular empresa y sección
+                                {t("Vincular empresa y sección")}
                             </h2>
 
                             <p>
@@ -4611,7 +4593,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                             <div className="psyDashOrgLinkParticipant">
                                 <span>
-                                    Participante
+                                    {t("Participante")}
                                 </span>
 
                                 <strong>
@@ -4625,7 +4607,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                             <div className="psyDashOrgLinkFields">
                                 <label>
                                     <span>
-                                        Empresa
+                                        {t("Empresa")}
                                     </span>
 
                                     <select
@@ -4657,7 +4639,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                         }
                                     >
                                         <option value="">
-                                            Selecciona una empresa
+                                            {t("Selecciona una empresa")}
                                         </option>
 
                                         {companyFilterOptions.map(
@@ -4683,7 +4665,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                 <label>
                                     <span>
-                                        Sección
+                                        {t("Sección")}
                                     </span>
 
                                     <select
@@ -4774,7 +4756,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     linkingParticipantOrganization
                                 }
                             >
-                                Cancelar
+                                {t("Cancelar")}
                             </button>
 
                             <button
@@ -4834,7 +4816,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     ),
                                 )
                             }
-                            aria-label="Cerrar"
+                            aria-label={t("Cerrar")}
                         >
                             ×
                         </button>
@@ -4854,7 +4836,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                         <div className="psyDashAccessModal__content">
                             <span className="psyDashEyebrow">
-                                Acceso empresarial
+                                {t("Acceso empresarial")}
                             </span>
 
                             <h2
@@ -4874,7 +4856,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                             {accessModal.companyName && (
                                 <div className="psyDashAccessModal__company">
                                     <span>
-                                        Empresa
+                                        {t("Empresa")}
                                     </span>
 
                                     <strong>
@@ -4916,7 +4898,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             )
                                         }
                                     >
-                                        Cancelar
+                                        {t("Cancelar")}
                                     </button>
 
                                     <button
@@ -4958,7 +4940,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             )
                                         }
                                     >
-                                        Cancelar
+                                        {t("Cancelar")}
                                     </button>
 
                                     <button
@@ -5025,8 +5007,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                 <div>
                                     <span className="psyDashEyebrow">
-                                        Resultado
-                                        individual
+                                        {t("Resultado individual")}
                                     </span>
 
                                     <h2>
@@ -5054,7 +5035,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     onClick={
                                         closeParticipantDetail
                                     }
-                                    aria-label="Cerrar"
+                                    aria-label={t("Cerrar")}
                                 >
                                     ×
                                 </button>
@@ -5067,7 +5048,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                     <div className="psyDashSpinner" />
 
                                     <p>
-                                        Cargando detalle...
+                                        {t("Cargando detalle...")}
                                     </p>
 
                                 </div>
@@ -5097,7 +5078,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <div>
                                             <span>
-                                                Empresa
+                                                {t("Empresa")}
                                             </span>
 
                                             <strong>
@@ -5115,7 +5096,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <div>
                                             <span>
-                                                Sección
+                                                {t("Sección")}
                                             </span>
 
                                             <strong>
@@ -5129,7 +5110,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <div>
                                             <span>
-                                                Género
+                                                {t("Género")}
                                             </span>
 
                                             <strong>
@@ -5147,7 +5128,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <div>
                                             <span>
-                                                Rango etario
+                                                {t("Rango etario")}
                                             </span>
 
                                             <strong>
@@ -5168,7 +5149,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <div>
                                             <span>
-                                                Finalización
+                                                {t("Finalización")}
                                             </span>
 
                                             <strong>
@@ -5190,7 +5171,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <article>
                                             <span>
-                                                Animodo
+                                                {t("Animodo")}
                                             </span>
 
                                             <strong>
@@ -5237,7 +5218,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             }}
                                         >
                                             <span>
-                                                Comunicación
+                                                {t("Comunicación")}
                                             </span>
 
                                             <strong>
@@ -5305,7 +5286,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             }}
                                         >
                                             <span>
-                                                Negociación
+                                                {t("Negociación")}
                                             </span>
 
                                             <strong>
@@ -5384,7 +5365,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             }}
                                         >
                                             <span>
-                                                Persistencia
+                                                {t("Persistencia")}
                                             </span>
 
                                             <strong>
@@ -5419,7 +5400,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
                                             }}
                                         >
                                             <span>
-                                                Productividad
+                                                {t("Productividad")}
                                             </span>
 
                                             <strong>
@@ -5442,7 +5423,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <article>
                                             <span>
-                                                Personalidad
+                                                {t("Personalidad")}
                                             </span>
 
                                             <strong>
@@ -5468,7 +5449,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <article>
                                             <h4>
-                                                Comunicación
+                                                {t("Comunicación")}
                                             </h4>
 
                                             {Object.entries(
@@ -5609,7 +5590,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                         <article>
                                             <h4>
-                                                Productividad
+                                                {t("Productividad")}
                                             </h4>
 
                                             <div>
@@ -5649,7 +5630,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                             <div>
                                                 <span>
-                                                    Clasificación
+                                                    {t("Clasificación")}
                                                 </span>
 
                                                 <strong>
@@ -5675,7 +5656,7 @@ const PsychometricDashboard = ({ canManage, canDelete }) => {
 
                                                 <div>
                                                     <span className="psyDashEyebrow">
-                                                        Personalidad
+                                                        {t("Personalidad")}
                                                     </span>
 
                                                     <h3>

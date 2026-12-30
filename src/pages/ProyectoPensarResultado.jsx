@@ -1,3 +1,4 @@
+import { usePreferences } from "../preferences/Preferences";
 import {
   useEffect,
   useMemo,
@@ -18,6 +19,7 @@ const API_URL =
   import.meta.env.VITE_API_URL;
 
 const ProyectoPensarResultado = ({account=false}) => {
+  const { language } = usePreferences();
   const { token, evaluationId } = useParams();
   const identifier = account ? evaluationId : token;
   const endpoint = account
@@ -342,7 +344,7 @@ const ProyectoPensarResultado = ({account=false}) => {
   const handleOpenPdf =
     async () => {
       if (!identifier) return;
-      const pdfUrl = `${API_URL}${endpoint}/pdf`;
+      const pdfUrl = `${API_URL}${endpoint}/pdf?lang=${encodeURIComponent(language)}`;
       setOpeningPdf(true);
       setPdfError("");
       if (!account) {

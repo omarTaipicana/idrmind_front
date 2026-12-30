@@ -1,3 +1,5 @@
+import { psychometricPdfFilename, showPsychometricPdf } from "../services/psychometricPdfPreview";
+import { usePreferences } from "../preferences/Preferences";
 import {
   useEffect,
   useMemo,
@@ -18,6 +20,7 @@ const API_URL =
   import.meta.env.VITE_API_URL;
 
 const ProyectoPensarResultadoAdmin = () => {
+  const { language } = usePreferences();
   const { evaluationId } =
     useParams();
 
@@ -436,6 +439,9 @@ const ProyectoPensarResultadoAdmin = () => {
         return;
       }
 
+      const tab = window.open("", "_blank");
+      if (tab) tab.opener = null;
+
       try {
         setOpeningPdf(true);
 
@@ -447,7 +453,7 @@ const ProyectoPensarResultadoAdmin = () => {
          */
         const response =
           await axios.get(
-            `${API_URL}/psychometric/results/${evaluationId}/pdf`,
+            `${API_URL}/psychometric/results/${evaluationId}/pdf?lang=${encodeURIComponent(language)}`,
             {
               ...getConfigToken(),
 
@@ -456,61 +462,11 @@ const ProyectoPensarResultadoAdmin = () => {
             },
           );
 
-        const blob =
-          new Blob(
-            [response.data],
-            {
-              type:
-                "application/pdf",
-            },
-          );
-
-        const pdfUrl =
-          window.URL.createObjectURL(
-            blob,
-          );
-
-        const newWindow =
-          window.open(
-            pdfUrl,
-            "_blank",
-          );
-
-        /*
-         * Si el navegador bloquea
-         * la nueva pestaña,
-         * se descarga el documento.
-         */
-        if (!newWindow) {
-          const link =
-            document.createElement(
-              "a",
-            );
-
-          link.href =
-            pdfUrl;
-
-          link.download =
-            `resultado-proyecto-pensar-${evaluationId}.pdf`;
-
-          document.body.appendChild(
-            link,
-          );
-
-          link.click();
-
-          link.remove();
-        }
-
-        setTimeout(
-          () => {
-            window.URL.revokeObjectURL(
-              pdfUrl,
-            );
-          },
-          10000,
-        );
+        const pdf = new Blob([response.data], { type: "application/pdf" });
+        const filename = psychometricPdfFilename(user, evaluation?.numeroEvaluacion, evaluationId);
+        showPsychometricPdf(pdf, tab, filename, language === "en" ? "Download PDF" : "Descargar PDF");
       } catch (error) {
+        tab?.close();
         console.error(
           "Error abriendo PDF psicométrico:",
           error,

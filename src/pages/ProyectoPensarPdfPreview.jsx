@@ -1,3 +1,4 @@
+import { usePsychometricReports } from "../preferences/usePsychometricReports";
 import {
   useCallback,
   useEffect,
@@ -19,6 +20,7 @@ const API_URL =
   import.meta.env.VITE_API_URL;
 
 const ProyectoPensarPdfPreview = () => {
+  const { language, t } = usePsychometricReports();
   const {
     evaluationId,
   } = useParams();
@@ -105,6 +107,7 @@ const ProyectoPensarPdfPreview = () => {
                   "blob",
 
                 params: {
+                  lang: language,
                   /*
                    * Evita cualquier posibilidad
                    * de caché del navegador/proxy.
@@ -247,6 +250,7 @@ const ProyectoPensarPdfPreview = () => {
       },
       [
         endpoint,
+        language,
         evaluationId,
       ]
     );
@@ -363,14 +367,11 @@ const ProyectoPensarPdfPreview = () => {
             </span>
 
             <h1>
-              Diseñador de informe PDF
+              {t("Diseñador de informe PDF")}
             </h1>
 
             <p>
-              Edita el generador en el
-              backend y actualiza esta
-              vista para comprobar los
-              cambios.
+              {t("Edita el generador en el backend y actualiza esta vista para comprobar los cambios.")}
             </p>
           </div>
 
@@ -410,7 +411,7 @@ const ProyectoPensarPdfPreview = () => {
 
           <div className="pdf-preview-controls__item">
             <span>
-              Última actualización
+              {t("Última actualización")}
             </span>
 
             <strong>
@@ -437,7 +438,7 @@ const ProyectoPensarPdfPreview = () => {
             />
 
             <span>
-              Actualización automática
+              {t("Actualización automática")}
             </span>
           </label>
 
@@ -490,7 +491,7 @@ const ProyectoPensarPdfPreview = () => {
         {error && (
           <div className="pdf-preview-error">
             <strong>
-              No se pudo generar el PDF
+              {t("No se pudo generar el PDF")}
             </strong>
 
             <p>
@@ -503,7 +504,7 @@ const ProyectoPensarPdfPreview = () => {
                 loadPdf()
               }
             >
-              Intentar nuevamente
+              {t("Intentar nuevamente")}
             </button>
           </div>
         )}
@@ -519,12 +520,11 @@ const ProyectoPensarPdfPreview = () => {
               <span className="pdf-preview-spinner" />
 
               <strong>
-                Generando vista previa...
+                {t("Generando vista previa...")}
               </strong>
 
               <p>
-                El backend está creando
-                nuevamente el informe.
+                {t("El backend está creando nuevamente el informe.")}
               </p>
             </div>
           ) : pdfUrl ? (
@@ -536,12 +536,11 @@ const ProyectoPensarPdfPreview = () => {
           ) : (
             <div className="pdf-preview-loading">
               <strong>
-                Sin PDF
+                {t("Sin PDF")}
               </strong>
 
               <p>
-                Pulsa Actualizar PDF para
-                generar la vista.
+                {t("Pulsa Actualizar PDF para generar la vista.")}
               </p>
             </div>
           )}

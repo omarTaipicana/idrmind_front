@@ -70,6 +70,7 @@ import {
    RUTAS PROTEGIDAS
 ========================================================= */
 
+import Arkanum from "./pages/Arkanum";
 import ProtectedRoutes from "./routes/ProtectedRoutes";
 
 
@@ -488,6 +489,11 @@ const App = () => {
             {/* ===========================================
                 HOME
             =========================================== */}
+
+            <Route
+              path="/arkanum"
+              element={<Arkanum />}
+            />
 
             <Route
               path="/home/diagnosticos/:evaluationId"

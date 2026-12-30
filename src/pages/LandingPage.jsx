@@ -200,6 +200,7 @@ const LandingPage = () => {
   const trayectoriaRef = useRef(null);
   const avalRef = useRef(null);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [collab, setCollab] = useState({
     nombres: "",
     email: "",
@@ -395,12 +396,24 @@ const LandingPage = () => {
 
     setMenuOpen(false);
     setServicesOpen(false);
+    setToolsOpen(false);
   };
 
   const handleLoginClick = () => navigate("/login");
   const handleRegisterClick = () => navigate("/register");
 
   const toggleMenu = () => setMenuOpen((prev) => !prev);
+
+  function openArkanum() {
+    closeMenu();
+    setToolsOpen(false);
+    navigate("/arkanum");
+  }
+
+  function toggleTools() {
+    setServicesOpen(false);
+    setToolsOpen(open => !open);
+  }
 
   return (
     <div className="app">
@@ -424,11 +437,20 @@ const LandingPage = () => {
             {t("Inicio")}
           </button>
           <div className="lp-nav-dropdown">
+            <button type="button" className="lp-nav-dropdown__toggle"
+              aria-expanded={toolsOpen} onClick={toggleTools}>
+              {t("Herramientas")} <span aria-hidden="true">▾</span>
+            </button>
+            {toolsOpen && <div className="lp-nav-dropdown__menu">
+              <button type="button" onClick={openArkanum}>{t("ARKANUM – Libros")}</button>
+            </div>}
+          </div>
+          <div className="lp-nav-dropdown">
             <button
               type="button"
               className="lp-nav-dropdown__toggle"
               aria-expanded={servicesOpen}
-              onClick={() => setServicesOpen((v) => !v)}
+              onClick={() => { setToolsOpen(false); setServicesOpen(v => !v); }}
             >
               {t("Servicios")} <span aria-hidden="true">▾</span>
             </button>
@@ -519,9 +541,15 @@ const LandingPage = () => {
         className={`navbar_mobile_menu ${menuOpen ? "navbar_mobile_menu--open" : ""}`}
       >
         <button onClick={() => scrollToSection(inicioRef)}>{t("Inicio")}</button>
+        <button type="button" aria-expanded={toolsOpen} onClick={toggleTools}>
+          {t("Herramientas")} <span aria-hidden="true">▾</span>
+        </button>
+        {toolsOpen && <div className="lp-mobile-submenu">
+          <button type="button" onClick={openArkanum}>{t("ARKANUM – Libros")}</button>
+        </div>}
         <button type="button" onClick={()=>{closeMenu();navigate("/afiliados")}}>Afiliados / Mi negocio</button>
         <button
-          onClick={() => setServicesOpen((v) => !v)}
+          onClick={() => { setToolsOpen(false); setServicesOpen(v => !v); }}
           aria-expanded={servicesOpen}
         >
           {t("Servicios")} ▾

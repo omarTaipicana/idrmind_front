@@ -1,3 +1,4 @@
+import { usePreferences } from "../preferences/Preferences";
 import {
   useEffect,
   useMemo,
@@ -719,6 +720,7 @@ const DistributionChart = ({
 
 const PsychometricCompanyResults =
   () => {
+  const { language } = usePreferences();
     const {
       token,
     } =
@@ -1032,6 +1034,7 @@ const PsychometricCompanyResults =
           },
         );
 
+        params.set("lang", language);
         const query =
           params.toString();
 

@@ -1,3 +1,4 @@
+import { usePsychometricReports } from "../preferences/usePsychometricReports";
 import {
   useCallback,
   useEffect,
@@ -19,6 +20,7 @@ const API_URL =
   import.meta.env.VITE_API_URL;
 
 const PsychometricCompanyPdfPreview = () => {
+  const { language, t } = usePsychometricReports();
   const {
     empresaId,
   } = useParams();
@@ -115,6 +117,7 @@ const PsychometricCompanyPdfPreview = () => {
                   "blob",
 
                 params: {
+                  lang: language,
                   /*
                    * Evita caché del navegador,
                    * Apache o proxy.
@@ -259,6 +262,7 @@ const PsychometricCompanyPdfPreview = () => {
       },
       [
         endpoint,
+        language,
         empresaId,
       ]
     );
@@ -382,7 +386,7 @@ const PsychometricCompanyPdfPreview = () => {
             </span>
 
             <h1>
-              Diseñador de informe empresarial
+              {t("Diseñador de informe empresarial")}
             </h1>
 
             <p>
@@ -421,7 +425,7 @@ const PsychometricCompanyPdfPreview = () => {
         <div className="company-pdf-preview-controls">
           <div className="company-pdf-preview-controls__item">
             <span>
-              Empresa
+              {t("Empresa")}
             </span>
 
             <strong>
@@ -432,7 +436,7 @@ const PsychometricCompanyPdfPreview = () => {
 
           <div className="company-pdf-preview-controls__item">
             <span>
-              Última actualización
+              {t("Última actualización")}
             </span>
 
             <strong>
@@ -459,7 +463,7 @@ const PsychometricCompanyPdfPreview = () => {
             />
 
             <span>
-              Actualización automática
+              {t("Actualización automática")}
             </span>
           </label>
 
@@ -520,7 +524,7 @@ const PsychometricCompanyPdfPreview = () => {
         {error && (
           <div className="company-pdf-preview-error">
             <strong>
-              No se pudo generar el PDF empresarial
+              {t("No se pudo generar el PDF empresarial")}
             </strong>
 
             <p>
@@ -533,7 +537,7 @@ const PsychometricCompanyPdfPreview = () => {
                 loadPdf()
               }
             >
-              Intentar nuevamente
+              {t("Intentar nuevamente")}
             </button>
           </div>
         )}
@@ -549,11 +553,11 @@ const PsychometricCompanyPdfPreview = () => {
               <span className="company-pdf-preview-spinner" />
 
               <strong>
-                Generando informe empresarial...
+                {t("Generando informe empresarial...")}
               </strong>
 
               <p>
-                El backend está creando nuevamente el PDF.
+                {t("El backend está creando nuevamente el PDF.")}
               </p>
             </div>
           ) : pdfUrl ? (
@@ -567,11 +571,11 @@ const PsychometricCompanyPdfPreview = () => {
           ) : (
             <div className="company-pdf-preview-loading">
               <strong>
-                Sin PDF
+                {t("Sin PDF")}
               </strong>
 
               <p>
-                Pulsa Actualizar PDF para generar la vista.
+                {t("Pulsa Actualizar PDF para generar la vista.")}
               </p>
             </div>
           )}

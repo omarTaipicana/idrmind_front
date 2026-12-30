@@ -1,10 +1,11 @@
-import { Outlet, Navigate } from "react-router-dom";
+import { Outlet, Navigate, useLocation } from "react-router-dom";
 
 const ProtectedRoutes = () => {
+  const { pathname } = useLocation();
   if (localStorage.getItem("token")) {
     return <Outlet />;
   } else {
-    return <Navigate to="/login" />;
+    return <Navigate to={pathname === "/arkanum" ? "/login?destino=arkanum" : "/login"} replace />;
   }
 };
 

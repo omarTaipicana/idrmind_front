@@ -17,8 +17,11 @@ export default function Login() {
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const invitation = readAffiliateInvitation(useLocation().search);
-  const destination = invitation === null ? "/home" : withAffiliateInvitation("/afiliados", invitation);
+  const { search } = useLocation();
+  const invitation = readAffiliateInvitation(search);
+  const arkanumRequested = new URLSearchParams(search).get("destino") === "arkanum";
+  const destination = invitation !== null ? withAffiliateInvitation("/afiliados", invitation)
+    : arkanumRequested ? "/arkanum" : "/home";
   const [, , loginUser, loggedUser, , , isLoading, error, , , , , , user] = useAuth();
   const { register, handleSubmit } = useForm();
   const [newSession, setNewSession] = useState(false);
@@ -48,8 +51,8 @@ export default function Login() {
       }
       dispatch(showAlert({ message: `Bienvenido a iDr.Mind, ${user.firstName}.`, alertType: 2 }));
     }
-    navigate(newSession ? destination : "/home?seccion=perfil", { replace: true });
-  }, [user, token, newSession, lastCreds, destination, navigate, dispatch]);
+    navigate(newSession || arkanumRequested ? destination : "/home?seccion=perfil", { replace: true });
+  }, [user, token, newSession, lastCreds, destination, arkanumRequested, navigate, dispatch]);
 
   function finishLogin(response) {
     if (!response) return;

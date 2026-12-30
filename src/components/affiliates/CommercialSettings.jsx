@@ -1,3 +1,4 @@
+import { usePsychometricReports } from "../../preferences/usePsychometricReports";
 import React,{useState} from 'react';
 import {money} from '../../services/affiliateApi';
 
@@ -5,11 +6,12 @@ const stages=['IVA y base neta','Comisión directa','Red e invitaciones','Liquid
 const number=v=>v===''?'':Number(v);
 
 export default function CommercialSettings({config,onSubmit,disabled}){
+ const { t }=usePsychometricReports();
  const [draft,setDraft]=useState({...config,vatRate:config.vatRate??''});
  const [example,setExample]=useState(115);
  const set=(key,value)=>setDraft(old=>({...old,[key]:value}));
  const setAt=(key,index,value)=>setDraft(old=>({...old,[key]:old[key].map((v,i)=>i===index?value:v)}));
- const field=(label,value,change,{max,step='0.01'}={})=><label>{label}<input type="number" inputMode="decimal" min="0" max={max} step={step} required value={value} onChange={e=>change(number(e.target.value))}/></label>;
+ const field=(label,value,change,{max,step='0.01'}={})=><label>{t(label)}<input type="number" inputMode="decimal" min="0" max={max} step={step} required value={value} onChange={e=>change(number(e.target.value))}/></label>;
  const vatReady=draft.vatRate!==''&&draft.vatRate>=0&&draft.vatRate<=100;
  const gross=Math.round(Number(example)*100);
  const denominator=10000+Math.round(Number(draft.vatRate)*100);
@@ -21,7 +23,7 @@ export default function CommercialSettings({config,onSubmit,disabled}){
   onSubmit({...rules,expectedVersion:config.termsVersion});
  };
  return <section className="af-card af-commercial">
-  <header className="af-heading"><div><h2>Reglas comerciales</h2><p>De un pago validado a una comisión lista para liquidar.</p></div><span className="af-badge">Versión vigente · {config.termsVersion}</span></header>
+  <header className="af-heading"><div><h2>{t("Reglas comerciales")}</h2><p>{t("De un pago validado a una comisión lista para liquidar.")}</p></div><span className="af-badge">Versión vigente · {config.termsVersion}</span></header>
   <ol className="af-flow" aria-label="Flujo de las reglas comerciales">{stages.map((name,i)=><li key={name}><span>{i+1}</span>{name}</li>)}</ol>
   {config.vatRate==null&&<p className="af-notice">Falta confirmar el IVA. Guarda el porcentaje aplicable antes de validar pagos nuevos. Usa 0 si no aplica.</p>}
   <form className="af-form" onSubmit={save}>
@@ -64,10 +66,10 @@ export default function CommercialSettings({config,onSubmit,disabled}){
       {[
        ['merchantName','Razón social receptora','text',220],['merchantRuc','RUC receptor','text',13],
        ['merchantAddress','Dirección del receptor','text',500],['merchantEmail','Correo electrónico del receptor','email',254]
-      ].map(([key,label,type,maxLength])=><label key={key}>{label}<input type={type} maxLength={maxLength} inputMode={key==='merchantRuc'?'numeric':undefined} pattern={key==='merchantRuc'?'[0-9]{13}':undefined} value={draft[key]??''} onChange={e=>set(key,e.target.value)}/></label>)}
+      ].map(([key,label,type,maxLength])=><label key={key}>{t(label)}<input type={type} maxLength={maxLength} inputMode={key==='merchantRuc'?'numeric':undefined} pattern={key==='merchantRuc'?'[0-9]{13}':undefined} value={draft[key]??''} onChange={e=>set(key,e.target.value)}/></label>)}
      </div>
     </section>
-    <footer className="af-rule-footer"><p>La versión sube al guardar cambios reales. Las comisiones y categorías mensuales ya fijadas se conservan. Las solicitudes pendientes deben aceptar la versión vigente antes de aprobarse.</p><button type="submit" className="af-primary" disabled={!vatReady||maxRate>100}>Guardar configuración</button></footer>
+    <footer className="af-rule-footer"><p>La versión sube al guardar cambios reales. Las comisiones y categorías mensuales ya fijadas se conservan. Las solicitudes pendientes deben aceptar la versión vigente antes de aprobarse.</p><button type="submit" className="af-primary" disabled={!vatReady||maxRate>100}>{t("Guardar configuración")}</button></footer>
    </fieldset>
   </form>
  </section>;

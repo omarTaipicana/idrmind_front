@@ -8,10 +8,11 @@ import { showAlert } from "../../store/states/alert.slice";
 import useAuth from "../../hooks/useAuth";
 
 import { FaBars, FaTimes } from "react-icons/fa";
-import { LuChevronDown, LuClipboardList, LuHouse, LuLayoutDashboard, LuNetwork, LuSettings } from "react-icons/lu";
+import { LuChevronDown, LuClipboardList, LuHouse, LuLayoutDashboard, LuNetwork, LuSettings, LuWrench } from "react-icons/lu";
 
 const groupIcons = {
   inicio: LuHouse,
+  tools: LuWrench,
   operaciones: LuClipboardList,
   reportes: LuLayoutDashboard,
   afiliados: LuNetwork,
@@ -42,6 +43,7 @@ const PrincipalHeader = () => {
 
   const navGroups = [
     { id: "inicio", label: "Inicio", items: [{ to: token ? "/home" : "/", label: "Inicio" }] },
+    { id: "tools", label: "Herramientas", dropdown: true, items: [{ to: "/arkanum", label: "ARKANUM – Libros" }] },
     { id: "operaciones", label: "Operaciones", items: [
       canSecretary && { to: "/secre", label: "Secretaría" },
       canValidate && { to: "/validacion", label: pages?.paymentManagement ? "Validación" : "Consulta de pagos" },
@@ -144,12 +146,12 @@ const PrincipalHeader = () => {
     setActiveGroup(null);
   };
 
-  const renderNav = (surface) => navGroups.map(({ id, label, items, directLabel }) => {
+  const renderNav = (surface) => navGroups.map(({ id, label, items, directLabel, dropdown }) => {
     const available = items.filter(Boolean);
     const Icon = groupIcons[id];
     const groupIcon = token && <Icon className="ph-group-icon" aria-hidden="true" />;
     if (!available.length) return null;
-    if (available.length === 1) {
+    if (available.length === 1 && !dropdown) {
       const [item] = available;
       return <Link key={id} to={item.to} onClick={closeMenu}>{groupIcon}{t(directLabel || item.label)}</Link>;
     }

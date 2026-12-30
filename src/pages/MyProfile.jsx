@@ -123,7 +123,23 @@ export default function MyProfile({ user, onUpdated }) {
   const t = useTranslation();
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
-  const [google, setGoogle] = useState("idle");
+  const [google, setGoogle] = useState("loading");
+  const [googleAttempt, setGoogleAttempt] = useState(0);
+
+  useEffect(() => {
+    if (window.ReactNativeWebView) return;
+    const controller = new AbortController();
+    setGoogle("loading");
+    axios.get(api + "/users/google/status", { ...getConfigToken(), signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return;
+        setGoogle(data?.linked === true ? "linked" : data?.linked === false ? "unlinked" : "error");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setGoogle("error");
+      });
+    return () => controller.abort();
+  }, [user.id, googleAttempt]);
   const details = [
     ["Nombre", [user.firstName, user.lastName].filter(Boolean).join(" ")],
     ["Cédula", user.cI], ["Correo electrónico", user.email], ["Celular", user.cellular],
@@ -154,10 +170,25 @@ export default function MyProfile({ user, onUpdated }) {
         <AccountSecurity enabled={user.twoFactorEnabled === true} />
         {!window.ReactNativeWebView && <section className="idr-google-profile" aria-labelledby="idr-profile-google">
           <h3 id="idr-profile-google">{t("Acceso con Google")}</h3>
-          <p>{t("Vincula una cuenta de Google con el mismo correo de iDr.Mind.")}</p>
-          {google === "linked" ? <p role="status">{t("Tu cuenta de Google quedó vinculada.")}</p> :
-            google === "select" ? <GoogleButton purpose="link" onResult={() => setGoogle("linked")} /> :
-            <button className="idr-profile-secondary" type="button" onClick={() => setGoogle("select")}>{t("Vincular Google")}</button>}
+          {google === "loading" && <p role="status">{t("Consultando vinculación con Google…")}</p>}
+          {google === "error" && <>
+            <p role="alert">{t("No se pudo consultar la vinculación con Google.")}</p>
+            <button type="button" className="idr-profile-secondary" onClick={() => setGoogleAttempt(attempt => attempt + 1)}>
+              {t("Reintentar")}
+            </button>
+          </>}
+          {google === "linked" && <>
+            <span className="idr-account-status" data-active="true" role="status">{t("Vinculado")}</span>
+            <p>{t("Puedes iniciar sesión con Google.")}</p>
+          </>}
+          {(google === "unlinked" || google === "select") && <p>{t("Vincula una cuenta de Google con el mismo correo de iDr.Mind.")}</p>}
+          {google === "select" && <GoogleButton purpose="link" onResult={result => {
+            if (result?.linked === true) setGoogle("linked");
+            else setGoogle("error");
+          }} />}
+          {google === "unlinked" && <button type="button" className="idr-profile-secondary" onClick={() => setGoogle("select")}>
+            {t("Vincular Google")}
+          </button>}
         </section>}
       </aside>
     </section>

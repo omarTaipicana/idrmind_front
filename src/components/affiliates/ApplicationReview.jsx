@@ -1,7 +1,9 @@
+import { usePsychometricReports } from "../../preferences/usePsychometricReports";
 import React,{useEffect,useState} from 'react';
 import {affiliateApi,date,money,position} from '../../services/affiliateApi';
 
 export default function ApplicationReview({profiles,termsVersion,busy,onReview,canManage}){
+ const { t }=usePsychometricReports();
  const [view,setView]=useState('pending');
  const [query,setQuery]=useState('');
  const [archives,setArchives]=useState(null);
@@ -29,23 +31,23 @@ export default function ApplicationReview({profiles,termsVersion,busy,onReview,c
  const sponsorLabel=p=>p.sponsor_name?`${p.sponsor_name} (${position(p.sponsor_depth)})`:'Sin patrocinador';
 
  return <section className="af-card">
-  <nav className="af-tabs" aria-label="Vistas de solicitudes">
+  <nav className="af-tabs" aria-label={t("Vistas de solicitudes")}>
    {[['pending','Pendientes'],['archived','Archivadas'],['network','Red y otras solicitudes']].map(([key,label])=>
-    <button key={key} type="button" className={key===view?'active':''} aria-pressed={key===view} onClick={()=>switchView(key)}>{label}</button>
+    <button key={key} type="button" className={key===view?'active':''} aria-pressed={key===view} onClick={()=>switchView(key)}>{t(label)}</button>
    )}
   </nav>
-  <div className="af-search"><input aria-label="Buscar solicitud" placeholder="Nombre, correo, documento o patrocinador" value={query} onChange={e=>setQuery(e.target.value)}/></div>
+  <div className="af-search"><input aria-label={t("Buscar solicitud")} placeholder={t("Nombre, correo, documento o patrocinador")} value={query} onChange={e=>setQuery(e.target.value)}/></div>
   {view==='archived'?<>
    <p>El historial conserva el nivel solicitado, el patrocinador y el motivo interno, incluso si la persona vuelve a postular.</p>
-   {error?<p role="alert">{error}</p>:!archives?<p role="status">Cargando solicitudes archivadas…</p>:!archives.length?<p>No hay solicitudes archivadas para mostrar.</p>:
-    <div className="af-table"><table><thead><tr><th>Solicitud</th><th>Nivel anterior / patrocinador</th><th>Motivo interno</th><th>Fecha de archivo</th><th>Seguimiento</th></tr></thead><tbody>{archives.map(a=><tr key={a.id}>
+   {error?<p role="alert">{error}</p>:!archives?<p role="status">{t("Cargando solicitudes archivadas…")}</p>:!archives.length?<p>{t("No hay solicitudes archivadas para mostrar.")}</p>:
+    <div className="af-table"><table><thead><tr><th>Solicitud</th><th>{t("Nivel anterior / patrocinador")}</th><th>{t("Motivo interno")}</th><th>{t("Fecha de archivo")}</th><th>Seguimiento</th></tr></thead><tbody>{archives.map(a=><tr key={a.id}>
      <td><strong>{a.details.applicantName}</strong><small>{a.details.email} · {a.details.document}</small></td>
      <td>{a.details.position}<small>{a.details.sponsorName?`${a.details.sponsorName} (${a.details.sponsorPosition})`:'Sin patrocinador'}</small></td>
      <td>{a.details.note}</td><td>{date(a.created_at)}</td>
-     <td><span className="af-badge">{a.still_archived?'Archivada':'Volvió a postular'}</span>{!a.still_archived&&<small>Estado actual: {a.current_status}</small>}</td>
+     <td><span className="af-badge">{a.still_archived?'Archivada':'Volvió a postular'}</span>{!a.still_archived&&<small>{t("Estado actual:")} {a.current_status}</small>}</td>
     </tr>)}</tbody></table></div>}
   </>:!visible.length?<p>{view==='pending'?'No hay solicitudes pendientes para mostrar.':'No hay afiliados o solicitudes para mostrar.'}</p>:
-   <div className="af-table"><table><thead><tr><th>Afiliado</th><th>Nivel / patrocinador</th>{view==='network'&&<th>Meta / saldo</th>}<th>Datos y consentimiento</th><th>Estado</th>{canManage&&<th>Acciones</th>}</tr></thead><tbody>
+   <div className="af-table"><table><thead><tr><th>Afiliado</th><th>Nivel / patrocinador</th>{view==='network'&&<th>Meta / saldo</th>}<th>{t("Datos y consentimiento")}</th><th>{t("Estado")}</th>{canManage&&<th>Acciones</th>}</tr></thead><tbody>
     {visible.map(p=><tr key={p.id}>
      <td><strong>{p.fiscal_name}</strong><small>{p.email} · {p.document}</small><small>{p.code}</small></td>
      <td><strong>{p.position}</strong><small>{sponsorLabel(p)}</small>{p.status==='pendiente'&&!p.sponsor_id&&<small>Ingreso directo: evaluar capacidad para dirigir una red.</small>}</td>
@@ -57,15 +59,15 @@ export default function ApplicationReview({profiles,termsVersion,busy,onReview,c
        <button className="af-primary" disabled={busy||!p.accepted_at||p.terms_version!==termsVersion} onClick={()=>{
         const check=p.sponsor_id?'':'\n\nConfirma que la persona puede liderar una red como Director comercial.';
         if(window.confirm(`¿Aprobar a ${p.fiscal_name} como ${p.position}?\nPatrocinador: ${sponsorLabel(p)}.${check}`))submit(p,'approve');
-       }}>Aprobar como {p.position.replace(' comercial','')}</button>
+       }}>{t("Aprobar como")} {p.position.replace(' comercial','')}</button>
        <button disabled={busy} onClick={()=>{
         const note=window.prompt(`Motivo interno para archivar la solicitud de ${p.fiscal_name} como ${p.position}:`)?.trim();
         if(note)submit(p,'archive',note);
        }}>Archivar</button>
-       <button disabled={busy} onClick={()=>{const note=window.prompt('Motivo del rechazo')?.trim();if(note)submit(p,'reject',note);}}>Rechazar</button>
+       <button disabled={busy} onClick={()=>{const note=window.prompt('Motivo del rechazo')?.trim();if(note)submit(p,'reject',note);}}>{t("Rechazar")}</button>
       </>}
-      {p.status==='activo'&&<button disabled={busy} onClick={()=>window.confirm('¿Suspender al afiliado?')&&submit(p,'suspend')}>Suspender</button>}
-      {p.status==='suspendido'&&<button disabled={busy} onClick={()=>window.confirm('¿Reactivar al afiliado?')&&submit(p,'reactivate')}>Reactivar</button>}
+      {p.status==='activo'&&<button disabled={busy} onClick={()=>window.confirm('¿Suspender al afiliado?')&&submit(p,'suspend')}>{t("Suspender")}</button>}
+      {p.status==='suspendido'&&<button disabled={busy} onClick={()=>window.confirm('¿Reactivar al afiliado?')&&submit(p,'reactivate')}>{t("Reactivar")}</button>}
      </td>}
     </tr>)}
    </tbody></table></div>}
