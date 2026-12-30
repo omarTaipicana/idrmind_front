@@ -249,3 +249,25 @@
 @media (prefers-reduced-motion: reduce) {
   .arkanum-flip-layer { display: none; }
 }
+
+.arkanum-dialog .arkanum-preview { display: block; overflow: hidden; }
+.arkanum-dialog .arkanum-zoomed { overflow: auto; }
+.arkanum-reading-area {
+  display: flex;
+  justify-content: safe center;
+  align-items: safe center;
+  min-height: 100%;
+  min-width: 100%;
+  width: max-content;
+}
+.arkanum-book {
+  flex: none;
+  width: calc(min(100cqw, 100cqh * var(--page-ratio) * var(--spread-count)) * var(--reader-zoom, 1));
+}
+.arkanum-zoomed .arkanum-book { touch-action: pan-x pan-y; }
+.arkanum-dialog .arkanum-toolbar .arkanum-view-switch {
+  background: #174784;
+  color: white;
+}
+.arkanum-dialog .arkanum-toolbar .arkanum-view-switch:hover { background: #235da6; }
+.arkanum-zoom-controls { display: inline-flex; align-items: center; }

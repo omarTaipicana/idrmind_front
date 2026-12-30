@@ -1,4 +1,9 @@
 export const interfaceContent = [
+  ["Cambiar a vista libro", "Switch to book view", "Mudar para modo livro", "Passer en mode livre", "切换到书本视图"],
+  ["Cambiar a página única", "Switch to single page", "Mudar para página única", "Passer en page unique", "切换到单页视图"],
+  ["Alejar", "Zoom out", "Reduzir zoom", "Dézoomer", "缩小"],
+  ["Acercar", "Zoom in", "Ampliar", "Zoomer", "放大"],
+  ["Restablecer zoom", "Reset zoom", "Redefinir zoom", "Réinitialiser le zoom", "重置缩放"],
   ["Confirmar y guardar", "Confirm and save", "Confirmar e salvar", "Confirmer et enregistrer", "确认并保存"],
   ["Pendiente de confirmación", "Awaiting confirmation", "Aguardando confirmação", "En attente de confirmation", "等待确认"],
   ["Libro guardado", "Book saved", "Livro salvo", "Livre enregistré", "图书已保存"],

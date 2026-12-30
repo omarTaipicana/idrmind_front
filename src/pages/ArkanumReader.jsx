@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { LuChevronLeft, LuChevronRight, LuDownload, LuX } from "react-icons/lu";
+import { LuBookOpen, LuChevronLeft, LuChevronRight, LuDownload, LuFile, LuMinus, LuPlus, LuX } from "react-icons/lu";
 import { getDocument, PDFWorker } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import { useTranslation } from "../preferences/Preferences";
@@ -16,34 +16,71 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
   const download = useRef(null);
   const viewReceipt = useRef(null);
   const [pdf, setPdf] = useState(null);
+  const preview = useRef(null);
+  const wheel = useRef({ delta: 0, last: 0 });
   const [page, setPage] = useState(1);
+  const [single, setSingle] = useState(() => matchMedia("(max-width: 700px)").matches);
+  const [zoom, setZoom] = useState(100);
   const [renderedPage, setRenderedPage] = useState(0);
   const [viewError, setViewError] = useState(false);
   const [downloadError, setDownloadError] = useState(false);
   const [percent, setPercent] = useState(null);
 
-  const startPage = page;
-  const endPage = Math.min(pdf?.numPages ?? 1, startPage + 1);
+  const startPage = single ? page : page - (page + 1) % 2;
+  const endPage = Math.min(pdf?.numPages ?? 1, startPage + Number(!single));
   const spread = endPage > startPage;
 
   const ready = renderedPage === `${startPage}-${endPage}` && !viewError;
 
   function turn(step) {
     if (!ready || flipLayer.current?.childElementCount) return;
-    const target = step < 0 ? Math.max(1, startPage - 2) : endPage + 1;
+    const target = step < 0 ? Math.max(1, startPage - (single ? 1 : 2)) : endPage + 1;
     if (target < 1 || target > (pdf?.numPages ?? 0)) return;
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const source = step > 0 ? secondCanvas.current ?? canvas.current : canvas.current;
-      const snapshot = copyPage(source);
-      flip.current = { step, snapshot };
+      flip.current = { step, snapshot: single ? null : copyPage(source) };
     }
     setPage(target);
   }
+
+  const viewLabel = t(single ? "Cambiar a vista libro" : "Cambiar a página única");
+
+  useEffect(() => {
+    preview.current.scrollTo(0, 0);
+  }, [startPage, single, zoom]);
+
+  useEffect(() => {
+    const viewport = preview.current;
+    function onWheel(event) {
+      if (zoom > 100 || event.ctrlKey || event.metaKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      if (!ready || flipLayer.current?.childElementCount) return;
+      const now = performance.now();
+      if (now - wheel.current.last > 180 || Math.sign(event.deltaY) !== Math.sign(wheel.current.delta)) wheel.current.delta = 0;
+      wheel.current.last = now;
+      wheel.current.delta += event.deltaY * (event.deltaMode ? 24 : 1);
+      if (Math.abs(wheel.current.delta) >= 45) {
+        const step = Math.sign(wheel.current.delta);
+        wheel.current.delta = 0;
+        turn(step);
+      }
+    }
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    return () => viewport.removeEventListener("wheel", onWheel);
+  });
 
   useLayoutEffect(() => {
     if (!ready || !flip.current || !flipLayer.current) return;
     const { step, snapshot } = flip.current;
     flip.current = null;
+    if (single) {
+      const sheet = canvas.current;
+      const animation = sheet.animate([
+        { opacity: .45, transform: `translateX(${step * 6}%)` },
+        { opacity: 1, transform: "translateX(0)" },
+      ], { duration: 260, easing: "ease-out" });
+      return () => animation.cancel();
+    }
     const leaf = document.createElement("div");
     leaf.className = step > 0 ? "arkanum-turn-next" : "arkanum-turn-prev";
     const reverse = copyPage(step > 0 ? canvas.current : secondCanvas.current ?? canvas.current);
@@ -53,7 +90,7 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
     leaf.addEventListener("animationend", cleanup, { once: true });
     const timer = setTimeout(cleanup, 700);
     return () => { clearTimeout(timer); cleanup(); };
-  }, [ready, renderedPage]);
+  }, [ready, renderedPage, single]);
 
   useEffect(() => {
     dialog.current.showModal();
@@ -97,7 +134,7 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
       const pdfPage = await pdf.getPage(number);
       if (!active) return;
       const base = pdfPage.getViewport({ scale: 1 });
-      const viewport = pdfPage.getViewport({ scale: Math.min(2, 1450 / Math.max(base.width, base.height)) });
+      const viewport = pdfPage.getViewport({ scale: Math.min(4, 2500 / Math.max(base.width, base.height)) });
       element.width = Math.ceil(viewport.width);
       element.height = Math.ceil(viewport.height);
       const task = pdfPage.render({ canvasContext: element.getContext("2d"), viewport });
@@ -166,14 +203,16 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
       <h2 id="arkanum-reader-title" title={book.title}>{book.title}</h2>
       <button type="button" aria-label={t("Cerrar")} title={t("Cerrar")} onClick={onClose}><LuX aria-hidden="true" /></button>
     </header>
-    <div className="arkanum-preview">
+    <div ref={preview} className={`arkanum-preview ${zoom > 100 ? "arkanum-zoomed" : ""}`}>
+      <div className="arkanum-reading-area">
       {viewError && <p role="alert">{t("No se pudo abrir el PDF.")}</p>}
       {!viewError && !ready && <p role="status">{t("Cargando PDF…")}</p>}
       <div key={`${startPage}-${endPage}`} hidden={!ready}
+        style={{ "--reader-zoom": zoom / 100 }}
         className={`arkanum-book ${spread ? "arkanum-spread" : ""}`}
         onTouchStart={event => { touch.current = event.touches[0].clientX; }}
         onTouchEnd={event => {
-          if (touch.current === null) return;
+          if (zoom > 100 || touch.current === null) return;
           const distance = event.changedTouches[0].clientX - touch.current;
           touch.current = null;
           if (Math.abs(distance) > 55) {
@@ -184,10 +223,11 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
         <canvas className="arkanum-sheet" ref={canvas} aria-label={t("Vista previa del PDF")} />
         {spread && <canvas className="arkanum-sheet" ref={secondCanvas} aria-label={t("Vista previa del PDF")} />}
         <div className="arkanum-flip-layer" ref={flipLayer} aria-hidden="true" />
-        <button type="button" className="arkanum-leaf arkanum-leaf-prev" tabIndex={-1} disabled={startPage <= 1}
+        <button type="button" className="arkanum-leaf arkanum-leaf-prev" tabIndex={-1} disabled={zoom > 100 || startPage <= 1}
           aria-label={t("Página anterior")} onClick={() => { if (Date.now() - swipeTime.current > 350) turn(-1); }} />
-        <button type="button" className="arkanum-leaf arkanum-leaf-next" tabIndex={-1} disabled={endPage >= (pdf?.numPages ?? 0)}
+        <button type="button" className="arkanum-leaf arkanum-leaf-next" tabIndex={-1} disabled={zoom > 100 || endPage >= (pdf?.numPages ?? 0)}
           aria-label={t("Página siguiente")} onClick={() => { if (Date.now() - swipeTime.current > 350) turn(1); }} />
+      </div>
       </div>
     </div>
     <footer className="arkanum-toolbar">
@@ -199,6 +239,18 @@ export default function ArkanumReader({ book, fetchBook, onActivity, onClose }) 
         <div className="arkanum-progress"><progress aria-label={t("Descargar PDF")} value={percent} max="100" />{percent}%</div>
         <button type="button" onClick={() => download.current?.abort()}>{t("Cancelar descarga")}</button>
       </>}
+      {pdf && <button type="button" className="arkanum-view-switch" title={viewLabel} aria-label={viewLabel}
+        onClick={() => { flip.current = null; setSingle(mode => !mode); }}>
+        {single ? <LuBookOpen aria-hidden="true" /> : <LuFile aria-hidden="true" />}
+      </button>}
+      {pdf && <div className="arkanum-zoom-controls">
+        <button type="button" disabled={zoom <= 100} aria-label={t("Alejar")} title={t("Alejar")}
+          onClick={() => setZoom(value => Math.max(100, value - 25))}><LuMinus aria-hidden="true" /></button>
+        <button type="button" aria-label={t("Restablecer zoom")} title={t("Restablecer zoom")}
+          onClick={() => setZoom(100)}>{zoom}%</button>
+        <button type="button" disabled={zoom >= 250} aria-label={t("Acercar")} title={t("Acercar")}
+          onClick={() => setZoom(value => Math.min(250, value + 25))}><LuPlus aria-hidden="true" /></button>
+      </div>}
       {pdf && <nav aria-label={t("Páginas del PDF")}>
         <button type="button" disabled={startPage <= 1} aria-label={t("Página anterior")}
           onClick={() => turn(-1)}><LuChevronLeft aria-hidden="true" /></button>
