@@ -70,6 +70,7 @@ import {
    RUTAS PROTEGIDAS
 ========================================================= */
 
+import EnigCode, { EnigCodeJoin } from "./pages/EnigCode";
 import Arkanum from "./pages/Arkanum";
 import ProtectedRoutes from "./routes/ProtectedRoutes";
 
@@ -125,6 +126,7 @@ const App = () => {
   ======================================================= */
 
   const publicStandaloneRoutes = [
+    "/enigcode/entrar/",
     "/test-psicotecnico/",
     "/pago-test/",
     "/pago-certificado/",
@@ -223,6 +225,7 @@ const App = () => {
       >
         <RouteLayout>
         <Routes>
+          <Route path="/enigcode/entrar/:code" element={<EnigCodeJoin />} />
           <Route path="/pago-certificado/:token" element={<CertificatePayment />} />
             <Route element={<PermissionRoute page="certificateRules"/>}>
               <Route path="/admin/requisitos-certificacion" element={<CertificateRules />} />
@@ -489,6 +492,11 @@ const App = () => {
             {/* ===========================================
                 HOME
             =========================================== */}
+
+            <Route
+              path="/enigcode"
+              element={<EnigCode />}
+            />
 
             <Route
               path="/arkanum"

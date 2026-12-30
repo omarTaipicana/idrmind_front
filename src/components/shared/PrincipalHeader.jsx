@@ -43,7 +43,7 @@ const PrincipalHeader = () => {
 
   const navGroups = [
     { id: "inicio", label: "Inicio", items: [{ to: token ? "/home" : "/", label: "Inicio" }] },
-    { id: "tools", label: "Herramientas", dropdown: true, items: [{ to: "/arkanum", label: "ARKANUM – Libros" }] },
+    { id: "tools", label: "Herramientas", dropdown: true, items: [{ to: "/arkanum", label: "ARKANUM – Libros", tooltip: "Explora la biblioteca, lee y descarga libros en PDF." }, { to: "/enigcode", label: "EnigCode", tooltip: "Resuelve el reto en equipo y enciende el logo de tu empresa." }] },
     { id: "operaciones", label: "Operaciones", items: [
       canSecretary && { to: "/secre", label: "Secretaría" },
       canValidate && { to: "/validacion", label: pages?.paymentManagement ? "Validación" : "Consulta de pagos" },
@@ -171,7 +171,7 @@ const PrincipalHeader = () => {
         </button>
         <div className="ph-nav-submenu" id={groupId} hidden={!open}>
           {available.map((item) => (
-            <Link key={item.to} to={item.to} onClick={closeMenu}>{t(item.label)}</Link>
+            <Link key={item.to} to={item.to} onClick={closeMenu} title={item.tooltip ? t(item.tooltip) : undefined}>{t(item.label)}</Link>
           ))}
         </div>
       </div>

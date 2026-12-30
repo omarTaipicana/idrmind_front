@@ -19,9 +19,10 @@ export default function Login() {
   const dispatch = useDispatch();
   const { search } = useLocation();
   const invitation = readAffiliateInvitation(search);
-  const arkanumRequested = new URLSearchParams(search).get("destino") === "arkanum";
+  const tool = new URLSearchParams(search).get("destino");
+  const toolRequested = ["arkanum", "enigcode"].includes(tool);
   const destination = invitation !== null ? withAffiliateInvitation("/afiliados", invitation)
-    : arkanumRequested ? "/arkanum" : "/home";
+    : toolRequested ? "/" + tool : "/home";
   const [, , loginUser, loggedUser, , , isLoading, error, , , , , , user] = useAuth();
   const { register, handleSubmit } = useForm();
   const [newSession, setNewSession] = useState(false);
@@ -51,8 +52,8 @@ export default function Login() {
       }
       dispatch(showAlert({ message: `Bienvenido a iDr.Mind, ${user.firstName}.`, alertType: 2 }));
     }
-    navigate(newSession || arkanumRequested ? destination : "/home?seccion=perfil", { replace: true });
-  }, [user, token, newSession, lastCreds, destination, arkanumRequested, navigate, dispatch]);
+    navigate(newSession || toolRequested ? destination : "/home?seccion=perfil", { replace: true });
+  }, [user, token, newSession, lastCreds, destination, toolRequested, navigate, dispatch]);
 
   function finishLogin(response) {
     if (!response) return;

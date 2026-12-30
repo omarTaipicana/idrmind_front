@@ -1,4 +1,6 @@
 export const interfaceContent = [
+  ["Explora la biblioteca, lee y descarga libros en PDF.", "Explore the library, read and download PDF books.", "Explore a biblioteca, leia e baixe livros em PDF.", "Explorez la bibliothèque, lisez et téléchargez des livres PDF.", "探索图书馆，阅读并下载 PDF 图书。"],
+  ["Resuelve el reto en equipo y enciende el logo de tu empresa.", "Solve the challenge as a team and light up your company logo.", "Resolva o desafio em equipe e ilumine o logotipo da sua empresa.", "Relevez le défi en équipe et illuminez le logo de votre entreprise.", "与团队一起完成挑战，点亮你的公司标志。"],
   ["Cambiar a vista libro", "Switch to book view", "Mudar para modo livro", "Passer en mode livre", "切换到书本视图"],
   ["Cambiar a página única", "Switch to single page", "Mudar para página única", "Passer en page unique", "切换到单页视图"],
   ["Alejar", "Zoom out", "Reduzir zoom", "Dézoomer", "缩小"],

@@ -5,7 +5,7 @@ const ProtectedRoutes = () => {
   if (localStorage.getItem("token")) {
     return <Outlet />;
   } else {
-    return <Navigate to={pathname === "/arkanum" ? "/login?destino=arkanum" : "/login"} replace />;
+    return <Navigate to={["/arkanum", "/enigcode"].includes(pathname) ? "/login?destino=" + pathname.slice(1) : "/login"} replace />;
   }
 };
 

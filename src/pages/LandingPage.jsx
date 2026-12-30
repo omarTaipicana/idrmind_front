@@ -442,7 +442,8 @@ const LandingPage = () => {
               {t("Herramientas")} <span aria-hidden="true">▾</span>
             </button>
             {toolsOpen && <div className="lp-nav-dropdown__menu">
-              <button type="button" onClick={openArkanum}>{t("ARKANUM – Libros")}</button>
+              <button type="button" onClick={openArkanum} title={t("Explora la biblioteca, lee y descarga libros en PDF.")}>{t("ARKANUM – Libros")}</button>
+              <button type="button" title={t("Resuelve el reto en equipo y enciende el logo de tu empresa.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/enigcode"); }}>EnigCode</button>
             </div>}
           </div>
           <div className="lp-nav-dropdown">
@@ -545,7 +546,8 @@ const LandingPage = () => {
           {t("Herramientas")} <span aria-hidden="true">▾</span>
         </button>
         {toolsOpen && <div className="lp-mobile-submenu">
-          <button type="button" onClick={openArkanum}>{t("ARKANUM – Libros")}</button>
+          <button type="button" onClick={openArkanum} title={t("Explora la biblioteca, lee y descarga libros en PDF.")}>{t("ARKANUM – Libros")}</button>
+          <button type="button" title={t("Resuelve el reto en equipo y enciende el logo de tu empresa.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/enigcode"); }}>EnigCode</button>
         </div>}
         <button type="button" onClick={()=>{closeMenu();navigate("/afiliados")}}>Afiliados / Mi negocio</button>
         <button
