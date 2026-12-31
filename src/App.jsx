@@ -499,8 +499,13 @@ const App = () => {
             />
 
             <Route
+              path="/couch"
+              element={<Arkanum key="couch" library="couch" />}
+            />
+
+            <Route
               path="/arkanum"
-              element={<Arkanum />}
+              element={<Arkanum key="arkanum" />}
             />
 
             <Route

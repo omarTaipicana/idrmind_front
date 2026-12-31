@@ -20,7 +20,7 @@ export default function Login() {
   const { search } = useLocation();
   const invitation = readAffiliateInvitation(search);
   const tool = new URLSearchParams(search).get("destino");
-  const toolRequested = ["arkanum", "enigcode"].includes(tool);
+  const toolRequested = ["arkanum", "enigcode", "couch"].includes(tool);
   const destination = invitation !== null ? withAffiliateInvitation("/afiliados", invitation)
     : toolRequested ? "/" + tool : "/home";
   const [, , loginUser, loggedUser, , , isLoading, error, , , , , , user] = useAuth();

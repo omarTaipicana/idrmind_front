@@ -5,15 +5,17 @@ import getConfigToken from "../services/getConfigToken";
 import { useTranslation } from "../preferences/Preferences";
 import ArkanumReader from "./ArkanumReader";
 import "./styles/Arkanum.css";
+import CouchCover, { renderCover } from "./CouchCover";
+import "./styles/Couch.css";
 
-const api = import.meta.env.VITE_API_URL + "/arkanum";
+const base = import.meta.env.VITE_API_URL;
 function formatSize(bytes) {
   const units = ["B", "KB", "MB", "GB", "TB"];
   const index = Math.min(units.length - 1, Math.floor(Math.log(Math.max(bytes, 1)) / Math.log(1024)));
   return `${(bytes / 1024 ** index).toFixed(index ? 1 : 0)} ${units[index]}`;
 }
 
-export async function fetchBook(book, action, controller, onProgress) {
+async function fetchBook(api, book, action, controller, onProgress) {
   const response = await axios.get(`${api}/books/${book.id}/content/${action}`, {
     ...getConfigToken(),
     signal: controller.signal,
@@ -24,7 +26,10 @@ export async function fetchBook(book, action, controller, onProgress) {
   return { blob: response.data, receipt: response.headers["x-arkanum-receipt"] };
 }
 
-export default function Arkanum() {
+export default function Arkanum({ library = "arkanum" }) {
+  const couch = library === "couch";
+  const api = base + "/" + library;
+  const fetchDocument = useCallback((...args) => fetchBook(api, ...args), [api]);
   const t = useTranslation();
   const [catalog, setCatalog] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -47,7 +52,7 @@ export default function Arkanum() {
     } catch {
       if (!request.signal.aborted) setFailed(true);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     refresh();
@@ -79,14 +84,23 @@ export default function Arkanum() {
     };
     const body = new FormData();
     body.append("book", entry.file, encodeURIComponent(entry.file.name));
-    update({ stage: "uploading" });
-    axios.put(api + "/books/" + entry.id, body, {
-      ...getConfigToken(),
-      signal: request.signal,
-      onUploadProgress: ({ loaded, total }) => {
-        if (total) update({ percent: Math.floor(loaded / total * 100), stage: loaded >= total ? "processing" : "uploading" });
-      },
-    }).then(() => {
+    async function upload() {
+      if (couch) {
+        update({ stage: "cover" });
+        const cover = await renderCover(entry.file, request.signal).catch(() => null);
+        if (request.signal.aborted) return;
+        if (cover) body.append("cover", cover);
+      }
+      update({ stage: "uploading" });
+      return axios.put(api + "/books/" + entry.id, body, {
+        ...getConfigToken(),
+        signal: request.signal,
+        onUploadProgress: ({ loaded, total }) => {
+          if (total) update({ percent: Math.floor(loaded / total * 100), stage: loaded >= total ? "processing" : "uploading" });
+        },
+      });
+    }
+    upload().then(() => {
       update({ stage: "done", percent: 100 });
       if (!request.signal.aborted) refresh();
     }).catch(error => {
@@ -100,7 +114,7 @@ export default function Arkanum() {
     }).finally(() => {
       if (activeUpload.current === request) activeUpload.current = null;
     });
-  }, [queue, refresh]);
+  }, [queue, refresh, api, couch]);
 
   const record = useCallback(async receipt => {
     if (!receipt) return;
@@ -110,7 +124,7 @@ export default function Arkanum() {
     } catch {
       // Reading and downloading remain available if statistics cannot be saved.
     }
-  }, [refresh]);
+  }, [refresh, api]);
 
   async function removeBook(book) {
     if (!window.confirm(t("¿Eliminar este libro y sus estadísticas?") + "\n" + book.title)) return;
@@ -128,9 +142,9 @@ export default function Arkanum() {
 
   const books = catalog?.books.filter(book => book.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   return (
-    <div className="arkanum arkanum-page">
+    <div className={`arkanum arkanum-page ${couch ? "couch-page" : ""}`}>
       <header className="arkanum-header">
-        <h1><LuBookOpen aria-hidden="true" />{t("ARKANUM – Libros")}</h1>
+        <h1><LuBookOpen aria-hidden="true" />{t(couch ? "Herramientas Couch" : "ARKANUM – Libros")}</h1>
         {catalog && <button type="button" onClick={refresh}><LuRefreshCw aria-hidden="true" />{t("Actualizar")}</button>}
       </header>
 
@@ -161,7 +175,7 @@ export default function Arkanum() {
             <progress aria-label={item.file.name} value={item.percent} max="100" />{item.percent}%
           </div>}
           {item.stage !== "uploading" && <span role="status">{t(item.error || {
-            selected: "Pendiente de confirmación", waiting: "En espera", processing: "Procesando PDF…", done: "Libro guardado",
+            cover: "Preparando portada…", selected: "Pendiente de confirmación", waiting: "En espera", processing: "Procesando PDF…", done: "Libro guardado",
           }[item.stage])}</span>}
           {item.stage === "error" && item.retry && <button type="button" onClick={() => setQueue(current =>
             current.map(entry => entry.id === item.id ? { ...entry, stage: "waiting", error: null, percent: 0 } : entry)
@@ -179,9 +193,11 @@ export default function Arkanum() {
         {failed && <p role="alert">{t("No se pudo cargar el catálogo.")} <button type="button" onClick={refresh}>{t("Reintentar")}</button></p>}
         {!catalog && !failed && <p role="status">{t("Cargando…")}</p>}
         {books?.length === 0 && <p>{t("No se encontraron libros.")}</p>}
-        {!!books?.length && <ul className="arkanum-books">{books.map(book => <li key={book.id}>
+        {!!books?.length && <ul className={couch ? "couch-gallery" : "arkanum-books"}>{books.map(book => <li key={book.id}>
           <button type="button" className="arkanum-title" onClick={() => setSelected(book)}>
-            <LuBookOpen aria-hidden="true" /><span>{book.title}</span>
+            {couch ? <CouchCover endpoint={api + "/books/" + book.id + "/cover"} hasCover={book.has_cover} />
+              : <LuBookOpen aria-hidden="true" />}
+            <span>{book.title}</span>
           </button>
           {catalog.canManage && <div className="arkanum-stats">
             <span>{t("Tamaño")} <strong>{formatSize(book.bytes)}</strong></span>
@@ -193,7 +209,7 @@ export default function Arkanum() {
         </li>)}</ul>}
       </section>
 
-      {selected && <ArkanumReader book={selected} fetchBook={fetchBook} onActivity={record} onClose={() => setSelected(null)}/>}
+      {selected && <ArkanumReader book={selected} fetchBook={fetchDocument} onActivity={record} onClose={() => setSelected(null)}/>}
     </div>
   );
 }
