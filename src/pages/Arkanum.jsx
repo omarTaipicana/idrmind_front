@@ -144,7 +144,7 @@ export default function Arkanum({ library = "arkanum" }) {
   return (
     <div className={`arkanum arkanum-page ${couch ? "couch-page" : ""}`}>
       <header className="arkanum-header">
-        <h1><LuBookOpen aria-hidden="true" />{t(couch ? "Herramientas Couch" : "ARKANUM – Libros")}</h1>
+        <h1><LuBookOpen aria-hidden="true" />{t(couch ? "Herramientas Coach" : "ARKANUM – Libros")}</h1>
         {catalog && <button type="button" onClick={refresh}><LuRefreshCw aria-hidden="true" />{t("Actualizar")}</button>}
       </header>
 

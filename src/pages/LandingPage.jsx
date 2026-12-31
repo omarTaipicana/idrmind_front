@@ -444,7 +444,7 @@ const LandingPage = () => {
             {toolsOpen && <div className="lp-nav-dropdown__menu">
               <button type="button" onClick={openArkanum} title={t("Explora la biblioteca, lee y descarga libros en PDF.")}>{t("ARKANUM – Libros")}</button>
               <button type="button" title={t("Resuelve el reto en equipo y enciende el logo de tu empresa.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/enigcode"); }}>EnigCode</button>
-              <button type="button" title={t("Explora libros y recursos para seguir aprendiendo.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/couch"); }}>{t("Herramientas Couch")}</button>
+              <button type="button" title={t("Explora libros y recursos para seguir aprendiendo.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/couch"); }}>{t("Herramientas Coach")}</button>
             </div>}
           </div>
           <div className="lp-nav-dropdown">
@@ -549,7 +549,7 @@ const LandingPage = () => {
         {toolsOpen && <div className="lp-mobile-submenu">
           <button type="button" onClick={openArkanum} title={t("Explora la biblioteca, lee y descarga libros en PDF.")}>{t("ARKANUM – Libros")}</button>
           <button type="button" title={t("Resuelve el reto en equipo y enciende el logo de tu empresa.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/enigcode"); }}>EnigCode</button>
-          <button type="button" title={t("Explora libros y recursos para seguir aprendiendo.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/couch"); }}>{t("Herramientas Couch")}</button>
+          <button type="button" title={t("Explora libros y recursos para seguir aprendiendo.")} onClick={() => { closeMenu(); setToolsOpen(false); navigate("/couch"); }}>{t("Herramientas Coach")}</button>
         </div>}
         <button type="button" onClick={()=>{closeMenu();navigate("/afiliados")}}>Afiliados / Mi negocio</button>
         <button
